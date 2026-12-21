@@ -30,10 +30,10 @@ Deno.serve(async request => {
         // Check each account immediately before deletion. This lets a mixed
         // selection remove eligible accounts while retaining protected history.
         const {data:check,error:checkError}=await callerClient.rpc('mes2_test_admin_can_delete_member',{p_user:userId});
-        if(checkError){skipped.push(`${userId}: nie udało się sprawdzić możliwości usunięcia`);continue}
+        if(checkError){console.error('delete preflight failed',userId,checkError);skipped.push(`${userId}: błąd sprawdzania: ${checkError.message}`);continue}
         if(!check?.allowed){skipped.push(`${userId}: ${check?.reason||'konto nie może zostać usunięte'}`);continue}
         const {error:deleteError}=await admin.auth.admin.deleteUser(userId);
-        if(deleteError){skipped.push(`${userId}: ${deleteError.message}`);continue}
+        if(deleteError){console.error('auth.admin.deleteUser failed',userId,deleteError);skipped.push(`${userId}: błąd Supabase Auth: ${deleteError.message}`);continue}
         deleted++;
       }
       return json({ok:true,deleted,skipped});
