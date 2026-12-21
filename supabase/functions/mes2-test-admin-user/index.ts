@@ -38,8 +38,12 @@ Deno.serve(async request => {
       }
       return json({ok:true,deleted,skipped});
     }
-    if(body?.action!=='invite'||typeof body.email!=='string'||!/^\S+@\S+\.\S+$/.test(body.email)||!['operator','owner','admin'].includes(body.role))return json({error:'Sprawdź adres e-mail i rolę.'},400);    const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
-    const {data:invited,error:inviteError}=await admin.auth.admin.inviteUserByEmail(body.email.trim(),{data:{mes2_invited_by:user.id}});
+    if(!['invite','create'].includes(body?.action)||typeof body.email!=='string'||!/^\S+@\S+\.\S+$/.test(body.email.trim())||!['operator','owner','admin'].includes(body.role))return json({error:'Sprawdź adres e-mail i rolę.'},400);
+    if(body.action==='create'&&(typeof body.password!=='string'||body.password.length<12))return json({error:'Hasło musi mieć co najmniej 12 znaków.'},400);
+    const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
+    const {data:invited,error:inviteError}=body.action==='create'
+      ? await admin.auth.admin.createUser({email:body.email.trim(),password:body.password,email_confirm:true})
+      : await admin.auth.admin.inviteUserByEmail(body.email.trim(),{data:{mes2_invited_by:user.id}});
     if(inviteError||!invited.user)return json({error:inviteError?.message||'Nie udało się utworzyć zaproszenia.'},400);
     const {error:registerError}=await admin.rpc('mes2_test_admin_register_invited_member',{p_user:invited.user.id,p_role:body.role,p_actor:user.id});
     if(registerError){await admin.auth.admin.deleteUser(invited.user.id);return json({error:'Zaproszenie cofnięto, bo nie udało się przypisać konta w bazie testowej.'},500)}
