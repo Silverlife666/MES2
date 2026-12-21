@@ -48,7 +48,7 @@ Deno.serve(async request => {
       return json({ok:true,deleted,skipped});
     }
     if(!['invite','create'].includes(body?.action)||typeof body.email!=='string'||!/^\S+@\S+\.\S+$/.test(body.email.trim())||!['operator','owner','admin'].includes(body.role))return json({error:'Sprawdź adres e-mail i rolę.'},400);
-    if(body.action==='create'&&(typeof body.password!=='string'||body.password.length<12))return json({error:'Hasło musi mieć co najmniej 12 znaków.'},400);
+    if(body.action==='create'&&(typeof body.password!=='string'||body.password.length<9))return json({error:'Hasło musi mieć co najmniej 9 znaków.'},400);
     const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
     const {data:invited,error:inviteError}=body.action==='create'
       ? await admin.auth.admin.createUser({email:body.email.trim(),password:body.password,email_confirm:true})
