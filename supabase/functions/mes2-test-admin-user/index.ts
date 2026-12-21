@@ -1,0 +1,32 @@
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
+
+const cors = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {status, headers:{...cors,'Content-Type':'application/json'}});
+
+Deno.serve(async request => {
+  if(request.method==='OPTIONS')return new Response('ok',{headers:cors});
+  if(request.method!=='POST')return json({error:'Method not allowed'},405);
+  const url=Deno.env.get('SUPABASE_URL'), anon=Deno.env.get('SUPABASE_ANON_KEY'), service=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if(!url||!anon||!service)return json({error:'Brak konfiguracji funkcji serwerowej.'},500);
+  const authorization=request.headers.get('Authorization');
+  if(!authorization?.startsWith('Bearer '))return json({error:'Wymagane logowanie.'},401);
+  try {
+    const callerClient=createClient(url,anon,{global:{headers:{Authorization:authorization}},auth:{persistSession:false,autoRefreshToken:false}});
+    const {data:{user},error:userError}=await callerClient.auth.getUser();
+    if(userError||!user)return json({error:'Sesja wygasła lub jest nieprawidłowa.'},401);
+    const {data:permissions,error:permissionError}=await callerClient.rpc('mes2_test_my_permissions');
+    if(permissionError||!Array.isArray(permissions)||!permissions.includes('system.permissions.manage'))return json({error:'Brak uprawnień administratora.'},403);
+    const body=await request.json();
+    if(body?.action!=='invite'||typeof body.email!=='string'||!/^\S+@\S+\.\S+$/.test(body.email)||!['operator','owner','admin'].includes(body.role))return json({error:'Sprawdź adres e-mail i rolę.'},400);
+    const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
+    const {data:invited,error:inviteError}=await admin.auth.admin.inviteUserByEmail(body.email.trim(),{data:{mes2_invited_by:user.id}});
+    if(inviteError||!invited.user)return json({error:inviteError?.message||'Nie udało się utworzyć zaproszenia.'},400);
+    const {error:registerError}=await admin.rpc('mes2_test_admin_register_invited_member',{p_user:invited.user.id,p_role:body.role,p_actor:user.id});
+    if(registerError){await admin.auth.admin.deleteUser(invited.user.id);return json({error:'Zaproszenie cofnięto, bo nie udało się przypisać konta w bazie testowej.'},500)}
+    return json({ok:true,email:invited.user.email});
+  } catch { return json({error:'Nie udało się wykonać operacji administracyjnej.'},500); }
+});

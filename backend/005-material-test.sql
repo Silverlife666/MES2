@@ -1,0 +1,21 @@
+-- Wyłącznie emburn-mes2-test. Nie stosować w produkcji.
+begin;
+do $$ begin if current_setting('app.mes2_isolated_test',true) is distinct from 'yes' then raise exception 'Brak flagi izolacji'; end if; end $$;
+alter table mes2_test.bobina_orders add column paper text not null default '', add column capacity numeric not null default 0 check(capacity>=0), add column roll_length numeric not null default 0 check(roll_length>=0), add column closed boolean not null default false;
+alter table mes2_test.bobina_entries add column paper text not null default '', add column capacity numeric not null default 0 check(capacity>=0), add column roll_length numeric not null default 0 check(roll_length>=0), add column bobbin text not null default '', add column remaining numeric not null default 0 check(remaining>=0), add column done boolean not null default false, add column waste integer not null default 0 check(waste>=0);
+create or replace view public.mes2_test_orders with (security_invoker=true) as select id,name,target,created_at,created_by,paper,capacity,roll_length,closed from mes2_test.bobina_orders;
+create or replace view public.mes2_test_entries with (security_invoker=true) as select id,order_id,employee_id,day,machine,shift,produced,downtime_minutes,created_at,paper,capacity,roll_length,bobbin,remaining,done,waste from mes2_test.bobina_entries;
+revoke insert on mes2_test.bobina_orders,mes2_test.bobina_entries,mes2_test.bobina_stock,mes2_test.bobina_corrections,mes2_test.bobina_shifts from authenticated;
+grant insert(name,target,paper,capacity,roll_length,closed) on mes2_test.bobina_orders to authenticated;
+grant insert(order_id,day,machine,shift,produced,downtime_minutes,paper,capacity,roll_length,bobbin,remaining,done,waste) on mes2_test.bobina_entries to authenticated;
+grant insert(paper,capacity,quantity) on mes2_test.bobina_stock to authenticated;
+grant insert(order_id,delta,reason) on mes2_test.bobina_corrections to authenticated;
+grant insert(day,shift,machine,hours) on mes2_test.bobina_shifts to authenticated;
+revoke insert on public.mes2_test_orders,public.mes2_test_entries,public.mes2_test_stock,public.mes2_test_corrections,public.mes2_test_shifts from authenticated;
+grant insert(name,target,paper,capacity,roll_length,closed) on public.mes2_test_orders to authenticated;
+grant insert(order_id,day,machine,shift,produced,downtime_minutes,paper,capacity,roll_length,bobbin,remaining,done,waste) on public.mes2_test_entries to authenticated;
+grant insert(paper,capacity,quantity) on public.mes2_test_stock to authenticated;
+grant insert(order_id,delta,reason) on public.mes2_test_corrections to authenticated;
+grant insert(day,shift,machine,hours) on public.mes2_test_shifts to authenticated;
+notify pgrst,'reload schema';
+commit;

@@ -1,0 +1,34 @@
+// Uruchamiaj wyłącznie na lokalnej bazie PGlite w pamięci, nigdy na serwerze.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { PGlite } = require(process.env.MES2_PGLITE_PATH || '@electric-sql/pglite');
+const sql = fs.readFileSync(path.join(__dirname, '..', '001-bobina-test.sql'), 'utf8');
+(async () => {
+  const db = new PGlite();
+  await db.exec(`create role anon; create role authenticated; create schema auth;
+    create table auth.users(id uuid primary key);
+    create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+    grant usage on schema auth to authenticated; grant execute on function auth.uid() to authenticated;`);
+  let refused=false;try{await db.exec(sql)}catch{refused=true;await db.exec('rollback')};assert(refused,'Brak flagi musi blokować instalację');
+  await db.exec(`set app.mes2_isolated_test='yes';`);await db.exec(sql);
+  const op='00000000-0000-4000-8000-000000000001',owner='00000000-0000-4000-8000-000000000002',admin='00000000-0000-4000-8000-000000000003',blocked='00000000-0000-4000-8000-000000000004';
+  await db.exec(`insert into auth.users(id) values ('${op}'),('${owner}'),('${admin}'),('${blocked}'); insert into mes2_test.members(user_id,role,active) values ('${op}','operator',true),('${owner}','owner',true),('${admin}','admin',true),('${blocked}','operator',false);`);
+  const runAs=async (id,query)=>{await db.exec('set role authenticated');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);try{return await db.exec(query)}finally{await db.exec('reset role')}};
+  const deny=async (id,query)=>{let denied=false;try{await runAs(id,query)}catch{denied=true;await db.exec('reset role')}assert(denied,`Powinna nastąpić odmowa: ${query}`)};
+  await deny(op,"insert into mes2_test.bobina_orders(name,target) values ('X',100)");
+  await runAs(owner,"insert into mes2_test.bobina_orders(id,name,target) values ('10000000-0000-4000-8000-000000000001','Test',100)");
+  await deny(owner,`update mes2_test.bobina_orders set created_by='${op}'`);
+  const oid='10000000-0000-4000-8000-000000000001';
+  await runAs(op,`insert into mes2_test.bobina_entries(order_id,day,machine,shift,produced) values ('${oid}','2026-01-01','M',1,10)`);
+  await deny(op,`insert into mes2_test.bobina_entries(order_id,employee_id,day,machine,shift,produced) values ('${oid}','${owner}','2026-01-01','M',1,10)`);
+  await deny(op,`update mes2_test.members set role='admin' where user_id='${op}'`);
+  await deny(op,'delete from mes2_test.bobina_entries');
+  await deny(blocked,`insert into mes2_test.bobina_entries(order_id,day,machine,shift,produced) values ('${oid}','2026-01-01','M',1,10)`);
+  await runAs(owner,`insert into mes2_test.bobina_entries(order_id,day,machine,shift,produced) values ('${oid}','2026-01-01','M',1,11)`);
+  let r=await runAs(op,'select count(*)::int as n from mes2_test.bobina_entries');assert.equal(r[0].rows[0].n,1);
+  r=await runAs(owner,'select count(*)::int as n from mes2_test.bobina_entries');assert.equal(r[0].rows[0].n,2);
+  r=await runAs(admin,'select count(*)::int as n from mes2_test.bobina_entries');assert.equal(r[0].rows[0].n,2);
+  r=await runAs(blocked,'select count(*)::int as n from mes2_test.bobina_entries');assert.equal(r[0].rows[0].n,0);
+  await db.close();console.log('OK: flaga izolacji, role, RLS, podszywanie, eskalacja, blokada i widoczność wpisów');
+})().catch(err=>{console.error(err);process.exitCode=1});
