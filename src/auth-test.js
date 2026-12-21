@@ -1,4 +1,4 @@
-// Adapter dla oddzielnego projektu testowego; celowo nie jest podłączony do prototypu.
+// Adapter dla oddzielnego projektu testowego; używany tylko przez widok Bobiny — test online.
 // Klucz publiczny publishable/anon nie jest poświadczeniem użytkownika.
 export function createTestAuth({url, publicKey, confirmedIsolated, fetchImpl=fetch}) {
   const parsed=new URL(url);
