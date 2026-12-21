@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Emburn MES 2.0 · demo web</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./office.css">
+  <link rel="stylesheet" href="./office-status.css">
+  <script defer src="./vendor/jspdf-3.0.3.min.js"></script>
+  <script defer src="./vendor/pdfmake-0.2.7.min.js"></script>
+  <script defer src="./vendor/pdfmake-vfs-0.2.7.js"></script>
+  <script defer src="./vendor/xlsx-0.18.5.min.js"></script>
+  <script type="module" src="./src/main.js?v=hala-local-20261221-1"></script>
+</head>
+<body>
+  <div class="notice"><strong>WERSJA DEMONSTRACYJNA</strong><span>Dane przykładowe · bez połączenia z produkcyjną bazą MES</span></div>
+  <div class="app">
+    <aside class="sidebar" aria-label="Nawigacja główna">
+      <a class="brand" href="#/" aria-label="Emburn MES — panel główny"><span class="brand-icon">E</span><span>EMBURN <small>MES 2.0</small></span></a>
+      <div class="nav-title">PRACA</div>
+      <nav id="navigation" aria-label="Moduły"></nav>
+      <div class="sidebar-footer"><span class="dot"></span> Środowisko testowe <small>Dane demonstracyjne</small></div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><button class="menu-toggle" id="menuToggle" type="button" aria-label="Otwórz menu" aria-expanded="false">☰</button><span class="top-label">System zarządzania produkcją</span><label class="global-role-preview"><span>Podgląd demo</span><select id="globalRolePreview" aria-label="Podgląd aplikacji jako rola"><option value="admin">Administrator demo</option><option value="owner">Właściciel demo</option><option value="operator">Operator demo</option></select></label></header>
+      <div id="content" class="content" tabindex="-1"></div>
+    </main>
+  </div>
+</body>
+</html>
+
+
