@@ -21,6 +21,15 @@ Deno.serve(async request => {
     const {data:permissions,error:permissionError}=await callerClient.rpc('mes2_test_my_permissions');
     if(permissionError||!Array.isArray(permissions)||!permissions.includes('system.permissions.manage'))return json({error:'Brak uprawnień administratora.'},403);
     const body=await request.json();
+    if(body?.action==='set_password'){
+      if(typeof body.userId!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.userId)||typeof body.password!=='string'||body.password.length<12)return json({error:'Podaj poprawne konto i hasło o długości minimum 12 znaków.'},400);
+      const {data:settings,error:lookupError}=await callerClient.rpc('mes2_test_admin_permissions');
+      if(lookupError||!settings?.users?.some((member:{user_id:string})=>member.user_id===body.userId))return json({error:'Nie znaleziono konta testowego.'},404);
+      const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
+      const {error}=await admin.auth.admin.updateUserById(body.userId,{password:body.password});
+      if(error)return json({error:error.message},400);
+      return json({ok:true});
+    }
     if(body?.action==='delete'||body?.action==='delete_many'){
       const users=body.action==='delete'?[body.userId]:body.userIds;
       if(!Array.isArray(users)||users.length<1||users.length>50||users.some((id:unknown)=>typeof id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id))||new Set(users).size!==users.length)return json({error:'Wybierz od 1 do 50 różnych kont do usunięcia.'},400);
