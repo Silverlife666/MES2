@@ -21,8 +21,24 @@ Deno.serve(async request => {
     const {data:permissions,error:permissionError}=await callerClient.rpc('mes2_test_my_permissions');
     if(permissionError||!Array.isArray(permissions)||!permissions.includes('system.permissions.manage'))return json({error:'Brak uprawnień administratora.'},403);
     const body=await request.json();
-    if(body?.action!=='invite'||typeof body.email!=='string'||!/^\S+@\S+\.\S+$/.test(body.email)||!['operator','owner','admin'].includes(body.role))return json({error:'Sprawdź adres e-mail i rolę.'},400);
-    const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
+    if(body?.action==='delete'||body?.action==='delete_many'){
+      const users=body.action==='delete'?[body.userId]:body.userIds;
+      if(!Array.isArray(users)||users.length<1||users.length>50||users.some((id:unknown)=>typeof id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id))||new Set(users).size!==users.length)return json({error:'Wybierz od 1 do 50 różnych kont do usunięcia.'},400);
+      const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
+      for(const userId of users){
+        const {data:check,error:checkError}=await callerClient.rpc('mes2_test_admin_can_delete_member',{p_user:userId});
+        if(checkError)return json({error:'Nie udało się sprawdzić, czy konto można usunąć.'},400);
+        if(!check?.allowed)return json({error:check?.reason||'Konto nie może zostać usunięte.'},409);
+      }
+      let deleted=0;
+      for(const userId of users){
+        const {error:deleteError}=await admin.auth.admin.deleteUser(userId);
+        if(deleteError)return json({error:`Usunięto ${deleted} z ${users.length} kont. ${deleteError.message}`,deleted,total:users.length},409);
+        deleted++;
+      }
+      return json({ok:true,deleted});
+    }
+    if(body?.action!=='invite'||typeof body.email!=='string'||!/^\S+@\S+\.\S+$/.test(body.email)||!['operator','owner','admin'].includes(body.role))return json({error:'Sprawdź adres e-mail i rolę.'},400);    const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
     const {data:invited,error:inviteError}=await admin.auth.admin.inviteUserByEmail(body.email.trim(),{data:{mes2_invited_by:user.id}});
     if(inviteError||!invited.user)return json({error:inviteError?.message||'Nie udało się utworzyć zaproszenia.'},400);
     const {error:registerError}=await admin.rpc('mes2_test_admin_register_invited_member',{p_user:invited.user.id,p_role:body.role,p_actor:user.id});

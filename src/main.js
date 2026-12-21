@@ -1,7 +1,7 @@
 import { modules } from './modules.js';
-import { mountBobina } from './bobina.js?v=demo-web-20261222-7';
-import { mountOnlineBobina } from './bobina-online.js?v=demo-web-20261222-7';
-import { mountGlobalAdmin } from './admin-online.js';
+import { mountBobina } from './bobina.js?v=demo-web-20261222-9';
+import { mountOnlineBobina } from './bobina-online.js?v=demo-web-20261222-9';
+import { mountGlobalAdmin } from './admin-online.js?v=admin-bulk-20261222-2';
 import { mountPakowanie } from './pakowanie.js?v=demo-web-20261221-2';
 import { mountKlejenie } from './klejenie.js?v=demo-web-20261221-2';
 import { mountKarta } from './karta.js?v=demo-web-20261221-2';
