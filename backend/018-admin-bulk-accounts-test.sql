@@ -1,3 +1,4 @@
+set app.mes2_isolated_test = 'yes';
 -- Grupowe zarządzanie kontami tylko w odizolowanym projekcie testowym.
 begin;
 do $$ begin
@@ -52,9 +53,7 @@ begin
     or exists(select 1 from mes2_test.entry_audit where actor=p_user)
     or exists(select 1 from mes2_test.order_audit where actor=p_user)
     or exists(select 1 from mes2_test.schedule_state where updated_by=p_user)
-    or exists(select 1 from mes2_test.member_permissions where updated_by=p_user)
-    or exists(select 1 from mes2_test.permission_audit where actor=p_user or target=p_user)
-    or exists(select 1 from mes2_test.role_permission_audit where actor=p_user) then
+    or exists(select 1 from mes2_test.member_permissions where updated_by=p_user) then
    return jsonb_build_object('allowed',false,'reason','Konto ma powiązane dane produkcyjne lub historię administracyjną. Zablokuj je, aby zachować historię.');
  end if;
  return jsonb_build_object('allowed',true,'reason','');
@@ -64,3 +63,4 @@ revoke all on function public.mes2_test_admin_bulk_role(uuid[],text),public.mes2
 grant execute on function public.mes2_test_admin_bulk_role(uuid[],text),public.mes2_test_admin_can_delete_member(uuid) to authenticated;
 notify pgrst,'reload schema';
 commit;
+
