@@ -1,6 +1,6 @@
 import { modules } from './modules.js';
-import { mountBobina } from './bobina.js?v=demo-web-20261222-2';
-import { mountOnlineBobina } from './bobina-online.js?v=demo-web-20261222-2';
+import { mountBobina } from './bobina.js?v=demo-web-20261222-4';
+import { mountOnlineBobina } from './bobina-online.js?v=demo-web-20261222-4';
 import { mountGlobalAdmin } from './admin-online.js';
 import { mountPakowanie } from './pakowanie.js?v=demo-web-20261221-2';
 import { mountKlejenie } from './klejenie.js?v=demo-web-20261221-2';
@@ -45,7 +45,7 @@ function renderModule(module) {
   if (module.id === 'ppwr') { mountPpwr(content); return; }
   if (module.id === 'hala') { mountHala(content); return; }
   if (module.id === 'packing-list') { mountPackingList(content); return; }
-  if (module.id === 'bobina') { mountBobina(content); return; }
+  if (module.id === 'bobina') { mountOnlineBobina(content); return; }
   if (module.id === 'pakowanie') {
     try { mountPakowanie(content); }
     catch (error) {
@@ -86,18 +86,20 @@ function renderModule(module) {
 }
 function render() {
   const route = location.hash.replace(/^#\/?/, '').replace(/\/$/, '');
-  if(rolePreview)rolePreview.value=getDemoRole();
+  if(rolePreview){rolePreview.value=getDemoRole();rolePreview.closest('.global-role-preview').hidden=route==='modul/bobina'||route==='bobina-online';}
   if (route !== 'modul/ppwr') {
     content.style.maxWidth = '';
     content.style.width = '';
     content.style.margin = '';
     content.style.padding = '';
   }
+  document.body.classList.toggle('auth-bobina-route',route==='modul/bobina'||route==='bobina-online');
   renderNav(route);
   if (!route) renderHome();
   else if (route === 'administracja' && getDemoRole()==='admin') mountGlobalAdmin(content);
   else if (route === 'administracja') content.innerHTML='<section class="panel empty-panel"><div class="eyebrow">PODGLĄD DEMO</div><h1>Administracja dostępna dla Administratora</h1><p>Użyj przełącznika „Podgląd demo” w prawym górnym rogu, aby wrócić do roli Administratora.</p></section>';
   else if (route === 'bobina-online') mountOnlineBobina(content);
+  else if (route === 'bobina-demo') mountBobina(content);
   else { const module = modules.find(m => route === `modul/${m.id}`); if (module) renderModule(module); else { content.innerHTML = '<section class="panel empty-panel"><h1>Nie znaleziono strony</h1><a class="button" href="#/">Wróć do panelu</a></section>'; } }
   document.body.classList.remove('menu-open'); menuToggle.setAttribute('aria-expanded', 'false');
 }
