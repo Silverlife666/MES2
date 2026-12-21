@@ -1,6 +1,6 @@
 import { modules } from './modules.js';
 import { mountBobina } from './bobina.js?v=demo-web-20261222-9';
-import { mountOnlineBobina } from './bobina-online.js?v=bobina-import-dialog-20261222-1';
+import { mountOnlineBobina } from './bobina-online.js?v=bobina-import-sort-20261222-2';
 import { mountGlobalAdmin } from './admin-online.js?v=admin-confirm-20261222-8';
 import { mountPakowanie } from './pakowanie.js?v=demo-web-20261221-2';
 import { mountKlejenie } from './klejenie.js?v=demo-web-20261221-2';
