@@ -1,10 +1,10 @@
 import { modules } from './modules.js';
-import { mountBobina } from './bobina.js';
+import { mountBobina } from './bobina.js?v=demo-web-20261221-2';
 import { mountOnlineBobina } from './bobina-online.js';
 import { mountGlobalAdmin } from './admin-online.js';
-import { mountPakowanie } from './pakowanie.js';
-import { mountKlejenie } from './klejenie.js';
-import { mountKarta } from './karta.js';
+import { mountPakowanie } from './pakowanie.js?v=demo-web-20261221-2';
+import { mountKlejenie } from './klejenie.js?v=demo-web-20261221-2';
+import { mountKarta } from './karta.js?v=demo-web-20261221-2';
 import { mountAtm } from './atm.js';
 import { mountPackingList } from './packing-list.js';
 import { mountHarmonogram } from './harmonogram.js';
@@ -12,7 +12,7 @@ import { mountDostawy } from './dostawy.js';
 import { mountZamowienia } from './zamowienia.js';
 import { mountTds } from './tds.js';
 import { mountPpwr } from './ppwr.js';
-import { mountHala } from './hala.js';
+import { mountHala } from './hala.js?v=demo-web-20261221-2';
 import { DEMO_ROLE_KEY, getDemoRole, setDemoRole } from './demo-role.js';
 
 const content = document.querySelector('#content');
