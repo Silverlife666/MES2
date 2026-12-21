@@ -25,18 +25,18 @@ Deno.serve(async request => {
       const users=body.action==='delete'?[body.userId]:body.userIds;
       if(!Array.isArray(users)||users.length<1||users.length>50||users.some((id:unknown)=>typeof id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id))||new Set(users).size!==users.length)return json({error:'Wybierz od 1 do 50 różnych kont do usunięcia.'},400);
       const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
+      let deleted=0;const skipped:string[]=[];
       for(const userId of users){
+        // Check each account immediately before deletion. This lets a mixed
+        // selection remove eligible accounts while retaining protected history.
         const {data:check,error:checkError}=await callerClient.rpc('mes2_test_admin_can_delete_member',{p_user:userId});
-        if(checkError)return json({error:'Nie udało się sprawdzić, czy konto można usunąć.'},400);
-        if(!check?.allowed)return json({error:check?.reason||'Konto nie może zostać usunięte.'},409);
-      }
-      let deleted=0;
-      for(const userId of users){
+        if(checkError){skipped.push(`${userId}: nie udało się sprawdzić możliwości usunięcia`);continue}
+        if(!check?.allowed){skipped.push(`${userId}: ${check?.reason||'konto nie może zostać usunięte'}`);continue}
         const {error:deleteError}=await admin.auth.admin.deleteUser(userId);
-        if(deleteError)return json({error:`Usunięto ${deleted} z ${users.length} kont. ${deleteError.message}`,deleted,total:users.length},409);
+        if(deleteError){skipped.push(`${userId}: ${deleteError.message}`);continue}
         deleted++;
       }
-      return json({ok:true,deleted});
+      return json({ok:true,deleted,skipped});
     }
     if(body?.action!=='invite'||typeof body.email!=='string'||!/^\S+@\S+\.\S+$/.test(body.email)||!['operator','owner','admin'].includes(body.role))return json({error:'Sprawdź adres e-mail i rolę.'},400);    const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
     const {data:invited,error:inviteError}=await admin.auth.admin.inviteUserByEmail(body.email.trim(),{data:{mes2_invited_by:user.id}});
