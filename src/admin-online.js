@@ -1,9 +1,23 @@
-import { createTestAuth } from './auth-test.js?v=admin-bulk-20261222-1';
+import { createTestAuth } from './auth-test.js?v=admin-dialog-fix-20261222-3';
 import { testProject } from './test-project.js';
 import { modules } from './modules.js';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const roleNames = { operator:'Operator', owner:'Właściciel', admin:'Administrator' };
+export function confirmAdminAction(message) {
+  return new Promise(resolve => {
+    const dialog=document.createElement('dialog');
+    dialog.className='online-edit-dialog';
+    dialog.innerHTML='<h2>Potwierdź operację</h2><p></p><div class="online-dialog-actions"><button type="button" data-cancel>Anuluj</button><button type="button" class="button" data-confirm>Potwierdź</button></div>';
+    dialog.querySelector('p').textContent=message;
+    const finish=value=>{dialog.remove();resolve(value)};
+    dialog.querySelector('[data-cancel]').onclick=()=>finish(false);
+    dialog.querySelector('[data-confirm]').onclick=()=>finish(true);
+    dialog.addEventListener('cancel',event=>{event.preventDefault();finish(false)});
+    document.body.append(dialog);
+    dialog.showModal();
+  });
+}
 const permissionPanels = [
   {id:'stages',title:'Produkcja · etapy 1–4',description:'Wspólne konta i szczegółowe prawa dla Bobiny, Pakowania, Klejenia oraz Karty pracy.',modules:['bobina','pakowanie','klejenie','karta']},
   {id:'access',title:'Dostęp do modułów',description:'Dla tych modułów ustawiasz wyłącznie dostęp: tak albo nie. Logowanie własne PPWR pozostaje niezależne.',modules:['hala','packing-list','zamowienia','tds','ppwr']},
@@ -49,16 +63,19 @@ export function mountGlobalAdmin(root) {
     root.querySelector('#admin-logout').onclick=async()=>{await api.signOut();actor=null;login('Wylogowano.')};
     root.querySelector('#permission-preview-role').onchange=event=>{previewRole=event.target.value;render()};
     const status=root.querySelector('#admin-status');
-    const rpc=async(name,body,ok)=>{try{await api.request(`rpc/${name}`,{method:'POST',body});await render(ok)}catch(error){showError(status,error)}};    const selectedUsers=()=>[...root.querySelectorAll('[data-user-select]:checked')].map(input=>input.dataset.userSelect);
+    status.textContent=message;
+    if(message)status.scrollIntoView({block:'center'});
+    const rpc=async(name,body,ok)=>{try{await api.request(`rpc/${name}`,{method:'POST',body});await render(ok)}catch(error){showError(status,error)}};
+    const selectedUsers=()=>[...root.querySelectorAll('[data-user-select]:checked')].map(input=>input.dataset.userSelect);
     const selectAll=root.querySelector('#select-all-users'),bulkRole=root.querySelector('#bulk-user-role'),applyBulk=root.querySelector('#apply-bulk-role'),deleteSelected=root.querySelector('#delete-selected-users'),selectedCount=root.querySelector('#selected-user-count');
     const syncSelection=()=>{const ids=selectedUsers(),boxes=[...root.querySelectorAll('[data-user-select]:not(:disabled)')];if(selectedCount)selectedCount.textContent=ids.length?`Zaznaczono: ${ids.length}`:'Nie zaznaczono kont';if(applyBulk)applyBulk.disabled=!ids.length;if(deleteSelected)deleteSelected.disabled=!ids.length;if(selectAll){selectAll.checked=boxes.length>0&&boxes.every(input=>input.checked);selectAll.indeterminate=boxes.some(input=>input.checked)&&!selectAll.checked}};
     root.querySelectorAll('[data-user-select]').forEach(input=>input.addEventListener('change',syncSelection));
     selectAll?.addEventListener('change',()=>{root.querySelectorAll('[data-user-select]:not(:disabled)').forEach(input=>input.checked=selectAll.checked);syncSelection()});
     syncSelection();
-    applyBulk?.addEventListener('click',async()=>{const ids=selectedUsers(),role=bulkRole.value;if(!ids.length){status.textContent='Zaznacz co najmniej jedno konto.';return}if(!confirm(`Zmienić rolę ${ids.length} zaznaczonym kontom na „${roleNames[role]}”? Ich indywidualne nadpisania uprawnień zostaną wyczyszczone.`))return;let changed=0;const failures=[];for(const id of ids){const user=data.users.find(entry=>entry.user_id===id);try{await api.request('rpc/mes2_test_admin_set_member',{method:'POST',body:{p_user:id,p_role:role,p_active:user.active}});changed++}catch(error){failures.push(`${user?.email||id}: ${error.message}`)}}await render(`Zmieniono rolę ${changed} kont.${failures.length?` Nie zmieniono ${failures.length}: ${failures.join(' · ')}`:''}`)});
+    applyBulk?.addEventListener('click',async()=>{const ids=selectedUsers(),role=bulkRole.value;if(!ids.length){status.textContent='Zaznacz co najmniej jedno konto.';return}if(!await confirmAdminAction(`Zmienić rolę ${ids.length} zaznaczonym kontom na „${roleNames[role]}”? Ich indywidualne nadpisania uprawnień zostaną wyczyszczone.`))return;let changed=0;const failures=[];for(const id of ids){const user=data.users.find(entry=>entry.user_id===id);try{await api.request('rpc/mes2_test_admin_set_member',{method:'POST',body:{p_user:id,p_role:role,p_active:user.active}});changed++}catch(error){failures.push(`${user?.email||id}: ${error.message}`)}}await render(`Zmieniono rolę ${changed} kont.${failures.length?` Nie zmieniono ${failures.length}: ${failures.join(' · ')}`:''}`)});
     const deleteUsers=async ids=>{try{const result=await api.invokeAdminUser({action:ids.length===1?'delete':'delete_many',...(ids.length===1?{userId:ids[0]}:{userIds:ids})});const skipped=(result.skipped||[]).length;await render(`Usunięto ${result.deleted} kont.${skipped?` Nie usunięto ${skipped}: ${result.skipped.map(item=>{const id=item.split(':')[0],user=data.users.find(entry=>entry.user_id===id);return `${user?.email||id} — ${item.slice(id.length+1).trim()}`}).join(' · ')}`:''}`)}catch(error){showError(status,error)}};
-    deleteSelected?.addEventListener('click',async()=>{const ids=selectedUsers();if(!ids.length)return;if(!confirm(`Usunąć ${ids.length} zaznaczonych kont testowych? Konta z historią lub chronione konto administratora zostaną pominięte.`))return;await deleteUsers(ids)});
-    root.querySelectorAll('[data-delete-user]').forEach(button=>button.onclick=async()=>{const id=button.dataset.deleteUser,user=data.users.find(entry=>entry.user_id===id);if(!confirm(`Usunąć konto ${user?.email||id}? Konta z historią produkcji lub administracji nie można trwale usunąć.`))return;await deleteUsers([id])});
+    deleteSelected?.addEventListener('click',async()=>{const ids=selectedUsers();if(!ids.length)return;if(!await confirmAdminAction(`Usunąć ${ids.length} zaznaczonych kont testowych? Konta z historią lub chronione konto administratora zostaną pominięte.`))return;await deleteUsers(ids)});
+    root.querySelectorAll('[data-delete-user]').forEach(button=>button.onclick=async()=>{const id=button.dataset.deleteUser,user=data.users.find(entry=>entry.user_id===id);if(!await confirmAdminAction(`Usunąć konto ${user?.email||id}? Konta z historią produkcji lub administracji nie można trwale usunąć.`))return;await deleteUsers([id])});
     root.querySelectorAll('[data-role-default]').forEach(input=>input.onchange=()=>rpc('mes2_test_admin_set_role_permission',{p_role:input.dataset.roleDefault,p_permission_key:input.dataset.permissionKey,p_allowed:input.checked},`Zapisano domyślne prawa roli: ${roleNames[input.dataset.roleDefault]}.`));
     root.querySelectorAll('[data-save-user]').forEach(button=>button.onclick=()=>{const id=button.dataset.saveUser,role=root.querySelector(`[data-user-role="${CSS.escape(id)}"]`).value,user=data.users.find(u=>u.user_id===id);rpc('mes2_test_admin_set_member',{p_user:id,p_role:role,p_active:user.active},'Zapisano rolę użytkownika.')});
     root.querySelectorAll('[data-toggle-user]').forEach(button=>button.onclick=()=>{const id=button.dataset.toggleUser,user=data.users.find(u=>u.user_id===id),active=button.dataset.active==='true';rpc('mes2_test_admin_set_member',{p_user:id,p_role:user.role,p_active:active},active?'Odblokowano konto.':'Zablokowano konto.')});

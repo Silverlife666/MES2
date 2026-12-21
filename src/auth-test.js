@@ -30,7 +30,7 @@ export function createTestAuth({url, publicKey, confirmedIsolated, fetchImpl=fet
     async invokeAdminUser(body) {
       if(!accessToken)throw new Error('Najpierw zaloguj się.');
       const response=await fetchImpl(`${base}/functions/v1/mes2-test-admin-user`,{method:'POST',headers:{apikey:publicKey,Authorization:`Bearer ${accessToken}`,'Content-Type':'application/json'},body:JSON.stringify(body)});
-      if(!response.ok){let detail='';try{detail=(await response.json()).error||''}catch{}throw new Error(detail||`Operacja konta nie powiodła się (${response.status}).`)}
+      if(!response.ok){let detail='';try{const failure=await response.json();detail=failure.error||failure.message||''}catch{}throw new Error(detail||`Operacja konta nie powiodła się (${response.status}).`)}
       return response.json();
     },
     async sendPasswordReset(email) {
