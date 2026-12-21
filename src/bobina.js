@@ -33,10 +33,6 @@ function normalizeBobinaImport(parsed) {
 }
 
 export function mountBobina(container) {
-  if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
-    container.innerHTML = '<div class="warning">Moduł testowy Bobina działa tylko na serwerze lokalnym.</div>';
-    return;
-  }
   let state = { orders: [], entries: [], log: [] };
   let demoRole = getDemoRole('admin');
   let demoEmployee = '';

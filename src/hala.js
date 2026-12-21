@@ -12,10 +12,6 @@ const shiftDate = (date, days) => { const d = new Date(`${date}T12:00:00`); d.se
 const read = key => { try { const value = JSON.parse(localStorage.getItem(key) || 'null'); return value && typeof value === 'object' ? value : {}; } catch { return {}; } };
 
 export function mountHala(container) {
-  if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
-    container.innerHTML = '<section class="panel warning">Hala działa obecnie wyłącznie w lokalnym trybie testowym.</section>';
-    return;
-  }
   let showClosed = false, inventoryMode = false;
   const inv = read(KEYS.inventory);
   const style = `<style>

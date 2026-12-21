@@ -11,7 +11,6 @@ const glueProgress=(value,target)=>{const pct=target?Math.min(100,value/target*1
 const defaults={entries:[],corrections:[],legacyOrders:[],log:[],config:{employees:['Operator'],shift:'1',people:1,shiftH:7.5,workDays:5,fcWin:7,normDef:0,norms:{},suspPct:60,reasons:['Uszkodzenie mechaniczne','Wada materiału'],causeWrappers:[],causeCartons:[],causeFilters:[],causeDisplay:[],company:'',footer:'',pdfHistory:true,idleMin:30}};
 
 export function mountKlejenie(root){
-  if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname)){root.innerHTML='<div class="warning">Klejenie 2.0 działa obecnie tylko w lokalnym trybie demonstracyjnym.</div>';return}
   let state,role=getDemoRole('admin'),tab='entry',viewFrom=`${today().slice(0,8)}01`,viewTo=today();
   try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');state=saved&&Array.isArray(saved.entries)?{...defaults,...saved,config:{...defaults.config,...saved.config}}:structuredClone(defaults)}catch{root.innerHTML='<div class="warning">Nie można odczytać lokalnych danych Klejenia. Nie wykonano żadnego zapisu.</div>';return}
   const status=message=>{const el=root.querySelector('#glue-status');if(el)el.textContent=message};
