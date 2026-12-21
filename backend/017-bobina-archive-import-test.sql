@@ -20,7 +20,7 @@ returns table(user_id uuid,email text)
 language plpgsql security definer set search_path=pg_catalog,mes2_test as $$
 begin
  if not mes2_test.has_permission('bobina.data') then raise exception 'Brak uprawnienia do importu Bobiny' using errcode='42501';end if;
- return query select m.user_id,u.email from mes2_test.members m join auth.users u on u.id=m.user_id where m.active order by lower(u.email);
+ return query select m.user_id,u.email::text from mes2_test.members m join auth.users u on u.id=m.user_id where m.active order by lower(u.email);
 end $$;
 
 create or replace function public.mes2_test_import_bobina_archive(p_archive jsonb,p_employee_map jsonb)
