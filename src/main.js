@@ -1,19 +1,19 @@
-import { sharedSession } from './shared-session.js?v=hall-53';
+import { sharedSession } from './shared-session.js?v=card-54';
 import { modules } from './modules.js';
 import { mountBobina } from './bobina.js?v=demo-web-20261222-10';
-import { mountOnlineBobina } from './bobina-online.js?v=hall-53';
-import { mountGlobalAdmin } from './admin-online.js?v=hall-53';
-import { mountPakowanie } from './pakowanie.js?v=hall-53';
-import { mountKlejenie } from './klejenie.js?v=hall-53';
-import { mountKarta } from './karta.js?v=demo-web-20261221-2';
+import { mountOnlineBobina } from './bobina-online.js?v=card-54';
+import { mountGlobalAdmin } from './admin-online.js?v=card-54';
+import { mountPakowanie } from './pakowanie.js?v=card-54';
+import { mountKlejenie } from './klejenie.js?v=card-54';
+import { mountKarta } from './karta.js?v=card-54';
 import { mountAtm } from './atm.js';
 import { mountPackingList } from './packing-list.js';
-import { mountHarmonogram } from './harmonogram.js?v=hall-53';
+import { mountHarmonogram } from './harmonogram.js?v=card-54';
 import { mountDostawy } from './dostawy.js';
 import { mountZamowienia } from './zamowienia.js';
 import { mountTds } from './tds.js';
 import { mountPpwr } from './ppwr.js';
-import { mountHala } from './hala.js?v=hall-53';
+import { mountHala } from './hala.js?v=card-54';
 import { DEMO_ROLE_KEY, getDemoRole, setDemoRole } from './demo-role.js';
 
 const content = document.querySelector('#content');

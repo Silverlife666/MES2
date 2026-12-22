@@ -79,3 +79,20 @@ test('Hala może odczytać dane i zapisać liczenie przez wspólną sesję',asyn
  assert.deepEqual(JSON.parse(calls[1].options.body),{p_order:'test',p_stage:'wip1',p_quantity:12});
  await assert.rejects(client.request('rpc/not_allowed',{method:'POST'}),/Niedostępna/);
 });
+
+test('Karta pracy korzysta ze wspólnej sesji do odczytu i zapisu',async()=>{
+ const calls=[],reply=data=>new Response(JSON.stringify(data),{status:200});
+ const client=createTestAuth({url:'https://test-project.supabase.co',publicKey:'sb_publishable_test',confirmedIsolated:true,
+  fetchImpl:async(url,options)=>{
+   if(url.includes('grant_type=password'))return reply({access_token:'access',refresh_token:'refresh',expires_in:3600,user:{id:'test'}});
+   calls.push({url,options});
+   if(url.endsWith('/rpc/mes2_test_card_snapshot'))return reply({entries:[]});
+   if(url.endsWith('/rpc/mes2_test_card_apply'))return new Response(null,{status:204});
+   throw Error('Unexpected request');
+  }});
+ await client.signIn('test@example.com','test-password');
+ assert.deepEqual(await client.request('rpc/mes2_test_card_snapshot',{method:'POST',body:{}}),{entries:[]});
+ await client.request('rpc/mes2_test_card_apply',{method:'POST',body:{p_changes:[{op:'delete',data:{id:'test'}}]}});
+ assert.equal(calls[1].options.headers.Authorization,'Bearer access');
+ assert.equal(JSON.parse(calls[1].options.body).p_changes[0].op,'delete');
+});

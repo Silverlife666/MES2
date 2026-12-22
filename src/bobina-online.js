@@ -1,13 +1,13 @@
 import { paperSelect, setPaperValue } from './bobina-paper-select.js?v=43';
-import { installProductionRefresh } from './auto-refresh.js?v=hall-53';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=hall-53';
+import { installProductionRefresh } from './auto-refresh.js?v=card-54';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=card-54';
 import { mountOnlineReports } from './bobina-online-reports.js?v=pdf-51';
 import { mountOnlineStock, partitionTestStock } from './bobina-online-stock.js?v=paper-list-43';
 import { mountOnlineShifts } from './bobina-online-shifts.js?v=paper-list-43';
-import { sharedSession } from './shared-session.js?v=hall-53';
+import { sharedSession } from './shared-session.js?v=card-54';
 import { mountBobinaSettingsJson } from './bobina-settings-json.js';
-import { confirmAdminAction } from './admin-online.js?v=hall-53';
-import { createTestAuth } from './auth-test.js?v=hall-53';
+import { confirmAdminAction } from './admin-online.js?v=card-54';
+import { createTestAuth } from './auth-test.js?v=card-54';
 import { testProject } from './test-project.js';
 import { onlineState, onlineStock, detectOpenBobbins } from './bobina-online-calcs.js?v=remnants-24';
 import { totalForOrder } from './bobina-reports.js';
