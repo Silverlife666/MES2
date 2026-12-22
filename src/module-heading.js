@@ -1,4 +1,4 @@
-import { sharedSession } from './shared-session.js?v=session-25';
+import { sharedSession } from './shared-session.js?v=session-35';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 export function moduleHeading(name,stage,description){
  const member=sharedSession.member,role=({admin:'Administrator',owner:'Właściciel',operator:'Operator'})[member?.role]||member?.role||'';
