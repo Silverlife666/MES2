@@ -19,3 +19,8 @@ Poprawiono formularze edycji zleceń i wpisów, usuwając zależność od okien 
 
 ## Kontrola kolejnych modułów
 Sprawdzić kolejno odczyt, dodawanie, edycję, usuwanie, import, eksport, raporty i ustawienia. Powtórzyć dla każdej roli oraz sprawdzić odmowę dostępu do operacji zabronionych. Weryfikować wynik w bazie i dzienniku audytu. Testować w izolowanym środowisku, zachowując możliwość wycofania danych testowych.
+
+## Historia i działania na zleceniach
+Migracje 017 i 018 umożliwiają korektę starszych wpisów oraz rozdzielają edycję, zamknięcie i usunięcie zlecenia. Usunięcie ukrywa zlecenie z listy, zachowując wpisy i historię audytu.
+
+Kontrole transakcyjne `bobina-history-check.sql` i `bobina-order-actions-check.sql` sprawdzają korektę i usuwanie starszych wpisów oraz uprawnienia do usunięcia zleceń. Wszystkie zmiany testowe są wycofywane.
