@@ -1,4 +1,4 @@
-import {createTestAuth} from './auth-test.js?v=members-14';
+import {createTestAuth} from './auth-test.js?v=material-15';
 import {testProject} from './test-project.js';
 const client=createTestAuth({...testProject,confirmedIsolated:true,storage:globalThis.sessionStorage});
 let member=null,permissions=new Set(),initializing=null;
