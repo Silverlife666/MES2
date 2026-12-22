@@ -1,4 +1,4 @@
-import { sharedSession } from './shared-session.js?v=ppwr-63';
+import { sharedSession } from './shared-session.js?v=parity-65';
 
 export async function openDocumentStore(module,root,isCurrent,getData,onReload){
  const client=sharedSession.client;
@@ -35,7 +35,7 @@ export async function openDocumentStore(module,root,isCurrent,getData,onReload){
  return {
   snapshot,
   save(){pending=true;clearTimeout(timer);timer=setTimeout(flush,450);status()},
-  saveNow(){pending=true;clearTimeout(timer);return flush()},
+  async saveNow(){pending=true;clearTimeout(timer);while(busy)await new Promise(r=>setTimeout(r,30));await flush();return !blocked},
   bind(){
    root.querySelector('[data-document-backup]')?.addEventListener('click',()=>{
     const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(getData(),null,2)],{type:'application/json'}));

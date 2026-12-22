@@ -1,19 +1,20 @@
-import { sharedSession } from './shared-session.js?v=ppwr-63';
+import {installInbox} from './parity-tools.js?v=parity-65';
+import { sharedSession } from './shared-session.js?v=parity-65';
 import { modules } from './modules.js';
 import { mountBobina } from './bobina.js?v=demo-web-20261222-10';
-import { mountOnlineBobina } from './bobina-online.js?v=ppwr-63';
-import { mountGlobalAdmin } from './admin-online.js?v=ppwr-63';
-import { mountPakowanie } from './pakowanie.js?v=ppwr-63';
-import { mountKlejenie } from './klejenie.js?v=ppwr-63';
-import { mountKarta } from './karta.js?v=ppwr-63';
-import { mountAtm } from './atm.js?v=ppwr-63';
-import { mountPackingList } from './packing-list.js?v=ppwr-63';
-import { mountHarmonogram } from './harmonogram.js?v=ppwr-63';
-import { mountDostawy } from './dostawy.js?v=ppwr-63';
-import { mountZamowienia } from './zamowienia.js?v=ppwr-63';
-import { mountTds } from './tds.js?v=ppwr-63';
-import { mountPpwr } from './ppwr.js?v=audit-64';
-import { mountHala } from './hala.js?v=ppwr-63';
+import { mountOnlineBobina } from './bobina-online.js?v=parity-65';
+import { mountGlobalAdmin } from './admin-online.js?v=parity-65';
+import { mountPakowanie } from './pakowanie.js?v=parity-65';
+import { mountKlejenie } from './klejenie.js?v=parity-65';
+import { mountKarta } from './karta.js?v=parity-65';
+import { mountAtm } from './atm.js?v=parity-65';
+import { mountPackingList } from './packing-list.js?v=parity-65';
+import { mountHarmonogram } from './harmonogram.js?v=parity-65';
+import { mountDostawy } from './dostawy.js?v=parity-65';
+import { mountZamowienia } from './zamowienia.js?v=parity-65';
+import { mountTds } from './tds.js?v=parity-65';
+import { mountPpwr } from './ppwr.js?v=parity-65';
+import { mountHala } from './hala.js?v=parity-65';
 import { DEMO_ROLE_KEY, getDemoRole, setDemoRole } from './demo-role.js';
 
 const content = document.querySelector('#content');
@@ -88,7 +89,7 @@ function render() {
   const account=document.querySelector('#session-account');
   if(account){account.hidden=!sharedSession.member;account.querySelector('span').textContent=sharedSession.member?.email||sharedSession.member?.id||''}
   if(!sharedSession.member){navigation.innerHTML='';content.innerHTML='<section class="panel session-login"><div class="eyebrow">EMBURN MES 2.0</div><h1>Logowanie</h1><p>Zaloguj się raz, aby korzystać z dostępnych modułów.</p><form id="session-login" class="demo-form"><label>E-mail<input name="email" type="email" autocomplete="username" required></label><label>Hasło<input name="password" type="password" autocomplete="current-password" required></label><button class="button">Zaloguj</button></form><p id="session-status" role="status"></p></section>';
-    content.querySelector('#session-login').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget),status=content.querySelector('#session-status');try{const m=await sharedSession.signIn(String(f.get('email')),String(f.get('password')));setDemoRole(m.role);render()}catch(err){status.textContent=err.message}};return;
+    content.querySelector('#session-login').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget),status=content.querySelector('#session-status');try{const m=await sharedSession.signIn(String(f.get('email')),String(f.get('password')));setDemoRole(m.role);render();refreshInbox?.()}catch(err){status.textContent=err.message}};return;
   }
   const route = location.hash.replace(/^#\/?/, '').replace(/\/$/, '');
   if(rolePreview)rolePreview.value=sharedSession.member.role;
@@ -119,3 +120,6 @@ document.querySelector('#session-logout').onclick=()=>sharedSession.signOut().ca
 content.innerHTML='<section class="panel">Sprawdzam sesję…</section>';
 sharedSession.initialize().then(m=>{if(m)setDemoRole(m.role);render()});
 
+
+const refreshInbox=installInbox();
+sharedSession.initialize().then(()=>refreshInbox?.());

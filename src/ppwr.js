@@ -1,5 +1,5 @@
-import { sharedSession } from './shared-session.js?v=ppwr-63';
-import { createPpwrStore } from './ppwr-store.js?v=audit-64';
+import { sharedSession } from './shared-session.js?v=parity-65';
+import { createPpwrStore } from './ppwr-store.js?v=parity-65';
 const scriptFiles = [
   '../vendor/ppwr/ppwr-legacy.js',
   '../vendor/ppwr/ppwr-storage-ui.js',
@@ -12,7 +12,7 @@ let scriptsReady;
 function loadScript(path) {
   return new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = new URL(path, import.meta.url).href+'?v=ppwr-63';
+    script.src = new URL(path, import.meta.url).href+'?v=parity-65';
     script.onload = () => resolve();
     script.onerror = () => reject(new Error(`Nie udało się wczytać pliku modułu PPWR: ${path}`));
     document.head.append(script);

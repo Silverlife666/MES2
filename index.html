@@ -12,7 +12,7 @@
   <script defer src="./vendor/pdfmake-0.2.7.min.js"></script>
   <script defer src="./vendor/pdfmake-vfs-0.2.7.js"></script>
   <script defer src="./vendor/xlsx-0.18.5.min.js"></script>
-  <script type="module" src="./src/main.js?v=audit-64"></script>
+  <script type="module" src="./src/main.js?v=parity-65"></script>
 </head>
 <body>
   <div class="app">
@@ -23,7 +23,7 @@
       <div class="sidebar-footer"><span class="dot"></span> Środowisko testowe <small>Dane demonstracyjne</small></div>
     </aside>
     <main class="main">
-      <header class="topbar"><button class="menu-toggle" id="menuToggle" type="button" aria-label="Otwórz menu" aria-expanded="false">☰</button><span class="top-label">System zarządzania produkcją</span><label class="global-role-preview"><span>Podgląd demo</span><select id="globalRolePreview" aria-label="Podgląd aplikacji jako rola"><option value="admin">Administrator demo</option><option value="owner">Właściciel demo</option><option value="operator">Operator demo</option></select></label><div id="session-account" hidden><span></span> <button type="button" class="button" id="session-logout">Wyloguj</button></div></header>
+      <header class="topbar"><button class="menu-toggle" id="menuToggle" type="button" aria-label="Otwórz menu" aria-expanded="false">☰</button><span class="top-label">System zarządzania produkcją</span><label class="global-role-preview"><span>Podgląd demo</span><select id="globalRolePreview" aria-label="Podgląd aplikacji jako rola"><option value="admin">Administrator demo</option><option value="owner">Właściciel demo</option><option value="operator">Operator demo</option></select></label><details id="schedule-inbox" hidden><summary>Powiadomienia</summary><div data-inbox-list></div><button type="button" class="button" data-inbox-read>Oznacz przeczytane</button></details><div id="session-account" hidden><span></span> <button type="button" class="button" id="session-logout">Wyloguj</button></div></header>
       <div id="content" class="content" tabindex="-1"></div>
     </main>
   </div>

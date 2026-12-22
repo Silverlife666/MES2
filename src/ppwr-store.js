@@ -1,4 +1,4 @@
-import { sharedSession } from './shared-session.js?v=ppwr-63';
+import { sharedSession } from './shared-session.js?v=parity-65';
 
 export function createPpwrStore(root,isCurrent){
  const client=sharedSession.client,canEdit=sharedSession.permissions.has('ppwr.document.edit');

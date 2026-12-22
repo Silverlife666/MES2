@@ -1,4 +1,4 @@
-import { createTestAuth } from './auth-test.js?v=ppwr-63';
+import { createTestAuth } from './auth-test.js?v=parity-65';
 const form=document.querySelector('#login'),status=document.querySelector('#status'),logout=document.querySelector('#logout');
 let auth=null;
 if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname)) {form.hidden=true;status.textContent='Ekran testowy działa tylko na serwerze lokalnym.';}
