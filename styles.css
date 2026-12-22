@@ -101,3 +101,9 @@
 .online-panel #entry-list li>.online-row-actions{flex:0 0 auto}
 [data-online-panel="corrections"] .table-wrap{margin-top:12px}
 [data-online-panel="corrections"] table{width:100%}
+
+/* Raport Bobiny: pola i eksporty w kolejnosci lokalnego widoku. */
+#online-report-form{display:grid;grid-template-columns:1fr;gap:10px}
+#online-report-form .report-exports{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+#online-report-form .button{background:#285cc2;color:white;border-color:#285cc2}
+#report-online-output:not(:empty){margin-top:16px}
