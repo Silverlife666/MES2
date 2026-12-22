@@ -1,6 +1,6 @@
-import { sharedSession } from './shared-session.js?v=plan-60';
+import { sharedSession } from './shared-session.js?v=documents-62';
 // Plan produkcji współdzielony w projekcie testowym Supabase.
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=plan-60';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=documents-62';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>globalThis.crypto?.randomUUID?.()||`h-${Date.now()}-${Math.random().toString(36).slice(2)}`;

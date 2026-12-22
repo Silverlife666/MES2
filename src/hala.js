@@ -1,4 +1,4 @@
-import { sharedSession } from './shared-session.js?v=plan-60';
+import { sharedSession } from './shared-session.js?v=documents-62';
 import { onlineStock } from './bobina-online-calcs.js?v=remnants-24';
 const KEYS = {
   bobina: 'emburn-mes-2-demo-bobina-v1',
