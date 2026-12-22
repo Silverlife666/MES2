@@ -94,3 +94,10 @@
 .global-role-preview[hidden],#session-account[hidden]{display:none!important}
 #session-account:not([hidden]){display:flex;align-items:center;gap:12px;color:#355577;font-size:12px;font-weight:700}
 .session-login{max-width:480px;margin:36px auto}
+
+/* Bobina: checkbox nie może przejmować miejsca opisu wpisu. */
+.online-panel #entry-list li>.bobina-batch-check,.online-panel #order-list li>.bobina-batch-check{flex:0 0 auto;align-self:center}
+.online-panel #entry-list li>span:not(.online-row-actions),.online-panel #order-list li>span:not(.online-row-actions){flex:1;min-width:0;text-align:left}
+.online-panel #entry-list li>.online-row-actions{flex:0 0 auto}
+[data-online-panel="corrections"] .table-wrap{margin-top:12px}
+[data-online-panel="corrections"] table{width:100%}

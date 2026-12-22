@@ -1,4 +1,4 @@
-import { sharedSession } from './shared-session.js';
+import { sharedSession } from './shared-session.js?v=corrections-9';
 import { createTestAuth } from './auth-test.js?v=admin-dialog-fix-20261222-3';
 import { testProject } from './test-project.js';
 import { modules } from './modules.js';
