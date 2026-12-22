@@ -1,10 +1,7 @@
 import { moduleHeading, bindModuleLogout } from './module-heading.js?v=heading-33';
 import { sharedSession } from './shared-session.js?v=session-25';
-import { mountModulePermissions } from './module-permissions.js?v=central-permissions-31';
 // Klejenie 2.0 — etap 3, lokalny moduł demonstracyjny.
 const KEY='emburn-mes-2-demo-klejenie-v1';
-const BOBINA_KEY='emburn-mes-2-demo-bobina-v1';
-const PAKOWANIE_KEY='emburn-mes-2-demo-pakowanie-v1';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>(Number(v)||0).toLocaleString('pl-PL',{maximumFractionDigits:1});
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
@@ -12,14 +9,30 @@ const uid=()=>globalThis.crypto?.randomUUID?.()||`glue-${Date.now()}-${Math.rand
 const glueProgress=(value,target)=>{const pct=target?Math.min(100,value/target*100):0;return `<div class="packing-progress ${pct>=100?'is-packed':''}"><i style="width:${pct}%"></i></div><small>${num(value)} / ${num(target)} · ${pct.toFixed(1).replace('.',',')}%</small>`};
 const defaults={entries:[],corrections:[],legacyOrders:[],log:[],config:{employees:['Operator'],shift:'1',people:1,shiftH:7.5,workDays:5,fcWin:7,normDef:0,norms:{},suspPct:60,reasons:['Uszkodzenie mechaniczne','Wada materiału'],causeWrappers:[],causeCartons:[],causeFilters:[],causeDisplay:[],company:'',footer:'',pdfHistory:true,idleMin:30}};
 
-export function mountKlejenie(root){
+export async function mountKlejenie(root){
   const role=sharedSession.member?.role||'operator',can=key=>role==='admin'||sharedSession.permissions.has(key);
+  let upstreamData={orders:[]};
+  root.innerHTML='<section class="panel">Wczytywanie danych Bobiny i Pakowania…</section>';
+  try {
+    upstreamData=await sharedSession.client.request('rpc/mes2_test_glue_upstream',{method:'POST',body:{}});
+  } catch(error) {
+    root.innerHTML='<section class="panel" role="alert">Nie udało się pobrać danych poprzednich etapów. '+esc(error.message)+'</section>';
+    return;
+  }
   let state,tab='entry',viewFrom=`${today().slice(0,8)}01`,viewTo=today();
   try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');state=saved&&Array.isArray(saved.entries)?{...defaults,...saved,config:{...defaults.config,...saved.config}}:structuredClone(defaults)}catch{root.innerHTML='<div class="warning">Nie można odczytać lokalnych danych Klejenia. Nie wykonano żadnego zapisu.</div>';return}
   const status=message=>{const el=root.querySelector('#glue-status');if(el)el.textContent=message};
   const commit=(next,action)=>{try{next={...next,log:[...(next.log||[]),{id:uid(),ts:Date.now(),role,action}].slice(-1500)};localStorage.setItem(KEY,JSON.stringify(next));state=next;return true}catch{status('Nie udało się zapisać lokalnych danych Klejenia.');return false}};
-  function upstream(){let bobina={orders:[],entries:[]},packing={entries:[]};try{const x=JSON.parse(localStorage.getItem(BOBINA_KEY)||'null');if(x&&Array.isArray(x.orders)&&Array.isArray(x.entries))bobina=x}catch{}try{const x=JSON.parse(localStorage.getItem(PAKOWANIE_KEY)||'null');if(x&&Array.isArray(x.entries))packing=x}catch{}return{bobina,packing}}
-  function model(){const {bobina,packing}=upstream(),by=new Map();for(const o of bobina.orders||[])by.set(String(o.id),{id:String(o.id),name:String(o.name||'—'),target:Number(o.target)||0,closed:!!o.closed,paper:String(o.paper||''),produced:0,packed:0,shortage:0,packWaste:0,glued:0,wasteWrappers:0,wasteCartons:0,wasteFilters:0,wasteDisplay:0,legacyCount:0});for(const o of state.legacyOrders||[])if(!by.has(String(o.id)))by.set(String(o.id),{id:String(o.id),name:String(o.name||'—'),target:Number(o.target)||0,closed:!!o.closed,paper:String(o.paper||''),produced:0,packed:0,shortage:0,packWaste:0,glued:0,wasteWrappers:0,wasteCartons:0,wasteFilters:0,wasteDisplay:0,legacy:true,legacyCount:0});for(const e of (bobina.entries||[]).filter(x=>!['corr','plan','shift'].includes(x?.kind))){const o=by.get(String(e.orderId));if(o)o.produced+=Number(e.produced)||0}for(const e of packing.entries||[]){const o=by.get(String(e.orderId));if(o){o.packed+=Number(e.packed)||0;o.shortage+=Number(e.shortage)||0;o.packWaste+=Number(e.cartonWaste)||0}}for(const e of state.entries){const o=by.get(String(e.orderId));if(o){if(e.wip!==false)o.glued+=Number(e.produced)||0;else o.legacyCount++;o.wasteWrappers+=Number(e.wasteWrappers)||0;o.wasteCartons+=Number(e.wasteCartons)||0;o.wasteFilters+=Number(e.wasteFilters)||0;o.wasteDisplay+=Number(e.wasteDisplay)||0}}for(const c of state.corrections||[]){const o=by.get(String(c.orderId));if(o){const key=c.field==='produced'?'glued':c.field;if(Object.hasOwn(o,key))o[key]+=Number(c.delta)||0}}for(const o of by.values()){o.wip1=Math.max(0,o.produced-o.packed-o.shortage);o.wip2=o.packed-o.glued;o.totalGlueWaste=o.wasteWrappers+o.wasteCartons+o.wasteFilters+o.wasteDisplay}return [...by.values()]}
+  function upstream(){return {bobina:{orders:upstreamData.orders||[],entries:[],plans:upstreamData.plans||{}},packing:{entries:[]}}}
+  function model(){
+    const by=new Map();
+    for(const o of upstreamData.orders||[])by.set(String(o.id),{id:String(o.id),name:String(o.name||'—'),target:Number(o.target)||0,closed:!!o.closed,paper:String(o.paper||''),produced:Number(o.produced)||0,packed:Number(o.packed)||0,shortage:Number(o.shortage)||0,packWaste:Number(o.packWaste)||0,glued:0,wasteWrappers:0,wasteCartons:0,wasteFilters:0,wasteDisplay:0,legacyCount:0});
+    for(const o of state.legacyOrders||[])if(!by.has(String(o.id)))by.set(String(o.id),{id:String(o.id),name:String(o.name||'—'),target:Number(o.target)||0,closed:!!o.closed,paper:String(o.paper||''),produced:0,packed:0,shortage:0,packWaste:0,glued:0,wasteWrappers:0,wasteCartons:0,wasteFilters:0,wasteDisplay:0,legacy:true,legacyCount:0});
+    for(const e of state.entries){const o=by.get(String(e.orderId));if(o){if(e.wip!==false)o.glued+=Number(e.produced)||0;else o.legacyCount++;o.wasteWrappers+=Number(e.wasteWrappers)||0;o.wasteCartons+=Number(e.wasteCartons)||0;o.wasteFilters+=Number(e.wasteFilters)||0;o.wasteDisplay+=Number(e.wasteDisplay)||0}}
+    for(const c of state.corrections||[]){const o=by.get(String(c.orderId));if(o){const key=c.field==='produced'?'glued':c.field;if(Object.hasOwn(o,key))o[key]+=Number(c.delta)||0}}
+    for(const o of by.values()){o.wip1=Math.max(0,o.produced-o.packed-o.shortage);o.wip2=o.packed-o.glued;o.totalGlueWaste=o.wasteWrappers+o.wasteCartons+o.wasteFilters+o.wasteDisplay}
+    return [...by.values()];
+  }
   function normalizeImport(payload){
     if(payload?.format==='emburn-mes-2-demo-klejenie'){const d=payload.data;if(!Array.isArray(d?.entries)||!Array.isArray(d?.corrections))throw Error('Kopia Klejenia 2.0 nie zawiera wymaganych list.');return{...defaults,...d,legacyOrders:Array.isArray(d.legacyOrders)?d.legacyOrders:[],config:{...defaults.config,...d.config}}}
     if(payload?.format!=='system-produkcji/klejenie')throw Error('Nieznany format. Wybierz eksport Klejenia 1.0 (system-produkcji/klejenie) albo kopię demo Klejenia 2.0.');
@@ -43,10 +56,10 @@ export function mountKlejenie(root){
     ].filter(x=>x[2]);
   }
   function draw(){const allowed=sectionTabs();if(!allowed.length){root.innerHTML='<section class="panel">Brak uprawnień do widoków Klejenia.</section>';return}if(!allowed.some(x=>x[0]===tab))tab=allowed[0][0];const orders=model(),cfg=state.config,employees=cfg.employees?.length?cfg.employees:['Operator'],entryList=can('klejenie.entry.read_all')?state.entries:can('klejenie.entry.read_own')?state.entries.filter(e=>e.employeeId===sharedSession.member?.id):[];
-    const header=moduleHeading('Klejenie',3,'Rejestruj klejenie, kontroluj WIP 2 i rozliczaj odpady. Wpisy Klejenia są zapisywane lokalnie w przeglądarce.');
+    const header=moduleHeading('Klejenie',3,'Rejestruj klejenie, kontroluj WIP 2 i rozliczaj odpady. Zlecenia i WIP 2 pochodzą ze wspólnej bazy testowej. Wpisy Klejenia są zapisywane lokalnie w przeglądarce.');
     const total=k=>orders.reduce((a,o)=>a+(Number(o[k])||0),0),kpis=`<section class="production-metrics"><div class="packing-kpis"><div><small>Wykonano klejenie</small><b>${num(total('glued'))} szt.</b></div><div><small>WIP 2 · do klejenia</small><b>${num(total('wip2'))} szt.</b></div><div><small>Odpad komponentów</small><b>${num(total('totalGlueWaste'))} szt.</b></div><div><small>Wpisy</small><b>${num(entryList.length)}</b></div></div></section>`;
     const nav=`<nav class="online-tabs" aria-label="Sekcje Klejenia">${sectionTabs().map(([key,label])=>`<button type="button" class="online-tab ${tab===key?'active':''}" data-glue-tab="${key}" aria-selected="${tab===key}">${label}</button>`).join('')}</nav>`;
-    const orderTable=(rows,full=false)=>`<div class="packing-table-wrap"><table><thead><tr><th>Zlecenie</th><th>Cel</th><th>Bobina wykonała</th><th>Spakowano</th>${full?'<th>Braki rolek</th><th>Odpad pak.</th>':''}<th>Wykonano · klejenie</th><th>Dostępne do klejenia · WIP 2</th><th>Postęp klejenia</th><th>Na Etapie 1</th></tr></thead><tbody>${rows.map(o=>`<tr><td>${esc(o.name)}</td><td>${num(o.target)}</td><td>${num(o.produced)}</td><td>${num(o.packed)}</td>${full?`<td>${num(o.shortage)}</td><td>${num(o.packWaste)}</td>`:''}<td>${num(o.glued)}</td><td><strong>${num(o.wip2)}</strong></td><td>${glueProgress(o.glued,o.target)}</td><td>${o.produced?'tak':'nie'}</td></tr>`).join('')||'<tr><td colspan="10">Brak lokalnych zleceń z poprzednich etapów.</td></tr>'}</tbody></table></div>`;
+    const orderTable=(rows,full=false)=>`<div class="packing-table-wrap"><table><thead><tr><th>Zlecenie</th><th>Cel</th><th>Bobina wykonała</th><th>Spakowano</th>${full?'<th>Braki rolek</th><th>Odpad pak.</th>':''}<th>Wykonano · klejenie</th><th>Dostępne do klejenia · WIP 2</th><th>Postęp klejenia</th><th>Na Etapie 1</th></tr></thead><tbody>${rows.map(o=>`<tr><td>${esc(o.name)}</td><td>${num(o.target)}</td><td>${num(o.produced)}</td><td>${num(o.packed)}</td>${full?`<td>${num(o.shortage)}</td><td>${num(o.packWaste)}</td>`:''}<td>${num(o.glued)}</td><td><strong>${num(o.wip2)}</strong></td><td>${glueProgress(o.glued,o.target)}</td><td>${o.produced?'tak':'nie'}</td></tr>`).join('')||'<tr><td colspan="10">Brak zleceń w bazie testowej poprzednich etapów.</td></tr>'}</tbody></table></div>`;
     let body='';
     if(tab==='entry'){
       const available=orders.filter(o=>o.wip2>0),selected=available[0];
