@@ -1,6 +1,6 @@
-import { installProductionRefresh } from './auto-refresh.js?v=atm-57';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=atm-57';
-import { sharedSession } from './shared-session.js?v=atm-57';
+import { installProductionRefresh } from './auto-refresh.js?v=plan-58';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=plan-58';
+import { sharedSession } from './shared-session.js?v=plan-58';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const id = () => globalThis.crypto?.randomUUID?.() || `p-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 const today = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };

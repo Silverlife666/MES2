@@ -1,5 +1,5 @@
-import { sharedSession } from './shared-session.js?v=atm-57';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=atm-57';
+import { sharedSession } from './shared-session.js?v=plan-58';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=plan-58';
 // Karta pracy 2.0 — zintegrowany moduł demonstracyjny, zapis wyłącznie lokalny.
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
