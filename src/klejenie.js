@@ -1,5 +1,5 @@
 import { sharedSession } from './shared-session.js?v=session-25';
-import { mountModulePermissions } from './module-permissions.js?v=packing-permissions-28';
+import { mountModulePermissions } from './module-permissions.js?v=central-permissions-30';
 // Klejenie 2.0 — etap 3, lokalny moduł demonstracyjny.
 const KEY='emburn-mes-2-demo-klejenie-v1';
 const BOBINA_KEY='emburn-mes-2-demo-bobina-v1';
