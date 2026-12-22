@@ -1,8 +1,8 @@
-import { sharedSession } from './shared-session.js?v=stock-19';
+import { sharedSession } from './shared-session.js?v=plan-20';
 import { modules } from './modules.js';
 import { mountBobina } from './bobina.js?v=demo-web-20261222-10';
-import { mountOnlineBobina } from './bobina-online.js?v=stock-19';
-import { mountGlobalAdmin } from './admin-online.js?v=stock-19';
+import { mountOnlineBobina } from './bobina-online.js?v=plan-20';
+import { mountGlobalAdmin } from './admin-online.js?v=plan-20';
 import { mountPakowanie } from './pakowanie.js?v=demo-web-20261221-2';
 import { mountKlejenie } from './klejenie.js?v=demo-web-20261221-2';
 import { mountKarta } from './karta.js?v=demo-web-20261221-2';
