@@ -1,4 +1,4 @@
-import { mountModulePermissions } from './module-permissions.js?v=central-permissions-30';
+import { mountModulePermissions } from './module-permissions.js?v=central-permissions-31';
 import { sharedSession } from './shared-session.js?v=session-25';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const id = () => globalThis.crypto?.randomUUID?.() || `p-${Date.now()}-${Math.random().toString(36).slice(2)}`;
