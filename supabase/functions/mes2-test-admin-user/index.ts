@@ -16,7 +16,9 @@ Deno.serve(async request => {
   if(!authorization?.startsWith('Bearer '))return json({error:'Wymagane logowanie.'},401);
   try {
     const callerClient=createClient(url,anon,{global:{headers:{Authorization:authorization}},auth:{persistSession:false,autoRefreshToken:false}});
-    const {data:{user},error:userError}=await callerClient.auth.getUser();
+    const token=authorization.slice('Bearer '.length).trim();
+    if(!/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token))return json({error:'Zaloguj się ponownie w panelu głównym.'},401);
+    const {data:{user},error:userError}=await callerClient.auth.getUser(token);
     if(userError||!user)return json({error:'Sesja wygasła lub jest nieprawidłowa.'},401);
     const {data:permissions,error:permissionError}=await callerClient.rpc('mes2_test_my_permissions');
     if(permissionError||!Array.isArray(permissions)||!permissions.includes('system.permissions.manage'))return json({error:'Brak uprawnień administratora.'},403);

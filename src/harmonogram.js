@@ -1,4 +1,4 @@
-import { sharedSession } from './shared-session.js?v=session-41';
+import { sharedSession } from './shared-session.js?v=session-42';
 // Plan produkcji 2.0 — prototyp lokalny z opcjonalną synchronizacją wyłącznie do projektu testowego.
 import { createTestAuth } from './auth-test.js';
 import { testProject } from './test-project.js';

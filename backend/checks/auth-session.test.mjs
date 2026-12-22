@@ -41,3 +41,22 @@ test('Pakowanie może odczytać stan i wysłać zapis przez wspólną sesję',as
  assert.deepEqual(JSON.parse(calls[1].options.body),{p_changes:[]});
  await assert.rejects(client.request('rpc/not_allowed',{method:'POST'}),/Niedostępna/);
 });
+
+test('Administracja odnawia sesję po odpowiedzi 401 i ponawia raz',async()=>{
+ let refreshes=0,attempts=0;
+ const reply=(data,status=200)=>new Response(JSON.stringify(data),{status});
+ const client=createTestAuth({url:'https://test-project.supabase.co',publicKey:'sb_publishable_test',confirmedIsolated:true,
+  fetchImpl:async(url,options)=>{
+   if(url.includes('grant_type=password'))return reply({access_token:'old',refresh_token:'refresh',expires_in:3600,user:{id:'test'}});
+   if(url.includes('grant_type=refresh_token')){refreshes++;return reply({access_token:'new',refresh_token:'rotated',expires_in:3600})}
+   if(url.includes('/functions/v1/mes2-test-admin-user')){
+    attempts++;
+    assert.equal(options.headers.Authorization,attempts===1?'Bearer old':'Bearer new');
+    return attempts===1?reply({error:'expired'},401):reply({ok:true,deleted:1});
+   }
+   throw Error('Unexpected request');
+  }});
+ await client.signIn('test@example.com','test-password');
+ assert.equal((await client.invokeAdminUser({action:'delete',userId:'test'})).deleted,1);
+ assert.equal(refreshes,1);assert.equal(attempts,2);
+});
