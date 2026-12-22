@@ -1,5 +1,5 @@
-import { mountModulePermissions } from './module-permissions.js?v=permissions-23';
-import { sharedSession } from './shared-session.js?v=permissions-23';
+import { mountModulePermissions } from './module-permissions.js?v=session-25';
+import { sharedSession } from './shared-session.js?v=session-25';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const id = () => globalThis.crypto?.randomUUID?.() || `p-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 const today = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };

@@ -22,3 +22,22 @@ test('jedna sesja przeżywa odświeżenie i odnawia token',async()=>{
  assert.deepEqual(await second.request('rpc/mes2_test_my_permissions',{method:'POST',body:{}}),['module.bobina.access']);
  await second.signOut();assert.equal(logouts,1);assert.equal(map.size,0);assert.equal(await createTestAuth(options).restore(),false);
 });
+
+test('Pakowanie może odczytać stan i wysłać zapis przez wspólną sesję',async()=>{
+ const calls=[],reply=data=>new Response(JSON.stringify(data),{status:200});
+ const client=createTestAuth({url:'https://test-project.supabase.co',publicKey:'sb_publishable_test',confirmedIsolated:true,
+  fetchImpl:async(url,options)=>{
+   if(url.includes('grant_type=password'))return reply({access_token:'access',refresh_token:'refresh',expires_in:3600,user:{id:'test-id',email:'test@example.com'}});
+   calls.push({url,options});
+   if(url.endsWith('/rpc/mes2_test_packing_snapshot'))return reply({orders:[]});
+   if(url.endsWith('/rpc/mes2_test_packing_apply'))return new Response(null,{status:204});
+   throw Error('Unexpected request');
+  }});
+ await client.signIn('test@example.com','test-password');
+ assert.deepEqual(await client.request('rpc/mes2_test_packing_snapshot',{method:'POST',body:{}}),{orders:[]});
+ await client.request('rpc/mes2_test_packing_apply',{method:'POST',body:{p_changes:[]}});
+ assert.equal(calls.length,2);
+ assert.equal(calls[1].options.headers.Authorization,'Bearer access');
+ assert.deepEqual(JSON.parse(calls[1].options.body),{p_changes:[]});
+ await assert.rejects(client.request('rpc/not_allowed',{method:'POST'}),/Niedostępna/);
+});
