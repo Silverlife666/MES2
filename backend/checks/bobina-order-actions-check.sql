@@ -14,6 +14,9 @@ set local role authenticated;
 do $$ declare r record; denied boolean; begin
  for r in select * from action_cases loop
   perform set_config('request.jwt.claim.sub',r.user_id::text,true);
+  if r.role_name in ('admin','owner') then
+   perform public.mes2_test_update_order_material(r.order_id,'Papier testowy',100,2,false,'Kontrola materiału');
+  end if;
   denied:=false;
   begin perform public.mes2_test_delete_order(r.order_id,'Kontrola'); exception when insufficient_privilege then denied:=true; end;
   if denied<>(r.role_name='operator') then raise exception 'Nieprawidłowe uprawnienia usuwania';end if;
