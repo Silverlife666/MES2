@@ -1,9 +1,9 @@
-import { sharedSession } from './shared-session.js?v=plan-20';
+import { sharedSession } from './shared-session.js?v=packing-21';
 import { modules } from './modules.js';
 import { mountBobina } from './bobina.js?v=demo-web-20261222-10';
-import { mountOnlineBobina } from './bobina-online.js?v=plan-20';
-import { mountGlobalAdmin } from './admin-online.js?v=plan-20';
-import { mountPakowanie } from './pakowanie.js?v=demo-web-20261221-2';
+import { mountOnlineBobina } from './bobina-online.js?v=packing-21';
+import { mountGlobalAdmin } from './admin-online.js?v=packing-21';
+import { mountPakowanie } from './pakowanie.js?v=packing-21';
 import { mountKlejenie } from './klejenie.js?v=demo-web-20261221-2';
 import { mountKarta } from './karta.js?v=demo-web-20261221-2';
 import { mountAtm } from './atm.js';
