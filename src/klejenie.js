@@ -38,8 +38,7 @@ export function mountKlejenie(root){
       ['summary','Podsumowanie',can('klejenie.summary.view')],['waste','Odpad wg przyczyn',can('klejenie.waste.view')],
       ['balance','Bilans zleceń',can('klejenie.balance.view')],['corrections','Korekty',can('klejenie.corrections.view')||can('klejenie.corrections.add')],
       ['config','Konfiguracja',can('klejenie.config.view')||can('klejenie.config.manage')],
-      ['data','Import / eksport',can('klejenie.data.import_export')],['log','Log',can('klejenie.log.view')],
-      ['permissions','Uprawnienia',can('system.permissions.manage')]
+      ['data','Import / eksport',can('klejenie.data.import_export')],['log','Log',can('klejenie.log.view')]
     ].filter(x=>x[2]);
   }
   function draw(){const allowed=sectionTabs();if(!allowed.length){root.innerHTML='<section class="panel">Brak uprawnień do widoków Klejenia.</section>';return}if(!allowed.some(x=>x[0]===tab))tab=allowed[0][0];const orders=model(),cfg=state.config,employees=cfg.employees?.length?cfg.employees:['Operator'],entryList=can('klejenie.entry.read_all')?state.entries:can('klejenie.entry.read_own')?state.entries.filter(e=>e.employeeId===sharedSession.member?.id):[];
@@ -59,12 +58,10 @@ export function mountKlejenie(root){
     else if(tab==='waste')body=wasteMarkup();
     else if(tab==='balance')body=balanceMarkup(orders);
     else if(tab==='corrections')body=correctionMarkup(orders);
-    else if(tab==='permissions')body='<div id="glue-permissions-root"></div>';
     else if(tab==='config')body=configMarkup(cfg);
     else if(tab==='data')body=dataMarkup();
     else body=logMarkup();
     root.innerHTML=header+kpis+nav+`<div class="packing-content">${body}<p id="glue-status" class="packing-status" role="status" aria-live="polite"></p></div>`;
-    if(tab==='permissions')mountModulePermissions(root.querySelector('#glue-permissions-root'),'klejenie','Klejenie');
     bind();
   }
   function entryFilters(){const orders=model(),people=state.config.employees||[];return `<div class="online-entry-filters"><label>Szukaj<input id="glue-history-search" placeholder="Zlecenie, osoba, uwagi"></label><label>Zlecenie<select id="glue-history-order"><option value="">Wszystkie</option>${orders.map(o=>`<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('')}</select></label><label>Pracownik<select id="glue-history-person"><option value="">Wszyscy</option>${people.map(x=>`<option>${esc(x)}</option>`).join('')}</select></label><label>Od<input type="date" id="glue-history-from"></label><label>Do<input type="date" id="glue-history-to"></label></div><button type="button" class="button button-secondary" data-glue-clear-filters>Wyczyść filtry</button>`}

@@ -1,10 +1,10 @@
 import { sharedSession } from './shared-session.js?v=session-25';
 import { modules } from './modules.js';
 import { mountBobina } from './bobina.js?v=demo-web-20261222-10';
-import { mountOnlineBobina } from './bobina-online.js?v=remnants-24';
+import { mountOnlineBobina } from './bobina-online.js?v=central-permissions-32';
 import { mountGlobalAdmin } from './admin-online.js?v=session-25';
-import { mountPakowanie } from './pakowanie.js?v=central-permissions-31';
-import { mountKlejenie } from './klejenie.js?v=central-permissions-31';
+import { mountPakowanie } from './pakowanie.js?v=central-permissions-32';
+import { mountKlejenie } from './klejenie.js?v=central-permissions-32';
 import { mountKarta } from './karta.js?v=demo-web-20261221-2';
 import { mountAtm } from './atm.js';
 import { mountPackingList } from './packing-list.js';
