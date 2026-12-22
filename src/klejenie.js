@@ -1,3 +1,4 @@
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=heading-33';
 import { sharedSession } from './shared-session.js?v=session-25';
 import { mountModulePermissions } from './module-permissions.js?v=central-permissions-31';
 // Klejenie 2.0 — etap 3, lokalny moduł demonstracyjny.
@@ -42,8 +43,8 @@ export function mountKlejenie(root){
     ].filter(x=>x[2]);
   }
   function draw(){const allowed=sectionTabs();if(!allowed.length){root.innerHTML='<section class="panel">Brak uprawnień do widoków Klejenia.</section>';return}if(!allowed.some(x=>x[0]===tab))tab=allowed[0][0];const orders=model(),cfg=state.config,employees=cfg.employees?.length?cfg.employees:['Operator'],entryList=can('klejenie.entry.read_all')?state.entries:can('klejenie.entry.read_own')?state.entries.filter(e=>e.employeeId===sharedSession.member?.id):[];
-    const header=`<div class="page-heading"><div><div class="eyebrow">PROCES PRODUKCJI · ETAP 3</div><h1>Klejenie</h1><p>Rejestruj klejenie, kontroluj WIP 2 i rozliczaj odpady.</p></div><span class="pill">Test lokalny</span></div><div class="warning packing-demo-warning"><strong>Dane lokalne.</strong> Uprawnienia konta pochodzą ze wspólnej Administracji. Wpisy Klejenia pozostają w tej przeglądarce.</div>`;
-    const total=k=>orders.reduce((a,o)=>a+(Number(o[k])||0),0),kpis=`<section class="panel packing-module-head"><div><span class="online-kicker">MODUŁ PRODUKCJI · ETAP 3</span><h2>Klejenie</h2><p>Konto: ${esc(sharedSession.member?.email||'')} · ${esc(({admin:'Administrator',owner:'Właściciel',operator:'Operator'})[role])}</p></div><div class="packing-kpis"><div><small>Wykonano klejenie</small><b>${num(total('glued'))} szt.</b></div><div><small>WIP 2 · do klejenia</small><b>${num(total('wip2'))} szt.</b></div><div><small>Odpad komponentów</small><b>${num(total('totalGlueWaste'))} szt.</b></div><div><small>Wpisy</small><b>${num(entryList.length)}</b></div></div></section>`;
+    const header=moduleHeading('Klejenie',3,'Rejestruj klejenie, kontroluj WIP 2 i rozliczaj odpady. Wpisy Klejenia są zapisywane lokalnie w przeglądarce.');
+    const total=k=>orders.reduce((a,o)=>a+(Number(o[k])||0),0),kpis=`<section class="production-metrics"><div class="packing-kpis"><div><small>Wykonano klejenie</small><b>${num(total('glued'))} szt.</b></div><div><small>WIP 2 · do klejenia</small><b>${num(total('wip2'))} szt.</b></div><div><small>Odpad komponentów</small><b>${num(total('totalGlueWaste'))} szt.</b></div><div><small>Wpisy</small><b>${num(entryList.length)}</b></div></div></section>`;
     const nav=`<nav class="online-tabs" aria-label="Sekcje Klejenia">${sectionTabs().map(([key,label])=>`<button type="button" class="online-tab ${tab===key?'active':''}" data-glue-tab="${key}" aria-selected="${tab===key}">${label}</button>`).join('')}</nav>`;
     const orderTable=(rows,full=false)=>`<div class="packing-table-wrap"><table><thead><tr><th>Zlecenie</th><th>Cel</th><th>Bobina wykonała</th><th>Spakowano</th>${full?'<th>Braki rolek</th><th>Odpad pak.</th>':''}<th>Wykonano · klejenie</th><th>Dostępne do klejenia · WIP 2</th><th>Postęp klejenia</th><th>Na Etapie 1</th></tr></thead><tbody>${rows.map(o=>`<tr><td>${esc(o.name)}</td><td>${num(o.target)}</td><td>${num(o.produced)}</td><td>${num(o.packed)}</td>${full?`<td>${num(o.shortage)}</td><td>${num(o.packWaste)}</td>`:''}<td>${num(o.glued)}</td><td><strong>${num(o.wip2)}</strong></td><td>${glueProgress(o.glued,o.target)}</td><td>${o.produced?'tak':'nie'}</td></tr>`).join('')||'<tr><td colspan="10">Brak lokalnych zleceń z poprzednich etapów.</td></tr>'}</tbody></table></div>`;
     let body='';
@@ -62,6 +63,7 @@ export function mountKlejenie(root){
     else if(tab==='data')body=dataMarkup();
     else body=logMarkup();
     root.innerHTML=header+kpis+nav+`<div class="packing-content">${body}<p id="glue-status" class="packing-status" role="status" aria-live="polite"></p></div>`;
+    bindModuleLogout(root);
     bind();
   }
   function entryFilters(){const orders=model(),people=state.config.employees||[];return `<div class="online-entry-filters"><label>Szukaj<input id="glue-history-search" placeholder="Zlecenie, osoba, uwagi"></label><label>Zlecenie<select id="glue-history-order"><option value="">Wszystkie</option>${orders.map(o=>`<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('')}</select></label><label>Pracownik<select id="glue-history-person"><option value="">Wszyscy</option>${people.map(x=>`<option>${esc(x)}</option>`).join('')}</select></label><label>Od<input type="date" id="glue-history-from"></label><label>Do<input type="date" id="glue-history-to"></label></div><button type="button" class="button button-secondary" data-glue-clear-filters>Wyczyść filtry</button>`}

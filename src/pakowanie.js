@@ -1,3 +1,4 @@
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=heading-33';
 import { sharedSession } from './shared-session.js?v=session-25';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const id = () => globalThis.crypto?.randomUUID?.() || `p-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -53,11 +54,11 @@ export async function mountPakowanie(container) {
   }
   function draw(){
     const orders=model(),employees=state.config.employees||['Operator'],reasons=state.config.reasons||[],tabs=getTabs(),sum=state.entries.reduce((a,e)=>a+(Number(e.packed)||0),0),waste=state.entries.reduce((a,e)=>a+(Number(e.cartonWaste)||0),0),wip1=orders.reduce((a,o)=>a+o.wip1,0),wip2=orders.reduce((a,o)=>a+o.wip2,0);
-    container.innerHTML=`<div class="page-heading"><div><div class="eyebrow">PROCES PRODUKCJI · ETAP 2</div><h1>Pakowanie</h1><p>Rejestruj pakowanie, kontroluj bufory WIP i analizuj wydajność.</p></div><span class="pill">Baza testowa</span></div>
-      <section class="panel packing-demo-warning"><strong>Baza testowa.</strong> Pakowanie pobiera produkcję Bobiny ze wspólnej bazy MES i zapisuje wpisy na serwerze. WIP 2 jest dostępne dla kolejnego etapu.</section>
-      <section class="panel packing-module-head"><div><span class="online-kicker">MODUŁ PRODUKCJI · ETAP 2</span><h2>Pakowanie</h2><p>Konto: ${esc(sharedSession.member?.email||'')} · ${esc(role)}</p></div><div class="packing-kpis"><div><small>Spakowano</small><b>${nfmt(sum)} szt.</b></div><div><small>WIP 1 · do pakowania</small><b>${nfmt(wip1)} szt.</b></div><div><small>WIP 2 · do klejenia</small><b>${nfmt(wip2)} szt.</b></div><div><small>Odpad kartoników</small><b>${nfmt(waste)} szt.</b></div></div></section>
+    container.innerHTML=`${moduleHeading('Pakowanie',2,'Rejestruj pakowanie, kontroluj bufory WIP i analizuj wydajność. Wpisy zapisują się w bazie testowej.')}
+      <section class="production-metrics"><div class="packing-kpis"><div><small>Spakowano</small><b>${nfmt(sum)} szt.</b></div><div><small>WIP 1 · do pakowania</small><b>${nfmt(wip1)} szt.</b></div><div><small>WIP 2 · do klejenia</small><b>${nfmt(wip2)} szt.</b></div><div><small>Odpad kartoników</small><b>${nfmt(waste)} szt.</b></div></div></section>
       <nav class="online-tabs" aria-label="Sekcje Pakowania">${tabs.map(([k,t])=>`<button type="button" class="online-tab" data-packing-tab="${k}" aria-selected="${tab===k}">${t}</button>`).join('')}</nav><div id="packing-status" class="packing-status" role="status"></div><main class="packing-content">${panelMarkup()}</main>`;
 
+    bindModuleLogout(container);
     container.querySelectorAll('[data-packing-tab]').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.packingTab;draw();}));
     bind();
   }
