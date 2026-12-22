@@ -1,6 +1,6 @@
-import { installProductionRefresh } from './auto-refresh.js?v=entry-rules-45';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=entry-rules-45';
-import { sharedSession } from './shared-session.js?v=entry-rules-45';
+import { installProductionRefresh } from './auto-refresh.js?v=hall-53';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=hall-53';
+import { sharedSession } from './shared-session.js?v=hall-53';
 // Klejenie 2.0 — etap 3, lokalny moduł demonstracyjny.
 const KEY='emburn-mes-2-demo-klejenie-v1';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
