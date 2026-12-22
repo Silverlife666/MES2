@@ -1,9 +1,9 @@
-import { mountOnlineReports } from './bobina-online-reports.js?v=entry-16';
-import { mountOnlineStock } from './bobina-online-stock.js?v=entry-16';
-import { mountOnlineShifts } from './bobina-online-shifts.js?v=entry-16';
-import { sharedSession } from './shared-session.js?v=entry-16';
+import { mountOnlineReports } from './bobina-online-reports.js?v=shifts-17';
+import { mountOnlineStock } from './bobina-online-stock.js?v=shifts-17';
+import { mountOnlineShifts } from './bobina-online-shifts.js?v=shifts-17';
+import { sharedSession } from './shared-session.js?v=shifts-17';
 import { mountBobinaSettingsJson } from './bobina-settings-json.js';
-import { confirmAdminAction } from './admin-online.js?v=entry-16';
+import { confirmAdminAction } from './admin-online.js?v=shifts-17';
 import { createTestAuth } from './auth-test.js?v=bobina-actions-20261222-4';
 import { testProject } from './test-project.js';
 import { onlineState, onlineStock, detectOpenBobbins } from './bobina-online-calcs.js';
