@@ -4,7 +4,7 @@ import { mountBobina } from './bobina.js?v=demo-web-20261222-10';
 import { mountOnlineBobina } from './bobina-online.js?v=entry-sort-47';
 import { mountGlobalAdmin } from './admin-online.js?v=entry-rules-45';
 import { mountPakowanie } from './pakowanie.js?v=packing-identity-49';
-import { mountKlejenie } from './klejenie.js?v=entry-rules-45';
+import { mountKlejenie } from './klejenie.js?v=glue-wip-50';
 import { mountKarta } from './karta.js?v=demo-web-20261221-2';
 import { mountAtm } from './atm.js';
 import { mountPackingList } from './packing-list.js';
