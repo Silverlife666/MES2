@@ -1,6 +1,6 @@
-import { sharedSession } from './shared-session.js?v=card-54';
+import { sharedSession } from './shared-session.js?v=atm-57';
 // Plan produkcji 2.0 — prototyp lokalny z opcjonalną synchronizacją wyłącznie do projektu testowego.
-import { createTestAuth } from './auth-test.js?v=card-54';
+import { createTestAuth } from './auth-test.js?v=atm-57';
 import { testProject } from './test-project.js';
 const KEY='emburn-mes-2-demo-harmonogram-v1';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

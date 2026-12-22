@@ -1,5 +1,5 @@
-import { sharedSession } from './shared-session.js?v=card-54';
-import { createTestAuth } from './auth-test.js?v=card-54';
+import { sharedSession } from './shared-session.js?v=atm-57';
+import { createTestAuth } from './auth-test.js?v=atm-57';
 import { testProject } from './test-project.js';
 import { modules } from './modules.js';
 

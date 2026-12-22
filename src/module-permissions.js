@@ -1,4 +1,4 @@
-import { sharedSession } from './shared-session.js?v=card-54';
+import { sharedSession } from './shared-session.js?v=atm-57';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const names={admin:'Administrator',owner:'Właściciel',operator:'Operator'};
 export async function mountModulePermissions(root,moduleKey,moduleName){
