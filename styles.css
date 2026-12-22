@@ -115,3 +115,29 @@
 .bobina-shifts-view .bobina-shifts-table{overflow-x:auto;margin:14px 0}.bobina-shifts-view table{width:100%;border-collapse:collapse;font-size:12px}.bobina-shifts-view th,.bobina-shifts-view td{text-align:left;padding:9px 10px;border-bottom:1px solid #d5e1ed;white-space:nowrap}.bobina-shifts-view th{background:#edf2f7;color:#385473;font-size:11px}.bobina-shifts-view .bobina-shift-form{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px}.bobina-shift-form label{display:grid;gap:5px;font-size:12px;font-weight:600;color:#425b79}.bobina-shift-form input,.bobina-shift-form select{box-sizing:border-box;width:100%;min-height:36px;padding:7px 10px;border:1px solid #cbd9e8;border-radius:6px;background:#fff;color:#173b63;font:inherit}.bobina-shift-form button{justify-self:start}
 
 .online-plan-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.online-plan-head select{min-height:36px;padding:7px 10px;border:1px solid #cbd9e8;border-radius:7px;background:white;color:#173b63;font:inherit}.online-plan-card .online-plan-actions{display:inline-flex;gap:5px;margin-left:10px}.online-plan-card .online-plan-actions button{padding:5px 9px;border:1px solid #cbd9e8;border-radius:6px;background:#285cc2;color:white}.online-plan-card .online-plan-actions button:disabled{opacity:.45}
+
+ /* Tabela zleceń Pakowania mieści się w dostępnej szerokości. */
+ .packing-content .packing-orders-wrap{container-type:inline-size;overflow:visible}
+ .packing-content .packing-orders-wrap .packing-queue-table{width:100%;min-width:0;table-layout:fixed}
+ .packing-content .packing-orders-wrap th,.packing-content .packing-orders-wrap td{white-space:normal;overflow-wrap:anywhere;padding:9px 5px}
+ .packing-orders-wrap th:first-child{width:15%}
+ .packing-orders-wrap th:nth-child(9){width:11%}
+ .packing-orders-wrap th:nth-child(10){width:10%}
+ .packing-orders-wrap th:last-child{width:9%}
+ .packing-orders-wrap .packing-progress{width:100%;max-width:88px}
+ .packing-orders-wrap .packing-queue-table td small{white-space:normal}
+ .packing-orders-wrap .button{padding:7px 5px;max-width:100%;white-space:normal}
+ @container (max-width:900px){
+  .packing-content .packing-orders-wrap .packing-queue-table,
+  .packing-orders-wrap .packing-queue-table tbody{display:block}
+  .packing-orders-wrap .packing-queue-table thead{display:none}
+  .packing-orders-wrap .packing-queue-table tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px;border-bottom:1px solid #dbe5f0}
+  .packing-orders-wrap .packing-queue-table tr:last-child{border-bottom:0}
+  .packing-content .packing-orders-wrap .packing-queue-table td{display:block;min-width:0;padding:0;border:0}
+  .packing-orders-wrap .packing-queue-table td::before{content:attr(data-label);display:block;font-size:10px;color:#526984;font-weight:700;margin-bottom:4px}
+  .packing-orders-wrap .packing-queue-table td:first-child{grid-column:1/-1;font-weight:700;font-size:14px}
+ }
+ @container (max-width:420px){
+  .packing-orders-wrap .packing-queue-table tr{grid-template-columns:repeat(2,minmax(0,1fr))}
+ }
+.packing-orders-wrap tr[hidden]{display:none!important}
