@@ -90,3 +90,7 @@
 .bobina-batch-toolbar button{padding:7px 10px;border:1px solid #b9cde5;background:white;color:#244b7b;border-radius:6px;cursor:pointer;font-weight:700}
 .bobina-batch-toolbar button:disabled{opacity:.5;cursor:default}
 .bobina-batch-check input,.bobina-batch-toolbar input{width:auto!important;accent-color:#285cc2}
+
+.global-role-preview[hidden],#session-account[hidden]{display:none!important}
+#session-account:not([hidden]){display:flex;align-items:center;gap:12px;color:#355577;font-size:12px;font-weight:700}
+.session-login{max-width:480px;margin:36px auto}

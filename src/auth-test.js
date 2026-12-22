@@ -1,25 +1,31 @@
 // Adapter dla oddzielnego projektu testowego; używany tylko przez widok Bobiny — test online.
 // Klucz publiczny publishable/anon nie jest poświadczeniem użytkownika.
-export function createTestAuth({url, publicKey, confirmedIsolated, fetchImpl=fetch}) {
+export function createTestAuth({url, publicKey, confirmedIsolated, fetchImpl=fetch, storage=null}) {
   const parsed=new URL(url);
   if(confirmedIsolated!==true || parsed.protocol!=='https:' || !/^[a-z0-9-]+\.supabase\.co$/.test(parsed.hostname) || parsed.pathname!=='/' || parsed.search || parsed.hash || parsed.port || parsed.username || parsed.password || parsed.hostname==='hjadatjvyrjexgmicggi.supabase.co') throw new Error('Wymagany jest odrębny projekt testowy Supabase.');
   if(typeof publicKey!=='string'||!/^sb_publishable_[A-Za-z0-9_-]+$/.test(publicKey))throw new Error('Wymagany jest klucz sb_publishable_ projektu testowego.');
-  const base=parsed.origin;let accessToken=null;
+  const base=parsed.origin;let accessToken=null,refreshToken=null,expiresAt=0,refreshing=null,accountEmail="";
+  const storageKey='mes2-auth-'+parsed.hostname;
+  const clear=()=>{accessToken=null;refreshToken=null;expiresAt=0;accountEmail="";try{storage?.removeItem(storageKey)}catch{}};
+  const save=data=>{if(!data.access_token||!data.refresh_token)throw new Error('Nieprawidłowa odpowiedź sesji.');accessToken=data.access_token;refreshToken=data.refresh_token;accountEmail=data.user?.email||accountEmail;expiresAt=Date.now()+Number(data.expires_in||3600)*1000;try{storage?.setItem(storageKey,JSON.stringify({accessToken,refreshToken,expiresAt,accountEmail}))}catch{}};
+  const ensure=async()=>{if(accessToken&&expiresAt>Date.now()+60000)return;if(!refreshToken)throw new Error('Zaloguj się ponownie w panelu głównym.');if(!refreshing)refreshing=(async()=>{const r=await fetchImpl(base+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:publicKey,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:refreshToken})});if(!r.ok){clear();throw new Error('Sesja wygasła. Zaloguj się w panelu głównym.')}save(await r.json())})().finally(()=>{refreshing=null});await refreshing};
+
   return {
+    async restore() {try{const saved=JSON.parse(storage?.getItem(storageKey)||'null');if(!saved)return false;accessToken=saved.accessToken;refreshToken=saved.refreshToken;expiresAt=saved.expiresAt||0;accountEmail=saved.accountEmail||"";await ensure();return true}catch{clear();return false}},
     async signIn(email,password) {
       if(typeof email!=='string'||!email.trim()||typeof password!=='string'||!password)throw new Error('Uzupełnij dane logowania.');
-      accessToken=null;
+      clear();
       const response=await fetchImpl(`${base}/auth/v1/token?grant_type=password`,{method:'POST',headers:{apikey:publicKey,'Content-Type':'application/json'},body:JSON.stringify({email:email.trim(),password})});
       if(!response.ok)throw new Error('Nie udało się zalogować do środowiska testowego.');
-      const data=await response.json();if(!data.access_token||!data.user?.id)throw new Error('Nieprawidłowa odpowiedź logowania.');accessToken=data.access_token;return {id:data.user.id,email:data.user.email};
+      const data=await response.json();if(!data.access_token||!data.user?.id)throw new Error('Nieprawidłowa odpowiedź logowania.');save(data);return {id:data.user.id,email:data.user.email};
     },
     async currentMember() {
-      if(!accessToken)throw new Error('Najpierw zaloguj się.');
+      await ensure();
       const response=await fetchImpl(`${base}/rest/v1/mes2_test_members?select=user_id,role,active`,{headers:{apikey:publicKey,Authorization:`Bearer ${accessToken}`}});
-      if(!response.ok)throw new Error('Nie udało się sprawdzić uprawnień.');const members=await response.json();return Array.isArray(members)&&members.length===1&&members[0].active?{id:members[0].user_id,role:members[0].role}:null;
+      if(!response.ok)throw new Error('Nie udało się sprawdzić uprawnień.');const members=await response.json();return Array.isArray(members)&&members.length===1&&members[0].active?{id:members[0].user_id,role:members[0].role,email:accountEmail}:null;
     },
     async request(resource, {method='GET',body,limit,offset}={}) {
-      if(!accessToken)throw new Error('Najpierw zaloguj się.');
+      await ensure();
       const allowed=new Set(['mes2_test_orders','mes2_test_entries','mes2_test_shifts','mes2_test_stock','mes2_test_corrections','mes2_test_schedule_state','rpc/mes2_test_admin_members','rpc/mes2_test_admin_audit_log','rpc/mes2_test_admin_set_member','rpc/mes2_test_admin_bulk_role','rpc/mes2_test_admin_can_delete_member','rpc/mes2_test_admin_permissions','rpc/mes2_test_admin_set_permission','rpc/mes2_test_admin_reset_permissions','rpc/mes2_test_admin_set_role_permission','rpc/mes2_test_my_permissions','rpc/mes2_test_update_entry','rpc/mes2_test_delete_entry','rpc/mes2_test_update_order','rpc/mes2_test_update_order_material','rpc/mes2_test_delete_order','rpc/mes2_test_create_order','rpc/mes2_test_save_schedule','rpc/mes2_test_bobina_settings','rpc/mes2_test_save_bobina_config','rpc/mes2_test_save_bobina_plan','rpc/mes2_test_bobina_import_members','rpc/mes2_test_import_bobina_archive']);
       if(!allowed.has(resource)||!['GET','POST'].includes(method))throw new Error('Niedostępna operacja testowa.');
       const params=new URLSearchParams();if(method==='GET'&&Number.isInteger(limit)&&limit>0&&limit<=1000)params.set('limit',String(limit));if(method==='GET'&&Number.isInteger(offset)&&offset>=0)params.set('offset',String(offset));if(params.size)params.set('order','id.asc');
@@ -29,18 +35,18 @@ export function createTestAuth({url, publicKey, confirmedIsolated, fetchImpl=fet
       if(response.status===204)return null;const payload=await response.text();return payload.trim()?JSON.parse(payload):null;
     },
     async invokeAdminUser(body) {
-      if(!accessToken)throw new Error('Najpierw zaloguj się.');
+      await ensure();
       const response=await fetchImpl(`${base}/functions/v1/mes2-test-admin-user`,{method:'POST',headers:{apikey:publicKey,Authorization:`Bearer ${accessToken}`,'Content-Type':'application/json'},body:JSON.stringify(body)});
       if(!response.ok){let detail='';try{const failure=await response.json();detail=failure.error||failure.message||''}catch{}throw new Error(detail||`Operacja konta nie powiodła się (${response.status}).`)}
       return response.json();
     },
     async sendPasswordReset(email) {
-      if(!accessToken)throw new Error('Najpierw zaloguj się.');
+      await ensure();
       const response=await fetchImpl(`${base}/auth/v1/recover`,{method:'POST',headers:{apikey:publicKey,'Content-Type':'application/json'},body:JSON.stringify({email})});
       if(!response.ok)throw new Error('Nie udało się wysłać wiadomości resetującej hasło.');
     },
     async signOut() {
-      const token=accessToken;accessToken=null;if(!token)return;
+      const token=accessToken;clear();if(!token)return;
       const response=await fetchImpl(`${base}/auth/v1/logout`,{method:'POST',headers:{apikey:publicKey,Authorization:`Bearer ${token}`}});if(!response.ok)throw new Error('Nie udało się zakończyć sesji na serwerze.');
     }
   };

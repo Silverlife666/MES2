@@ -1,3 +1,4 @@
+import { sharedSession } from './shared-session.js';
 import { createTestAuth } from './auth-test.js?v=admin-dialog-fix-20261222-3';
 import { testProject } from './test-project.js';
 import { modules } from './modules.js';
@@ -39,23 +40,17 @@ const permissionPanels = [
 ];
 
 export function mountGlobalAdmin(root) {
-  const api = createTestAuth({...testProject, confirmedIsolated:true});
-  let actor = null;
+  const api = sharedSession.client;
+  let actor = sharedSession.member;
   let previewRole = 'operator';
   const showError = (element, error) => { element.textContent = error?.message || String(error); element.scrollIntoView?.({behavior:'smooth',block:'center'}); };
-  const login = message => {
-    root.innerHTML = `<div class="page-heading"><div><div class="eyebrow">ZARZĄDZANIE</div><h1>Użytkownicy i uprawnienia</h1><p>Centralne ustawienia dla modułów MES 2.0.</p></div><span class="pill">Test Supabase</span></div>
-      <div class="warning"><strong>Oddzielne środowisko testowe.</strong> Ten ekran nie łączy się z bazą produkcyjną. Zmiany dotyczą tylko kont testowych.</div>
-      <section class="panel"><h2>Logowanie administratora</h2><form id="global-admin-login" class="demo-form"><label>E-mail<input name="email" type="email" autocomplete="username" required></label><label>Hasło<input name="password" type="password" autocomplete="current-password" required></label><button class="button">Zaloguj</button></form><p id="global-admin-status" role="status">${esc(message||'Zaloguj się kontem administratora testowego.')}</p></section>`;
-    root.querySelector('#global-admin-login').addEventListener('submit',async event=>{event.preventDefault();const form=event.currentTarget,status=root.querySelector('#global-admin-status');status.textContent='';try{await api.signIn(form.elements.email.value,form.elements.password.value);actor=await api.currentMember();if(actor?.role!=='admin'){await api.signOut();actor=null;throw new Error('To konto nie ma roli administratora w środowisku testowym.')}await render()}catch(error){showError(status,error)}});
-  };
-
+  const login = () => {root.innerHTML='<section class="panel"><h2>Brak dostępu do administracji</h2><a href="#/">Wróć do panelu</a></section>'};
   async function render(message='') {
     if(!actor){login(message);return}
     root.innerHTML='<section class="panel"><p>Wczytuję użytkowników i uprawnienia…</p></section>';
     let data;
     try { data=await api.request('rpc/mes2_test_admin_permissions',{method:'POST',body:{}}); }
-    catch(error){const missing=error.message.includes('(404)'),heading=missing?'Brakuje migracji globalnych uprawnień.':'Nie udało się wczytać ustawień administracyjnych.';root.innerHTML=`<div class="page-heading"><div><div class="eyebrow">ZARZĄDZANIE</div><h1>Użytkownicy i uprawnienia</h1></div><span class="pill">Test Supabase</span></div>${missing?'<div class="warning"><strong>Brakuje migracji globalnych uprawnień.</strong> Zastosuj <code>backend/011-global-permissions-test.sql</code> wyłącznie w odizolowanym projekcie testowym, a potem odśwież stronę.</div>':''}<section class="panel"><p><strong>${esc(heading)}</strong></p><p>${esc(error.message)}</p><button class="button" id="admin-logout">Wyloguj</button></section>`;root.querySelector('#admin-logout').onclick=async()=>{await api.signOut();actor=null;login('Wylogowano.')};return}
+    catch(error){const missing=error.message.includes('(404)'),heading=missing?'Brakuje migracji globalnych uprawnień.':'Nie udało się wczytać ustawień administracyjnych.';root.innerHTML=`<div class="page-heading"><div><div class="eyebrow">ZARZĄDZANIE</div><h1>Użytkownicy i uprawnienia</h1></div><span class="pill">Test Supabase</span></div>${missing?'<div class="warning"><strong>Brakuje migracji globalnych uprawnień.</strong> Zastosuj <code>backend/011-global-permissions-test.sql</code> wyłącznie w odizolowanym projekcie testowym, a potem odśwież stronę.</div>':''}<section class="panel"><p><strong>${esc(heading)}</strong></p><p>${esc(error.message)}</p><button class="button" id="admin-logout">Wyloguj</button></section>`;root.querySelector('#admin-logout').onclick=async()=>{await sharedSession.signOut();actor=null;login('Wylogowano.')};return}
     const catalog=data.catalog||[], roles=Object.fromEntries((data.roles||[]).map(r=>[r.role,r.permissions||{}]));
     try{localStorage.setItem('mes2-demo-role-preview-rbac-v1',JSON.stringify({catalog,roles}))}catch{}
     const newAdminCatalogReady=catalog.some(p=>p.key==='atm.entry.add'&&p.module==='atm');
@@ -72,7 +67,7 @@ export function mountGlobalAdmin(root) {
       <section class="panel"><div class="panel-heading"><div><h2>Domyślne uprawnienia ról</h2><p>Zmiana domyślnych praw wpływa na użytkowników bez indywidualnego nadpisania. Administrator ma zawsze pełny dostęp.</p></div></div><section class="role-preview"><label for="permission-preview-role">Sprawdź uprawnienia dla roli<select id="permission-preview-role"><option value="operator" ${previewRole==='operator'?'selected':''}>Operator</option><option value="owner" ${previewRole==='owner'?'selected':''}>Właściciel</option><option value="admin" ${previewRole==='admin'?'selected':''}>Administrator</option></select></label><p>Podgląd praw domyślnych. Zmiana roli tutaj niczego nie zapisuje.</p><div class="role-preview-groups">${previewHtml}</div></section>${roleDefaultsHtml}<p class="panel-note">Role są ustawiane centralnie. Dostęp do PPWR nie zastępuje jego dotychczasowego logowania.</p></section>
       <section class="panel"><div class="panel-heading"><div><h2>Użytkownicy i role</h2><p>Zmiana roli przywraca domyślne prawa tej roli. Zaznacz konta, aby zmienić im rolę grupowo lub usunąć konta.</p></div><span>${(data.users||[]).length} kont</span></div><p id="admin-status" class="admin-users-status" role="status" aria-live="polite"></p><div class="card-form-actions admin-bulk-actions"><label>Rola dla zaznaczonych<select id="bulk-user-role"><option value="operator">Operator</option><option value="owner">Właściciel</option><option value="admin">Administrator</option></select></label><button class="button" id="apply-bulk-role" disabled>Zmień rolę zaznaczonych</button><button class="button danger" id="delete-selected-users" disabled>Usuń zaznaczone</button><span id="selected-user-count">Nie zaznaczono kont</span></div><div class="table-wrap"><table class="admin-users"><thead><tr><th><input type="checkbox" id="select-all-users" aria-label="Zaznacz wszystkie konta"></th><th>Użytkownik</th><th>Rola</th><th>Status</th><th>Operacje</th></tr></thead><tbody>${userRows||'<tr><td colspan="5">Brak członków środowiska testowego.</td></tr>'}</tbody></table></div><p class="panel-note">Usunięcie konta zachowuje identyfikatory w historii. Przywrócenie roli domyślnej czyści indywidualne nadpisania uprawnień.</p></section>
       <section class="panel"><div class="panel-heading"><div><h2>Dodaj użytkownika</h2><p>Wybierz zaproszenie e-mail lub utworzenie konta z hasłem.</p></div></div><form id="invite-user" class="demo-form"><label>E-mail użytkownika<input type="email" name="email" required autocomplete="off"></label><label>Rola<select name="role"><option value="operator">Operator</option><option value="owner">Właściciel</option><option value="admin">Administrator</option></select></label><label>Sposób dodania<select name="mode"><option value="invite">Wyślij zaproszenie</option><option value="create">Utwórz bez e-maila</option></select></label><label data-password-field hidden style="display:none">Hasło początkowe (minimum 9 znaków)<input type="password" name="password" minlength="9" autocomplete="new-password" disabled></label><button class="button" data-create-submit>Wyślij zaproszenie</button></form><p class="panel-note">Zapraszanie wymaga wdrożenia funkcji serwerowej <code>mes2-test-admin-user</code> w projekcie testowym; klucz service_role pozostaje wyłącznie po stronie serwera.</p></section>`;
-    root.querySelector('#admin-logout').onclick=async()=>{await api.signOut();actor=null;login('Wylogowano.')};
+    root.querySelector('#admin-logout').onclick=async()=>{await sharedSession.signOut();actor=null;login('Wylogowano.')};
     root.querySelector('#permission-preview-role').onchange=event=>{previewRole=event.target.value;render()};
     const status=root.querySelector('#admin-status');
     status.textContent=message;
@@ -113,5 +108,5 @@ export function mountGlobalAdmin(root) {
     addForm.elements.mode.onchange=()=>{const direct=addForm.elements.mode.value==='create';addForm.querySelector('[data-password-field]').hidden=!direct;addForm.querySelector('[data-password-field]').style.display=direct?'grid':'none';addForm.elements.password.disabled=!direct;addForm.elements.password.required=direct;addForm.querySelector('[data-create-submit]').textContent=direct?'Utwórz konto':'Wyślij zaproszenie'};
     addForm.onsubmit=async event=>{event.preventDefault();const form=event.currentTarget,action=form.elements.mode.value;const button=form.querySelector('[data-create-submit]');button.disabled=true;try{await api.invokeAdminUser({action,email:form.elements.email.value,role:form.elements.role.value,...(action==='create'?{password:form.elements.password.value}:{})});form.elements.password.value='';await render(action==='create'?'Utworzono konto bez wysyłania e-maila.':'Dodano konto i wysłano zaproszenie e-mail.')}catch(error){showError(status,error)}finally{button.disabled=false}};
   }
-  login();
+  if(actor?.role==='admin')render();else root.innerHTML='<section class="panel"><h2>Brak dostępu do administracji</h2><a href="#/">Wróć do panelu</a></section>';
 }
