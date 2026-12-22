@@ -2,7 +2,7 @@ import {shiftGroups,shiftBounds} from './bobina-shifts.js?v=session-42';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const key=(d,s,m)=>JSON.stringify([d,String(s),m]);
 const defaults=['06:00-14:00','14:00-22:00','22:00-06:00'];
-export function mountOnlineShifts(root,{entries,shifts,config={},can,client,refresh}){
+export function mountOnlineShifts(root,{entries,shifts,config={},paperField,can,client,refresh}){
  const all=can('bobina.shift.read_all'),write=can('bobina.shift.add'),configure=can('bobina.config');
  const times=Array.isArray(config.shiftTimes)&&config.shiftTimes.length===3?config.shiftTimes:defaults;
  const norms=Array.isArray(config.shiftNorms)?config.shiftNorms:Object.entries(config.norms||{}).map(([machine,value])=>({machine,paper:'',value:Number(value)}));
@@ -23,7 +23,7 @@ export function mountOnlineShifts(root,{entries,shifts,config={},can,client,refr
  ${write?`<form id="shift-online-form" class="demo-form bobina-shift-form"><label>Data<input name="day" type="date" required></label><label>Zmiana<select name="shift"><option>1</option><option>2</option><option>3</option></select></label><label>Maszyna<input name="machine" required maxlength="100"></label><label>Czas pracy [h]<input name="hours" type="number" min="0.25" max="24" step="0.01" required></label><button class="button">Ustaw czas pracy</button></form>`:''}
  <p id="shift-online-status" role="status"></p></section>
  ${configure?`<section class="panel bobina-shifts-view"><h2>Konfiguracja norm i zmian</h2>
- <form id="shift-online-norm" class="demo-form bobina-shift-form"><label>Maszyna<input name="machine" required maxlength="100"></label><label>Papier (puste = wszystkie)<input name="paper" maxlength="100"></label><label>Norma [szt./h], 0 usuwa<input name="value" type="number" min="0" step="any" required></label><button class="button">Zapisz normę</button></form>
+ <form id="shift-online-norm" class="demo-form bobina-shift-form"><label>Maszyna<input name="machine" required maxlength="100"></label><label>Papier (puste = wszystkie)${paperField({all:true,value:''})}</label><label>Norma [szt./h], 0 usuwa<input name="value" type="number" min="0" step="any" required></label><button class="button">Zapisz normę</button></form>
  <p>${norms.map(n=>esc(n.machine)+' / '+esc(n.paper||'wszystkie')+': '+esc(n.value)+' szt./h').join('<br>')||'Brak norm.'}</p>
  <form id="shift-online-config" class="demo-form bobina-shift-form">${times.map((t,i)=>`<label>Zmiana ${i+1}<input name="time${i}" value="${esc(t)}" required></label>`).join('')}
  <label>Próg [%], 0 wyłącza<input name="threshold" type="number" min="0" max="100" step="1" value="${esc(config.suspPct??60)}" required></label><button class="button">Zapisz ustawienia</button></form></section>`:''}`;
