@@ -18,7 +18,7 @@ export async function mountPakowanie(container) {
   async function load(){
     const snap=await client.request('rpc/mes2_test_packing_snapshot',{method:'POST',body:{}});
     bobina={orders:snap.orders||[],entries:(snap.orders||[]).map(o=>({orderId:o.id,produced:o.produced,paper:o.paper}))};
-    state={...structuredClone(defaults),entries:snap.entries||[],corrections:snap.corrections||[],log:snap.log||[],balances:snap.balances||{},config:{...defaults.config,...snap.config}};
+    state={...structuredClone(defaults),entries:snap.entries||[],corrections:snap.corrections||[],log:snap.log||[],balances:snap.balances||{},importIds:snap.importIds||[],config:{...defaults.config,...snap.config}};
     if(!state.config.employees?.length||state.config.employees.length===1&&state.config.employees[0]==='Operator')state.config.employees=[sharedSession.member?.email||'Operator'];
   }
   container.innerHTML='<section class="panel">Wczytywanie Pakowania…</section>';
@@ -47,7 +47,40 @@ export async function mountPakowanie(container) {
       return {...o,id:String(o.id),produced,packed,shortage,glued,wip1:Math.max(0,produced-packed-shortage),wip2:packed-glued};
     });
   }
-  function importData(parsed){if(parsed?.format==='emburn-mes-2-demo-pakowanie'){const d=parsed.data;if(!Array.isArray(d?.entries)||!Array.isArray(d?.corrections))throw Error('Plik 2.0 jest niekompletny.');return{...defaults,...d,config:{...defaults.config,...d.config}};}const isLegacy=parsed?.format==='system-produkcji/pakowanie'||(Array.isArray(parsed?.entries)&&parsed?.cfg);if(!isLegacy)throw Error('Wybierz eksport JSON modułu Pakowanie 1.0 lub kopię demo Pakowania 2.0.');const d=parsed.data||parsed,s=d.settings||d.cfg||{},orders=bobina.orders||[],entries=(d.entries||[]).map((e,i)=>{const orderName=String(e.src_order||e.order||e.orderName||'').trim(),o=orders.find(x=>String(x.name).toLocaleLowerCase('pl')===orderName.toLocaleLowerCase('pl')),fromRoll=(bobina.entries||[]).find(x=>(x.uid&&x.uid===e.src_uid)||(x.id&&x.id===e.src_uid));return{id:String(e.uid||e.id||`legacy-pack-${i}`),orderId:String(o?.id||fromRoll?.orderId||orderName),orderName,date:String(e.date||today()),shift:String(e.shift||s.default_shift||s.shift||'1'),employees:Array.isArray(e.employees)?e.employees.map(String):[String(e.employee||'Operator')],people:Number(e.people)||Number(s.default_people||s.people)||1,hours:Number(e.hours)||Number(s.shift_hours||s.shiftH)||8,down:Number(e.down)||0,packed:Number(e.packed)||0,shortage:Number(e.waste??e.shortage)||0,cartonWaste:Number(e.waste_cartons??e.cartonWaste)||0,reason:String(e.waste_reason||e.reason||''),notes:String(e.notes||'')};}),c={...defaults.config,employees:Array.isArray(s.employees)?s.employees:defaults.config.employees,shift:String(s.default_shift||s.shift||'1'),people:Number(s.default_people||s.people)||1,shiftH:Number(s.shift_hours||s.shiftH)||8,normDef:Number(s.norm_default||s.normDef)||0,norms:s.norms&&typeof s.norms==='object'?s.norms:{},suspPct:Number(s.susp_pct||s.suspPct)||60,reasons:Array.isArray(s.waste_reasons||s.reasons)?(s.waste_reasons||s.reasons):[],company:String(s.company||''),footer:String(s.report_footer||s.footer||''),pdfHistory:s.pdf_history!=='NIE'&&s.pdfHistory!==false,idleMin:Number.isFinite(Number(s.idle_min))?Number(s.idle_min):defaults.config.idleMin};return{...defaults,entries,config:c};}
+  const orderKey=value=>String(value||'').trim().replace(/\s+/g,' ').toLocaleLowerCase('pl');
+  function importData(parsed){
+    if(parsed?.format==='emburn-mes-2-demo-pakowanie'){
+      const d=parsed.data;if(!Array.isArray(d?.entries)||!Array.isArray(d?.corrections))throw Error('Plik 2.0 jest niekompletny.');
+      return {...defaults,...d,config:{...defaults.config,...d.config}};
+    }
+    if(parsed?.format!=='system-produkcji/pakowanie'&&!(Array.isArray(parsed?.entries)&&parsed?.cfg))throw Error('Wybierz eksport Pakowania 1.0 lub kopię 2.0.');
+    const d=parsed.data||parsed,s=d.settings||d.cfg||{},entries=[],corrections=[];
+    if(!Array.isArray(d.entries))throw Error('Brak listy wpisów.');
+    for(const [i,e] of d.entries.entries()){
+      const orderName=String(e.src_order||e.order||e.orderName||'').trim();
+      const matches=bobina.orders.filter(o=>orderKey(o.name)===orderKey(orderName));
+      if(matches.length!==1)throw Error('Nie można jednoznacznie przypisać zlecenia Bobiny: '+orderName);
+      const id=String(e.uid||e.id||('legacy-pack-'+i)),orderId=matches[0].id;
+      if(e.kind==='corr'){
+        const field=({packed:'packed',waste:'shortage',shortage:'shortage'})[e.corr_field];
+        if(!field)throw Error('Nieobsługiwane pole korekty: '+String(e.corr_field));
+        const delta=Number(e.corr_cnt)-Number(e.corr_sys);
+        if(!Number.isSafeInteger(delta))throw Error('Nieprawidłowa korekta: '+orderName);
+        if(delta)corrections.push({id,orderId,field,delta,date:String(e.date||''),reason:String(e.corr_reason||'Korekta z Pakowania 1.0'),note:String(e.notes||'')});
+        continue;
+      }
+      entries.push({id,orderId,orderName,date:String(e.date||''),shift:String(e.shift||s.default_shift||'1'),
+        employees:Array.isArray(e.employees)?e.employees.map(String):[String(e.employee||'Operator')],
+        people:Number(e.people)||1,hours:Number(e.hours)||Number(s.shift_hours)||8,down:Number(e.down)||0,
+        packed:Number(e.packed)||0,shortage:Number(e.waste??e.shortage)||0,cartonWaste:Number(e.waste_cartons??e.cartonWaste)||0,
+        reason:String(e.waste_reason||''),notes:String(e.notes||'')});
+    }
+    const config={...defaults.config,employees:Array.isArray(s.employees)?s.employees:defaults.config.employees,
+      shift:String(s.default_shift||'1'),people:Number(s.default_people)||1,shiftH:Number(s.shift_hours)||8,
+      normDef:Number(s.norm_default)||0,norms:s.norms||{},reasons:s.waste_reasons||[],company:String(s.company||''),
+      footer:String(s.report_footer||''),pdfHistory:s.pdf_history!=='NIE',idleMin:Number(s.idle_min)||0};
+    return {entries,corrections,config};
+  }
   function getTabs(){
     const tabs=[['entry','Pakowanie',true],['orders','Zlecenia',can('pakowanie.orders.view')],['summary','Podsumowanie',can('pakowanie.summary.view')],['reports','Raporty',can('pakowanie.reports.view')],['waste','Odpad wg przyczyn',can('pakowanie.waste.view')],['corrections','Korekty',can('pakowanie.corrections.view')||can('pakowanie.corrections.add')],['config','Konfiguracja',can('pakowanie.config.view')||can('pakowanie.config.manage')],['data','Import / eksport',can('pakowanie.data.import_export')],['log','Log',can('pakowanie.log.view')]];
     return tabs.filter(x=>x[2]).map(([a,b])=>[a,b]);
@@ -107,26 +140,27 @@ export async function mountPakowanie(container) {
     container.querySelector('[data-import]')?.addEventListener('change',async e=>{
       try{
         const file=e.target.files?.[0];if(!file||!can('pakowanie.data.import_export'))return;
+        if(file.size>5*1024*1024)throw Error('Plik przekracza 5 MB.');
         const imported=importData(JSON.parse(await file.text()));
-        const existing=new Set(state.entries.map(x=>x.id)),pending=[];
-        for(const x of imported.entries){
-          if(existing.has(x.id))continue;
-          const normalize=v=>String(v||'').trim().toLocaleLowerCase('pl');
-          const matches=bobina.orders.filter(o=>o.id===x.orderId||normalize(o.name)===normalize(x.orderName||x.orderId));
-          if(matches.length!==1)throw Error('Nie można jednoznacznie przypisać zlecenia Bobiny: '+(x.orderName||x.orderId));
-          const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x.id);
-          const stableId=uuid?x.id:await legacyPackingId(x.id);
-          if(existing.has(stableId))continue;
-          const row={...x,id:stableId,orderId:matches[0].id,packed:Number(x.packed)||0,shortage:Number(x.shortage)||0,cartonWaste:Number(x.cartonWaste)||0};
-          if(![row.packed,row.shortage,row.cartonWaste].every(n=>Number.isSafeInteger(n)&&n>=0)||!['1','2','3'].includes(String(row.shift)))throw Error('Nieprawidłowe ilości lub zmiana w pliku.');
-          existing.add(x.id);existing.add(stableId);pending.push(row);
+        const existing=new Set([...(state.importIds||[]),...state.entries.map(x=>x.id),...state.corrections.map(x=>x.id)]);
+        const entries=[],corrections=[];let skipped=0,oldCorrections=0;
+        for(const [kind,rows] of [['entry',imported.entries],['correction',imported.corrections]]){
+          for(const row of rows){
+            const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(row.id);
+            const id=uuid?row.id:await legacyPackingId(kind==='entry'?row.id:'correction:'+row.id);
+            if(existing.has(id)){skipped++;if(kind==='correction'&&state.entries.some(x=>x.id===id))oldCorrections++;continue}
+            if(!bobina.orders.some(o=>String(o.id)===String(row.orderId)))throw Error('Nieznane zlecenie: '+(row.orderName||row.orderId));
+            if(kind==='entry'&&(![row.packed,row.shortage,row.cartonWaste].every(n=>Number.isSafeInteger(Number(n))&&Number(n)>=0)||!['1','2','3'].includes(String(row.shift))))throw Error('Nieprawidłowe ilości lub zmiana.');
+            existing.add(id);(kind==='entry'?entries:corrections).push({...row,id});
+          }
         }
-        if(pending.length>199)throw Error('Plik zawiera więcej niż 199 nowych wpisów. Podziel archiwum na mniejsze pliki.');
-        const includeConfig=can('pakowanie.config.manage');
-        if(!confirm('Dodać '+pending.length+' wpisów? Pominięte duplikaty: '+(imported.entries.length-pending.length)+'. '+(includeConfig?'Ustawienia z pliku zastąpią obecne ustawienia.':'Ustawienia pozostaną bez zmian.')))return;
-        const next={...state,entries:[...state.entries,...pending],config:includeConfig?{...state.config,...imported.config}:state.config};
-        if(commit(next,'Zaimportowano dane')){draw();status('Zapisywanie importu…');}
-      }catch(err){status(err.message||'Nie udało się wczytać JSON.');}finally{e.target.value='';}
+        if(entries.length&&!can('pakowanie.entry.add')||corrections.length&&!can('pakowanie.corrections.add'))throw Error('Brak uprawnień do dodania wpisów lub korekt.');
+        const note=oldCorrections?' '+oldCorrections+' korekt jest już zapisanych jako wpisy. Wymagają osobnego sprawdzenia.':'';
+        if(!entries.length&&!corrections.length){status('Wszystkie pozycje są już w bazie. Pominięto '+skipped+'.'+note);return}
+        if(entries.length+corrections.length>200)throw Error('Jednorazowy import obejmuje maksymalnie 200 pozycji.');
+        if(!confirm('Dodać '+entries.length+' wpisów i '+corrections.length+' korekt? Pominięto '+skipped+' istniejących pozycji. Ustawienia pozostaną bez zmian.'+note))return;
+        commit({...state,entries:[...state.entries,...entries],corrections:[...state.corrections,...corrections]},'Zaimportowano dane');
+      }catch(err){status(err.message||'Nie udało się wczytać JSON.')}finally{e.target.value=''}
     });
   }
   function preset(key){if(key==='custom')return null;const now=new Date(),date=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,start=new Date(now),end=new Date(now);if(key==='all'){const dates=state.entries.map(e=>e.date).filter(Boolean).sort();return[dates[0]||date(now),date(now)];}if(key==='m0'){start.setDate(1);end.setMonth(end.getMonth()+1,0);}else if(key==='m1'){start.setMonth(start.getMonth()-1,1);end.setDate(0);}else if(key==='q0'){const q=Math.floor(now.getMonth()/3)*3;start.setMonth(q,1);end.setMonth(q+3,0);}else if(key==='q1'){const q=Math.floor(now.getMonth()/3)*3-3;start.setMonth(q,1);end.setMonth(q+3,0);}else{const monday=(now.getDay()+6)%7;start.setDate(now.getDate()-monday-(key==='w1'?7:0));end.setTime(start.getTime());end.setDate(start.getDate()+6);}return[date(start),date(end)];}
