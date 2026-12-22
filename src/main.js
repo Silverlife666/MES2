@@ -5,7 +5,7 @@ import { mountOnlineBobina } from './bobina-online.js?v=card-54';
 import { mountGlobalAdmin } from './admin-online.js?v=card-54';
 import { mountPakowanie } from './pakowanie.js?v=card-54';
 import { mountKlejenie } from './klejenie.js?v=card-54';
-import { mountKarta } from './karta.js?v=card-55';
+import { mountKarta } from './karta.js?v=card-56';
 import { mountAtm } from './atm.js';
 import { mountPackingList } from './packing-list.js';
 import { mountHarmonogram } from './harmonogram.js?v=card-54';
