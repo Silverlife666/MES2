@@ -82,3 +82,11 @@
 #online-config .local-config-grid{width:100%}
 .online-new-record{margin-top:14px}
 .online-new-record>summary{padding:10px 0}
+
+/* Zaznaczanie grupowe Bobiny */
+.bobina-batch-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:12px;margin:10px 0;background:#f0f5fc;border:1px solid #d5e2f2;border-radius:8px}
+.bobina-batch-toolbar label,.bobina-batch-check{display:inline-flex!important;align-items:center;gap:7px}
+.bobina-batch-toolbar strong{font-size:12px;color:#49627e}
+.bobina-batch-toolbar button{padding:7px 10px;border:1px solid #b9cde5;background:white;color:#244b7b;border-radius:6px;cursor:pointer;font-weight:700}
+.bobina-batch-toolbar button:disabled{opacity:.5;cursor:default}
+.bobina-batch-check input,.bobina-batch-toolbar input{width:auto!important;accent-color:#285cc2}
