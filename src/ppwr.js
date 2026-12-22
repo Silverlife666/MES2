@@ -1,3 +1,5 @@
+import { sharedSession } from './shared-session.js?v=ppwr-63';
+import { createPpwrStore } from './ppwr-store.js?v=ppwr-63';
 const scriptFiles = [
   '../vendor/ppwr/ppwr-legacy.js',
   '../vendor/ppwr/ppwr-storage-ui.js',
@@ -7,52 +9,10 @@ const scriptFiles = [
 ];
 
 let scriptsReady;
-const localKey = 'module-10-ppwr-v2-local';
-
-function localState(initial) {
-  try {
-    const stored = localStorage.getItem(localKey);
-    return stored ? JSON.parse(stored) : initial;
-  } catch {
-    return initial;
-  }
-}
-
-function installLocalBridge() {
-  window.PPWRCloud = {
-    publicConfig: null,
-    localOnly: true,
-    start: async initial => {
-      const state = localState(initial);
-      const status = document.querySelector('.ppwr-native #syncStatus');
-      if (status) status.textContent = 'Dane lokalne · zapis automatyczny w tej przeglądarce';
-      return state;
-    },
-    queueSave: state => {
-      try {
-        localStorage.setItem(localKey, JSON.stringify(state));
-        const status = document.querySelector('.ppwr-native #syncStatus');
-        if (status) status.textContent = 'Dane lokalne · zapisano w tej przeglądarce';
-      } catch (error) {
-        console.error('Nie udało się zapisać lokalnego archiwum PPWR:', error);
-        const status = document.querySelector('.ppwr-native #syncStatus');
-        if (status) status.textContent = 'Brak miejsca na zapis lokalny. Wyeksportuj archiwum JSON.';
-      }
-    },
-    uploadImage: async dataUrl => dataUrl,
-    imageSource: value => value || '',
-    currentUser: () => null,
-    syncNow: async () => { throw new Error('Synchronizacja chmurowa jest wyłączona w środowisku testowym.'); },
-    signIn: async () => { throw new Error('Logowanie chmurowe jest wyłączone w środowisku testowym.'); },
-    signUp: async () => { throw new Error('Rejestracja chmurowa jest wyłączona w środowisku testowym.'); },
-    signOut: async () => {},
-  };
-}
-
 function loadScript(path) {
   return new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = new URL(path, import.meta.url).href;
+    script.src = new URL(path, import.meta.url).href+'?v=ppwr-63';
     script.onload = () => resolve();
     script.onerror = () => reject(new Error(`Nie udało się wczytać pliku modułu PPWR: ${path}`));
     document.head.append(script);
@@ -97,7 +57,7 @@ export async function mountPpwr(content) {
     const markup = (await response.text())
       .replace('MODUŁ 10 · SUPABASE', 'DOKUMENTY · PPWR')
       .replace('Dokumentacja PPWR - Supabase', 'Dokumentacja PPWR')
-      .replace('Łączenie z bezpieczną kopią w chmurze…', 'Dane lokalne · zapis w tej przeglądarce');
+      ;
     root.innerHTML = markup;
     const layout = document.createElement('style');
     layout.textContent = `
@@ -131,14 +91,44 @@ export async function mountPpwr(content) {
       @media(max-width:460px){.ppwr-native #details{grid-template-columns:1fr!important}}
     `;
     root.prepend(layout);
-    installLocalBridge();
+    const current=()=>root.isConnected&&location.hash==='#/modul/ppwr';
+    const store=createPpwrStore(root,current);
+    const payload=await store.load();
+    if(!current())return;
+    window.PPWRCloud={...store,localOnly:false,currentUser:()=>sharedSession.member,packingSnapshot:()=>sharedSession.client.request('rpc/mes2_test_packing_list_snapshot',{method:'POST',body:{}})};
     await prepareScripts();
-    if (typeof window.render === 'function') window.render();
+    if(!current())return;
+    window.PPWRInitialize(payload||{});
+    store.activate(window.PPWRGetState());
     window.PPWRRemountStorageControls?.();
     window.PPWRRemountPackingListButton?.();
     window.PPWREnsureCollapseBar?.();
+    const header=root.querySelector('main.shell>header');
+    const account=document.createElement('p');
+    account.textContent='Konto: '+(sharedSession.member?.email||'')+' · wspólna baza testowa';
+    const logout=document.createElement('button');logout.type='button';logout.textContent='Wyloguj';
+    logout.onclick=()=>sharedSession.signOut().catch(()=>{});account.append(' ',logout);
+    header?.firstElementChild?.append(account);
+    let legacy=null;
+    try{legacy=JSON.parse(localStorage.getItem('module-10-ppwr-v2-local')||'null')}catch{}
+    if(legacy&&store.canEdit){
+      const button=document.createElement('button');button.type='button';button.textContent='Przenieś dane lokalne PPWR';
+      button.onclick=()=>{if(!confirm('Wczytać lokalny dokument i scalić archiwum z bazą? Bieżący dokument zostanie zastąpiony.'))return;
+        const existing=window.PPWRGetState();
+        const archive=[...(existing.archive||[])];
+        for(const entry of (legacy.archive||[]))if(!archive.some(x=>x.name===entry.name&&x.at===entry.at))archive.push(entry);
+        window.PPWRInitialize({...legacy,archive});store.queueSave(window.PPWRGetState());button.remove();
+      };root.querySelector('main.shell>header .actions')?.append(button);
+    }
+    if(!store.canEdit){
+      const lock=()=>root.querySelectorAll('input,select,textarea,button').forEach(el=>{
+        if(el.matches('#massPdf,#docPdf,#export,#pdfLanguage,.collapse-bar button')||el===logout)return;
+        el.disabled=true;
+      });
+      lock();const observer=new MutationObserver(lock);observer.observe(root,{childList:true,subtree:true});
+    }
   } catch (error) {
-    showError(root, error);
+    if(root.isConnected)showError(root, error);
   }
 }
 

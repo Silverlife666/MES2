@@ -50,9 +50,9 @@ window.loadPdfImage = source => originalLoadPdfImage(PPWRCloud.imageSource(sourc
 
 const archiveCard = document.querySelector('.ppwr-native #archive')?.closest('.card');
 if (archiveCard) {
-  archiveCard.querySelector('h2').textContent = 'Lokalne archiwum PPWR';
+  archiveCard.querySelector('h2').textContent = 'Archiwum PPWR';
   const description = archiveCard.querySelector('.heading p');
-  if (description) description.textContent = 'Rekordy są zapisywane lokalnie w tej przeglądarce. Możesz wykonać kopię JSON przyciskiem Eksportuj archiwum.';
+  if (description) description.textContent = 'Rekordy są dostępne we wspólnej bazie testowej. Kopię pobierzesz jako JSON.';
 }
 
 const actions = document.querySelector('.ppwr-native header .actions');
@@ -79,67 +79,8 @@ if (actions && !document.querySelector('.ppwr-native #syncNow')) {
   actions.prepend(button);
 }
 
-const notice = document.querySelector('.ppwr-native .notice');
-let authCard = document.createElement('section');
-authCard.className = 'card';
-authCard.id = 'ppwrAuth';
-if (notice) notice.insertAdjacentElement('afterend', authCard);
-
-function applyCloudState(value) {
-  s = value && typeof value === 'object' ? value : {};
-  s.archive ??= [];
-  s.componentDatabase ??= [];
-  s.translations ??= {};
-  s.componentImages ??= {};
-  s.stageImages ??= {};
-  s.components ??= [];
-  s.excluded ??= [];
-  s.pallets ??= [{ displays: 0 }];
-  s.details ??= {};
-  s.checks ??= [];
-  localStorage.setItem(K, JSON.stringify(s));
-}
-
-function renderAuthentication() {
-  if (PPWRCloud.localOnly) {
-    authCard.innerHTML = `<div class="heading"><div><h2>🔐 Dostęp do danych PPWR</h2><p>Tryb lokalny. Dokument, archiwum i zdjęcia są zapisywane w tej przeglądarce. Synchronizacja między urządzeniami jest wyłączona.</p></div></div>`;
-    return;
-  }
-  const current = PPWRCloud.currentUser();
-  if (current?.email) {
-    authCard.innerHTML = `<div class="heading"><div><h2>🔐 Dostęp do danych PPWR</h2><p>Zalogowano jako ${esc(current.email)}. Dokument jest dostępny również po zalogowaniu na innym urządzeniu.</p></div><button id="logoutPPWR" type="button">Wyloguj</button></div>`;
-    authCard.querySelector('#logoutPPWR').onclick = async () => {
-      await PPWRCloud.signOut();
-      location.reload();
-    };
-    return;
-  }
-  authCard.innerHTML = `<div class="heading"><div><h2>🔐 Dostęp do danych PPWR</h2><p>Obecnie korzystasz z tymczasowej sesji tego urządzenia. Zaloguj się, aby używać tego samego dokumentu na wielu urządzeniach.</p></div></div><div class="grid fields"><label>E-mail<input id="ppwrEmail" type="email" autocomplete="email" placeholder="adres@firma.pl"></label><label>Hasło<input id="ppwrPassword" type="password" autocomplete="current-password" minlength="6" placeholder="co najmniej 6 znaków"></label></div><p><button id="loginPPWR" class="primary" type="button">Zaloguj</button> <button id="registerPPWR" type="button">Utwórz konto</button></p>`;
-  const submit = async action => {
-    const email = authCard.querySelector('#ppwrEmail').value.trim();
-    const password = authCard.querySelector('#ppwrPassword').value;
-    if (!email || password.length < 6) return alert('Podaj prawidłowy e-mail i hasło mające co najmniej 6 znaków.');
-    const buttons = authCard.querySelectorAll('button');
-    buttons.forEach(button => { button.disabled = true; });
-    try {
-      const next = action === 'login'
-        ? await PPWRCloud.signIn(email, password, s)
-        : await PPWRCloud.signUp(email, password, s);
-      applyCloudState(next);
-      render();
-      renderAuthentication();
-    } catch (error) {
-      alert(error.message || 'Nie udało się zalogować.');
-    } finally {
-      buttons.forEach(button => { button.disabled = false; });
-    }
-  };
-  authCard.querySelector('#loginPPWR').onclick = () => submit('login');
-  authCard.querySelector('#registerPPWR').onclick = () => submit('register');
-}
-window.addEventListener('ppwr-auth-changed', renderAuthentication);
-renderAuthentication();
-
+let authCard=null;
+function renderAuthentication() {}
 /* PDFMake zapisuje tekst i tabele jako natywne obiekty PDF, a nie jako zrzuty canvasu. */
 const pdfBlue = '#174578';
 const pdfLine = '#CBD8E6';
@@ -651,20 +592,10 @@ document.querySelector('#docPdf').onclick = () => downloadTextPdf('doc').catch(e
     }
     const archiveCard = root.querySelector('#archive')?.closest('.card');
     if (archiveCard) {
-      archiveCard.querySelector('h2').textContent = 'Lokalne archiwum PPWR';
+      archiveCard.querySelector('h2').textContent = 'Archiwum PPWR';
       const description = archiveCard.querySelector('.heading p');
-      if (description) description.textContent = 'Rekordy są zapisywane lokalnie w tej przeglądarce. Możesz wykonać kopię JSON przyciskiem Eksportuj archiwum.';
+      if (description) description.textContent = 'Rekordy są dostępne we wspólnej bazie testowej. Kopię pobierzesz jako JSON.';
     }
-    authCard = root.querySelector('#ppwrAuth');
-    if (!authCard) {
-      authCard = document.createElement('section');
-      authCard.className = 'card';
-      authCard.id = 'ppwrAuth';
-      const anchor = root.querySelector('.collapse-bar') || root.querySelector('.notice');
-      if (anchor) anchor.insertAdjacentElement('afterend', authCard);
-      else root.querySelector('main.shell')?.prepend(authCard);
-    }
-    renderAuthentication();
     if (root.querySelector('#invoiceImport')) return;
     const input = Object.assign(document.createElement('input'), { type: 'file', accept: '.pdf,application/pdf', hidden: true });
     const btn = Object.assign(document.createElement('button'), { id: 'invoiceImport', type: 'button', textContent: '📄 Importuj fakturę' });

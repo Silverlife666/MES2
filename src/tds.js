@@ -1,6 +1,6 @@
-import { sharedSession } from './shared-session.js?v=documents-62';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=documents-62';
-import { openDocumentStore, documentRecoveryMarkup } from './shared-document-store.js?v=documents-62';
+import { sharedSession } from './shared-session.js?v=ppwr-63';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=ppwr-63';
+import { openDocumentStore, documentRecoveryMarkup } from './shared-document-store.js?v=ppwr-63';
 const STORE='mes2_tds_document_v1';
 const NAVY='#1f3f6e',BLUE='#2f6db5',BAND='#e3edf7',BG='#f5f8fc',TXT='#5b6b82',LINE='#c9d6e6';
 const clone=x=>JSON.parse(JSON.stringify(x));

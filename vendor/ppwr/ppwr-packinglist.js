@@ -8,27 +8,16 @@
   const TT = () => window.PPWRTemplates;
   const S = v => String(v ?? '').trim();
 
-  /* ---------- dostęp do chmury (klient bez sesji = rola anon, jak w Packing List) ---------- */
-  let client = null;
-  function getClient() {
-    if (client) return client;
-    const cfg = window.PPWRCloud && window.PPWRCloud.publicConfig;
-    if (!cfg || !window.supabase) throw new Error('Brak połączenia z Supabase (nie załadowano biblioteki lub konfiguracji).');
-    client = window.supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
-    return client;
-  }
+  let sharedDocs = [];
   async function listCloud() {
-    const { data, error } = await getClient().from(TABLE)
-      .select('number,saved_at,recipient:data->>recipient,created_at:data->>created_at,status:data->>status')
-      .order('saved_at', { ascending: false }).limit(300);
-    if (error) throw error;
-    return data || [];
+    const snapshot = await window.PPWRCloud.packingSnapshot();
+    sharedDocs = snapshot.shared?.docs || [];
+    return sharedDocs;
   }
   async function getCloud(number) {
-    const { data, error } = await getClient().from(TABLE).select('number,data,saved_at').eq('number', number).maybeSingle();
-    if (error) throw error;
-    if (!data) throw new Error('Nie znaleziono dokumentu ' + number + ' w chmurze.');
-    return { ...(data.data || {}), number: data.number };
+    const doc = sharedDocs.find(x => x.number === number);
+    if (!doc) throw new Error('Nie znaleziono dokumentu ' + number + ' w bazie testowej.');
+    return doc;
   }
 
   /* ---------- logika: pozycje, dopasowanie szablonów, kontrola ---------- */
@@ -232,7 +221,7 @@
       local = null; msg('Pobieram listę dokumentów…');
       try {
         docs = await listCloud(); paint();
-        msg(docs.length ? 'Dokumentów w chmurze: ' + docs.length + '.' : 'Archiwum w chmurze jest puste albo brak polityki SELECT dla roli anon (w Packing List: „Kopiuj SQL tabeli”). Możesz wczytać plik archiwum JSON.', !docs.length);
+        msg(docs.length ? 'Dokumentów w chmurze: ' + docs.length + '.' : 'Archiwum w bazie testowej jest puste. Możesz wczytać plik archiwum JSON.', !docs.length);
       } catch (e) { console.error(e); docs = []; paint(); msg('Nie udało się pobrać archiwum z chmury: ' + (e.message || e) + '. Możesz wczytać plik archiwum JSON.', true); }
     };
     wrap.querySelector('#plQ').oninput = paint;

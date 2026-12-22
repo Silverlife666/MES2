@@ -1,6 +1,6 @@
-import { sharedSession } from './shared-session.js?v=documents-62';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=documents-62';
-import { openDocumentStore, documentRecoveryMarkup } from './shared-document-store.js?v=documents-62';
+import { sharedSession } from './shared-session.js?v=ppwr-63';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=ppwr-63';
+import { openDocumentStore, documentRecoveryMarkup } from './shared-document-store.js?v=ppwr-63';
 const KEY = 'emburn-mes-2-demo-zamowienia-v1';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num = v => { const n = Number(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? n : 0; };

@@ -1,6 +1,6 @@
-import { sharedSession } from './shared-session.js?v=documents-62';
+import { sharedSession } from './shared-session.js?v=ppwr-63';
 // Plan produkcji współdzielony w projekcie testowym Supabase.
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=documents-62';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=ppwr-63';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>globalThis.crypto?.randomUUID?.()||`h-${Date.now()}-${Math.random().toString(36).slice(2)}`;
