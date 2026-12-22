@@ -12,7 +12,7 @@ import { mountHarmonogram } from './harmonogram.js?v=ppwr-63';
 import { mountDostawy } from './dostawy.js?v=ppwr-63';
 import { mountZamowienia } from './zamowienia.js?v=ppwr-63';
 import { mountTds } from './tds.js?v=ppwr-63';
-import { mountPpwr } from './ppwr.js?v=ppwr-63';
+import { mountPpwr } from './ppwr.js?v=audit-64';
 import { mountHala } from './hala.js?v=ppwr-63';
 import { DEMO_ROLE_KEY, getDemoRole, setDemoRole } from './demo-role.js';
 

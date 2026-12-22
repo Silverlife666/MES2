@@ -4,7 +4,7 @@ create temporary table pack_fixture(role_name text,uid uuid,oid uuid) on commit 
 grant select on pack_fixture to authenticated;
 do $$ declare u uuid;o uuid;r text;begin
  foreach r in array array['admin','owner','operator'] loop
-  u:=gen_random_uuid();insert into auth.users(id) values(u);
+  u:=gen_random_uuid();insert into auth.users(id,email) values(u,'packing-check-'||u||'@example.com');
   insert into mes2_test.members(user_id,role,active) values(u,r,true);
   insert into mes2_test.bobina_orders(name,target,paper,capacity,roll_length,created_by) values('packing-check-'||u,100,'test',600,6,u) returning id into o;
   insert into mes2_test.bobina_entries(order_id,employee_id,day,machine,shift,produced) values(o,u,current_date,'check',1,100);

@@ -30,7 +30,7 @@ export function createPpwrStore(root,isCurrent){
  const cleanup=setInterval(()=>{if(!isCurrent()&&!pending&&!busy&&!blocked){clearInterval(cleanup);window.removeEventListener('beforeunload',beforeUnload)}},5000);
  return {
   canEdit,
-  async load(){const r=await read();return r.payload},
+  async load(){const r=await read();version=r.updated_at;return r.payload},
   activate(state){latest=structuredClone(state);baseline=JSON.stringify(state);ready=true;status('Dane z bazy testowej')},
   queueSave(state){if(!ready||!canEdit)return;latest=structuredClone(state);pending=true;clearTimeout(timer);timer=setTimeout(flush,500);status(blocked?'Zapis wstrzymany':'Zapisywanie w bazie…')},
   async syncNow(){if(pending||busy||blocked)throw Error('Najpierw zakończ zapis lub pobierz kopię zmian.');const r=await read();return r.payload},

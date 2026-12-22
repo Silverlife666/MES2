@@ -1,5 +1,5 @@
 import { sharedSession } from './shared-session.js?v=ppwr-63';
-import { createPpwrStore } from './ppwr-store.js?v=ppwr-63';
+import { createPpwrStore } from './ppwr-store.js?v=audit-64';
 const scriptFiles = [
   '../vendor/ppwr/ppwr-legacy.js',
   '../vendor/ppwr/ppwr-storage-ui.js',
