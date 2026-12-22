@@ -153,3 +153,8 @@
 
 /* Ukryte wyniki filtrów muszą pozostać niewidoczne także w układzie flex. */
 .online-panel #entry-list li[hidden],.online-panel #order-list li[hidden]{display:none!important}
+
+/* Dokumenty korzystają z szerokości obszaru roboczego tak jak PPWR. */
+#content.document-wide{max-width:none;width:100%;margin:0;padding:20px 24px 48px;min-width:0;box-sizing:border-box}
+#content.document-wide>section,#content.document-wide>.packing-content{min-width:0}
+@media(max-width:680px){#content.document-wide{padding:14px 12px 32px}}

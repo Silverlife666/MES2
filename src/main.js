@@ -92,6 +92,7 @@ function render() {
   }
   const route = location.hash.replace(/^#\/?/, '').replace(/\/$/, '');
   if(rolePreview)rolePreview.value=sharedSession.member.role;
+  content.classList.toggle('document-wide', ['modul/packing-list','modul/zamowienia','modul/tds'].includes(route));
   if (route !== 'modul/ppwr') {
     content.style.maxWidth = '';
     content.style.width = '';
