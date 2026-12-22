@@ -5,7 +5,7 @@ import { mountOnlineBobina } from './bobina-online.js?v=card-54';
 import { mountGlobalAdmin } from './admin-online.js?v=card-54';
 import { mountPakowanie } from './pakowanie.js?v=card-54';
 import { mountKlejenie } from './klejenie.js?v=card-54';
-import { mountKarta } from './karta.js?v=card-54';
+import { mountKarta } from './karta.js?v=card-55';
 import { mountAtm } from './atm.js';
 import { mountPackingList } from './packing-list.js';
 import { mountHarmonogram } from './harmonogram.js?v=card-54';
@@ -117,3 +117,4 @@ window.addEventListener('mes2-session-ended',()=>{setDemoRole('operator');locati
 document.querySelector('#session-logout').onclick=()=>sharedSession.signOut().catch(()=>{});
 content.innerHTML='<section class="panel">Sprawdzam sesję…</section>';
 sharedSession.initialize().then(m=>{if(m)setDemoRole(m.role);render()});
+
