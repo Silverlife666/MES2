@@ -1,7 +1,7 @@
 import { sharedSession } from './shared-session.js?v=entry-rules-45';
 import { modules } from './modules.js';
 import { mountBobina } from './bobina.js?v=demo-web-20261222-10';
-import { mountOnlineBobina } from './bobina-online.js?v=entry-sort-47';
+import { mountOnlineBobina } from './bobina-online.js?v=pdf-51';
 import { mountGlobalAdmin } from './admin-online.js?v=entry-rules-45';
 import { mountPakowanie } from './pakowanie.js?v=packing-identity-49';
 import { mountKlejenie } from './klejenie.js?v=glue-wip-50';

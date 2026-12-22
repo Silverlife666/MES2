@@ -1,7 +1,7 @@
 import { paperSelect, setPaperValue } from './bobina-paper-select.js?v=43';
 import { installProductionRefresh } from './auto-refresh.js?v=entry-rules-45';
 import { moduleHeading, bindModuleLogout } from './module-heading.js?v=entry-rules-45';
-import { mountOnlineReports } from './bobina-online-reports.js?v=session-42';
+import { mountOnlineReports } from './bobina-online-reports.js?v=pdf-51';
 import { mountOnlineStock, partitionTestStock } from './bobina-online-stock.js?v=paper-list-43';
 import { mountOnlineShifts } from './bobina-online-shifts.js?v=paper-list-43';
 import { sharedSession } from './shared-session.js?v=entry-rules-45';
@@ -196,7 +196,7 @@ ${canSeeSummary?`<section class="panel online-panel" data-online-panel="summary"
   const transfer=container.querySelector('#online-transfer');transfer.onsubmit=e=>{e.preventDefault();const f=new FormData(transfer),from=f.get('from'),to=f.get('to'),qty=Number(f.get('quantity'));if(!from||from===to||!Number.isSafeInteger(qty)||qty<1||qty>totalForOrder(state,from)){container.querySelector('#online-status').textContent='Wybierz różne zlecenia i ilość do wysokości stanu źródłowego.';return}action('transfer',from,to,qty,'Transfer',f.get('note'))};
   container.querySelectorAll('[data-undo-correction]').forEach(b=>b.onclick=async()=>{const v=await editBobinaFields('Cofnij korektę',[{name:'reason',label:'Powód cofnięcia (transfer cofnie obie strony)',required:true}]);if(v)action('undo',null,null,null,v.reason,'',b.dataset.undoCorrection)});
  }
- mountOnlineReports(container.querySelector('#online-reports-root'),{state,canExport,notify:message=>{container.querySelector('#online-status').textContent=message}});
+ mountOnlineReports(container.querySelector('#online-reports-root'),{state,canExport,resolveEmployee:employeeName,notify:message=>{container.querySelector('#online-status').textContent=message}});
  container.querySelectorAll('[data-edit-entry]').forEach(button=>button.addEventListener('click',async()=>{const row=entriesChronological.find(x=>x.id===button.dataset.editEntry);if(!row||!can('bobina.entry.edit'))return;const v=await editBobinaFields('Popraw wpis',[{name:'produced',label:'Wykonano [szt.]',type:'number',value:row.produced,required:true},{name:'done',label:'Bobina zakończona',type:'checkbox',value:row.done},{name:'waste',label:'Odpad [szt.]',type:'number',value:row.waste||0,required:true},{name:'reason',label:'Powód korekty',required:true}]);if(!v)return;const {produced,done,waste,reason}=v;try{await client.request('rpc/mes2_test_update_entry',{method:'POST',body:{p_id:row.id,p_produced:Number(produced),p_waste:Number(waste),p_done:done,p_reason:reason}});await draw('Zapisano korektę wpisu wraz z audytem.')}catch(err){container.querySelector('#online-status').textContent=err.message}}));
  container.querySelectorAll('[data-delete-entry]').forEach(button=>button.addEventListener('click',async()=>{const row=entries.find(x=>x.id===button.dataset.deleteEntry);if(!row||!can('bobina.entry.delete') )return;const v=await editBobinaFields('Usuń wpis produkcyjny',[{name:'reason',label:'Powód usunięcia',required:true},...(can('bobina.correct')?[{name:'balance',label:'Rozlicz istniejące korekty, jeśli stan stałby się ujemny',type:'checkbox'}]:[])]);if(!v)return;const reason=v.reason;try{await client.request('rpc/mes2_test_delete_entry_balanced',{method:'POST',body:{p_id:row.id,p_reason:reason,p_balance:!!v.balance}});await draw('Usunięto wpis i zapisano audyt.')}catch(err){container.querySelector('#online-status').textContent=err.message}}));
  }

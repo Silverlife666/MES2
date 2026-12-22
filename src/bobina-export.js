@@ -74,7 +74,7 @@ export async function exportReport(format,state,filters) {
       for(const [label,key] of [['Pracownik','Wg pracowników'],['Maszyna','Wg maszyn']])drawTable(label,[label,'Zmiany','Wpisy','Wykonano [szt.]','Odpad [szt.]','Bobiny zakończone'],findSummary(key).map(r=>[r[0],r[2],r[3],r[4],r[5],r[8]]),[42,20,20,32,28,40],{fontSize:6.8});
       const latest=new Map();for(const e of state.entries.filter(x=>x.orderId===order.id)){const k=onlineBobbinId(e);if(!k)continue;const prev=latest.get(k);if(!prev||String(e.createdAt??e.created)>String(prev.createdAt??prev.created))latest.set(k,e)}
       const history=oe.map(e=>{const last=latest.get(onlineBobbinId(e)),status=e.done==='TAK'?'Zakończona':last?.done==='TAK'?`Kontynuowana · zakończona ${date(last.date)}`:last?.id===e.id?`W toku (${fmt(e.remaining)} m)`:'Kontynuowana';return [date(e.date),e.bobbin||'—',e.paper||'—',e.employee||'—',e.machine||'—',e.shift||'—',fmt(e.produced),fmt(e.waste),fmt(e.wasteM),status,e.notes||'']});
-      drawTable('Historia wpisów',['Data','Bob.','Typ papieru','Pracownik','Maszyna','Zm.','Wykonano','Odpad szt.','Odpad m','Status','Uwagi'],history,[18,9,23,22,17,8,15,14,12,22,22],{fontSize:6.2});
+      drawTable('Historia wpisów',['Data','Bobina','Typ papieru','Pracownik','Maszyna','Zm.','Wykonano','Odpad szt.','Odpad m','Status','Uwagi'],history,[18,26,19,25,15,8,15,14,12,16,14],{fontSize:6.2});
     }
     addPage();
     const openRows=open.map(e=>[date(e.date),e.bobbin||'—',name(e),e.paper||'—',fmt(e.capacity),fmt(e.remaining),e.employee||'—']);

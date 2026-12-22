@@ -1,5 +1,5 @@
 import {reportPeriod,reportGroups} from './bobina-report-layouts.js';
-import {exportReport} from './bobina-export.js';
+import {exportReport} from './bobina-export.js?v=pdf-51';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 function saveCsv(state,f){
  const within=x=>(!f.orderId||x.orderId===f.orderId)&&(!f.from||x.date>=f.from)&&(!f.to||x.date<=f.to);
@@ -10,9 +10,9 @@ function saveCsv(state,f){
  const q=v=>{let s=String(v??'');if(/^[\t\r\n ]*[=+@-]/.test(s)&&!/^[-+]?\d+(\.\d+)?$/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
  const blob=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='bobina-raport.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
-export function mountOnlineReports(root,{state,canExport,notify}){
+export function mountOnlineReports(root,{state,canExport,notify,resolveEmployee=id=>id}){
  const active=new Set(state.orders.filter(o=>!o.deleted).map(o=>o.id));
- const data={...state,orders:state.orders.filter(o=>active.has(o.id)),entries:state.entries.filter(e=>active.has(e.orderId)),corrections:(state.corrections||[]).filter(c=>active.has(c.orderId))};
+ const data={...state,orders:state.orders.filter(o=>active.has(o.id)),entries:state.entries.filter(e=>active.has(e.orderId)).map(e=>({...e,employee:resolveEmployee(e.employee)})),corrections:(state.corrections||[]).filter(c=>active.has(c.orderId))};
  root.innerHTML=`<section class="panel"><h2>Raport i eksport</h2>
  <form id="online-report-form" class="demo-form report-form">
  <label>Zlecenie<select name="orderId"><option value="">Wszystkie zlecenia</option>${data.orders.map(o=>`<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('')}</select></label>
