@@ -1,4 +1,4 @@
-import { sharedSession } from './shared-session.js?v=session-42';
+import { sharedSession } from './shared-session.js?v=entry-rules-45';
 
 const active = new WeakMap();
 

@@ -1,5 +1,5 @@
-import { sharedSession } from './shared-session.js?v=session-42';
-import { createTestAuth } from './auth-test.js?v=admin-dialog-fix-20261222-3';
+import { sharedSession } from './shared-session.js?v=entry-rules-45';
+import { createTestAuth } from './auth-test.js?v=entry-rules-45';
 import { testProject } from './test-project.js';
 import { modules } from './modules.js';
 
