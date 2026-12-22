@@ -1,5 +1,6 @@
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=heading-36';
-import { sharedSession } from './shared-session.js?v=session-36';
+import { installProductionRefresh } from './auto-refresh.js?v=38';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=heading-38';
+import { sharedSession } from './shared-session.js?v=session-38';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const id = () => globalThis.crypto?.randomUUID?.() || `p-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 const today = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
@@ -218,4 +219,5 @@ export async function mountPakowanie(container) {
   function downloadCsv(es,name){const rows=[['Data','Zlecenie','Pakowacze','Zmiana','Spakowano','Braki rolek','Odpad kartoników','Przyczyna','Uwagi'],...es.map(e=>[e.date,model().find(o=>o.id===e.orderId)?.name||'',(e.employees||[]).join('; '),e.shift,e.packed,e.shortage,e.cartonWaste,e.reason,e.notes])];download('\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(';')).join('\r\n'),name,'text/csv;charset=utf-8');}
   function download(data,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
   draw();
+  installProductionRefresh(container,'pakowanie',async safe=>{await load();if(!safe())return false;draw()},()=>saving);
 }

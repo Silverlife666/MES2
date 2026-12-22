@@ -1,10 +1,11 @@
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=heading-36';
-import { mountOnlineReports } from './bobina-online-reports.js?v=session-36';
-import { mountOnlineStock, partitionTestStock } from './bobina-online-stock.js?v=session-36';
-import { mountOnlineShifts } from './bobina-online-shifts.js?v=session-36';
-import { sharedSession } from './shared-session.js?v=session-36';
+import { installProductionRefresh } from './auto-refresh.js?v=38';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=heading-38';
+import { mountOnlineReports } from './bobina-online-reports.js?v=session-38';
+import { mountOnlineStock, partitionTestStock } from './bobina-online-stock.js?v=session-38';
+import { mountOnlineShifts } from './bobina-online-shifts.js?v=session-38';
+import { sharedSession } from './shared-session.js?v=session-38';
 import { mountBobinaSettingsJson } from './bobina-settings-json.js';
-import { confirmAdminAction } from './admin-online.js?v=session-36';
+import { confirmAdminAction } from './admin-online.js?v=session-38';
 import { createTestAuth } from './auth-test.js?v=bobina-actions-20261222-4';
 import { testProject } from './test-project.js';
 import { onlineState, onlineStock, detectOpenBobbins } from './bobina-online-calcs.js?v=remnants-24';
@@ -39,8 +40,9 @@ export function mountOnlineBobina(container){
  const client=sharedSession.client;let member=null,permissions=new Set(),activeTab="orders",pendingArchive=null;
  const can=key=>member?.role==='admin'||permissions.has(key);
  function login(){location.hash='#/';}
- async function draw(message=''){
+ async function draw(message='',canRender=()=>true){
  let orders,entries,shifts,stock=[],corrections=[],members=[],audit=[],auditError='',remotePrefs={};const readAll=async resource=>{let rows=[],page=[];do{page=await client.request(resource,{limit:1000,offset:rows.length});rows.push(...page)}while(page.length===1000);return rows};try{[orders,entries,shifts]=await Promise.all(['mes2_test_orders','mes2_test_entries','mes2_test_shifts'].map(readAll));if(can('bobina.plan.view')||can('bobina.config'))remotePrefs=await client.request('rpc/mes2_test_bobina_settings',{method:'POST',body:{}});if(can('bobina.stock'))stock=await readAll('mes2_test_stock');if(can('bobina.correct'))corrections=await readAll('mes2_test_corrections');if(can('system.permissions.manage'))audit=await client.request('rpc/mes2_test_admin_audit_log',{method:'POST',body:{}}).catch(e=>{auditError=e.message;return[]});}catch(e){container.innerHTML=`<section class="panel"><p class="warning">${esc(e.message)}</p><button id="online-back">Wróć do logowania</button></section>`;container.querySelector('#online-back').onclick=()=>login();return}
+ if(!canRender())return false;
  const canAllEntries=can('bobina.entry.read_all'),canAnyEntries=canAllEntries||can('bobina.entry.read_own'),canManageOrders=can('bobina.order.manage'),canManageEntries=can('bobina.entry.edit'),canDeleteEntries=can('bobina.entry.delete'),canSeeSummary=can('bobina.summary.view'),canSeeReports=canSeeSummary,canExport=can('bobina.export'),canSeePlan=can('bobina.plan.view'),canManagePlan=can('bobina.plan.manage'),canSeeShifts=can('bobina.shift.read_all')||can('bobina.shift.read_own')||can('bobina.shift.add'),canSeeStock=can('bobina.stock'),canSeeCorrections=can('bobina.correct'),canCalculate=can('bobina.calc'),canSeeRemnants=can('bobina.remnants'),canUseData=can('bobina.data'),canConfigure=can('bobina.config'),canSeeLog=can('bobina.log');
  const entriesChronological=[...entries].sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||''))||String(a.id).localeCompare(String(b.id))),ordersLatest=[...orders].filter(o=>!o.deleted_at).sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||''))||String(b.id).localeCompare(String(a.id))),state=onlineState(orders,entriesChronological,shifts,can('bobina.correct')?corrections:[]),stockParts=partitionTestStock(stock,orders,entries),warehouse=can('bobina.stock')?onlineStock({...state,stockWastePct:remotePrefs.config?.stockWastePct??1},stockParts.active):{incomplete:[],rows:[]},options=ordersLatest.filter(o=>!o.closed).map(o=>`<option value="${esc(o.id)}">${esc(o.name)}</option>`).join(''),openBobbins=detectOpenBobbins(state.entries).filter(b=>orders.some(o=>o.id===b.orderId&&!o.closed&&!o.deleted_at));const bobbinIndex=(prefix,day,machine)=>Math.max(0,...state.entries.map(e=>{const parts=String(e.bobbin||'').split('|');return parts.length===4&&parts[0]===prefix&&parts[1]===day&&parts[2]===machine?Number(parts[3])||0:0})) + 1;
  const activeOrderIds=new Set(orders.filter(o=>!o.deleted_at).map(o=>o.id)),activeCorrections=corrections.filter(c=>activeOrderIds.has(c.order_id)),archivedCorrections=corrections.filter(c=>!activeOrderIds.has(c.order_id));
@@ -156,6 +158,6 @@ ${canSeeSummary?`<section class="panel online-panel" data-online-panel="summary"
  container.querySelectorAll('[data-edit-entry]').forEach(button=>button.addEventListener('click',async()=>{const row=entriesChronological.find(x=>x.id===button.dataset.editEntry);if(!row||!can('bobina.entry.edit'))return;const v=await editBobinaFields('Popraw wpis',[{name:'produced',label:'Wykonano [szt.]',type:'number',value:row.produced,required:true},{name:'done',label:'Bobina zakończona',type:'checkbox',value:row.done},{name:'waste',label:'Odpad [szt.]',type:'number',value:row.waste||0,required:true},{name:'reason',label:'Powód korekty',required:true}]);if(!v)return;const {produced,done,waste,reason}=v;try{await client.request('rpc/mes2_test_update_entry',{method:'POST',body:{p_id:row.id,p_produced:Number(produced),p_waste:Number(waste),p_done:done,p_reason:reason}});await draw('Zapisano korektę wpisu wraz z audytem.')}catch(err){container.querySelector('#online-status').textContent=err.message}}));
  container.querySelectorAll('[data-delete-entry]').forEach(button=>button.addEventListener('click',async()=>{const row=entries.find(x=>x.id===button.dataset.deleteEntry);if(!row||!can('bobina.entry.delete') )return;const v=await editBobinaFields('Usuń wpis produkcyjny',[{name:'reason',label:'Powód usunięcia',required:true},...(can('bobina.correct')?[{name:'balance',label:'Rozlicz istniejące korekty, jeśli stan stałby się ujemny',type:'checkbox'}]:[])]);if(!v)return;const reason=v.reason;try{await client.request('rpc/mes2_test_delete_entry_balanced',{method:'POST',body:{p_id:row.id,p_reason:reason,p_balance:!!v.balance}});await draw('Usunięto wpis i zapisano audyt.')}catch(err){container.querySelector('#online-status').textContent=err.message}}));
  }
- if(sharedSession.member){member=sharedSession.member;permissions=sharedSession.permissions;draw()}else login();
+ if(sharedSession.member){member=sharedSession.member;permissions=sharedSession.permissions;draw().then(()=>{if(container.querySelector('[data-production-module=\"bobina\"]'))installProductionRefresh(container,'bobina',safe=>draw('',safe))})}else login();
 }
 

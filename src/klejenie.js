@@ -1,5 +1,6 @@
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=heading-36';
-import { sharedSession } from './shared-session.js?v=session-36';
+import { installProductionRefresh } from './auto-refresh.js?v=38';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=heading-38';
+import { sharedSession } from './shared-session.js?v=session-38';
 // Klejenie 2.0 — etap 3, lokalny moduł demonstracyjny.
 const KEY='emburn-mes-2-demo-klejenie-v1';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -189,4 +190,5 @@ export async function mountKlejenie(root){
   function download(data,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
   root.onchange=e=>{if(e.target.matches('#glue-from'))viewFrom=e.target.value||'0000-01-01';if(e.target.matches('#glue-to'))viewTo=e.target.value||'9999-12-31';if(e.target.matches('#glue-from,#glue-to'))draw()};
   draw();
+  installProductionRefresh(root,'klejenie',async safe=>{await load();if(!safe())return false;draw()},()=>saving);
 }
