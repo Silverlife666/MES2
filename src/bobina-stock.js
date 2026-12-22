@@ -9,17 +9,23 @@ export const onlineBobbinId = e => e.bobbin
   ? JSON.stringify([e.orderId||'',String(e.bobbin).trim().toLocaleLowerCase('pl'),Number(e.capacity)||0,Number(e.length)||0,e.paper||''])
   : '';
 
-export function onlineRemnants(entries) {
+ // Import zapisuje wiele wpisów z jednakowym czasem utworzenia.
+ // Dzień produkcji i zakończenie rozstrzygają kolejność wpisów tej samej bobiny.
+ export function onlineRemnants(entries) {
   const latest=new Map();
-  for(const [index,e] of entries.entries()){
+  const newer=(a,b)=> {
+    const dayA=String(a.date||''),dayB=String(b.date||'');
+    if(dayA!==dayB)return dayA>dayB;
+    if(a.done!==b.done)return a.done==='TAK';
+    const timeA=String(a.createdAt??a.created??''),timeB=String(b.createdAt??b.created??'');
+    return timeA>timeB||(timeA===timeB&&String(a.id)>String(b.id));
+  };
+  for(const e of entries){
     const key=onlineBobbinId(e);if(!key)continue;
-    const prior=latest.get(key);
-    const time=String(e.createdAt??e.created??''),priorTime=prior?String(prior.e.createdAt??prior.e.created??''):'';
-    if(!prior||time>priorTime||(time===priorTime&&index>prior.index))latest.set(key,{e,index});
+    const prior=latest.get(key);if(!prior||newer(e,prior))latest.set(key,e);
   }
-  return [...latest.values()].map(x=>x.e).filter(e=>e.done!=='TAK'&&e.remaining>0);
+  return [...latest.values()].filter(e=>e.done!=='TAK'&&e.remaining>0);
 }
-
 export function remnants(entries) {
   const latest = new Map();
   entries.forEach((e, index) => {

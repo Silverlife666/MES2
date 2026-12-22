@@ -6,7 +6,7 @@ import { mountBobinaSettingsJson } from './bobina-settings-json.js';
 import { confirmAdminAction } from './admin-online.js?v=permissions-23';
 import { createTestAuth } from './auth-test.js?v=bobina-actions-20261222-4';
 import { testProject } from './test-project.js';
-import { onlineState, onlineStock, detectOpenBobbins } from './bobina-online-calcs.js';
+import { onlineState, onlineStock, detectOpenBobbins } from './bobina-online-calcs.js?v=remnants-24';
 import { totalForOrder } from './bobina-reports.js';
 import { exportReport } from './bobina-export.js';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);

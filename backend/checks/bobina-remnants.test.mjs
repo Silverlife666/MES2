@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import { detectOpenBobbins } from '../../src/bobina-online-calcs.js';
+const entry=(id,date,done,remaining)=>({id,date,done,remaining,orderId:'order',bobbin:'ROLL|2026-12-10|Stara|6',capacity:3000,length:5,paper:'Czeski',createdAt:'2026-12-22T17:48:40.406972Z'});
+const open=entry('z','2026-12-10','NIE',2950);
+const completed=entry('a','2026-12-10','TAK',0);
+const older=entry('zz','2026-12-09','NIE',2515);
+assert.equal(detectOpenBobbins([completed,open,older]).length,0);
+assert.equal(detectOpenBobbins([older,open,completed]).length,0);
+assert.equal(detectOpenBobbins([older,open])[0].remaining,2950);
+assert.equal(detectOpenBobbins([open],{orderId:'other'}).length,0);
+console.log('Kontrola resztek OK');
