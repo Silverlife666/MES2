@@ -13,7 +13,7 @@ import { mountDostawy } from './dostawy.js';
 import { mountZamowienia } from './zamowienia.js';
 import { mountTds } from './tds.js';
 import { mountPpwr } from './ppwr.js';
-import { mountHala } from './hala.js?v=demo-web-20261221-2';
+import { mountHala } from './hala.js?v=shared-hall-52';
 import { DEMO_ROLE_KEY, getDemoRole, setDemoRole } from './demo-role.js';
 
 const content = document.querySelector('#content');
