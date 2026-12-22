@@ -1,10 +1,10 @@
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=heading-35';
-import { mountOnlineReports } from './bobina-online-reports.js?v=session-35';
-import { mountOnlineStock, partitionTestStock } from './bobina-online-stock.js?v=session-35';
-import { mountOnlineShifts } from './bobina-online-shifts.js?v=session-35';
-import { sharedSession } from './shared-session.js?v=session-35';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=heading-36';
+import { mountOnlineReports } from './bobina-online-reports.js?v=session-36';
+import { mountOnlineStock, partitionTestStock } from './bobina-online-stock.js?v=session-36';
+import { mountOnlineShifts } from './bobina-online-shifts.js?v=session-36';
+import { sharedSession } from './shared-session.js?v=session-36';
 import { mountBobinaSettingsJson } from './bobina-settings-json.js';
-import { confirmAdminAction } from './admin-online.js?v=session-35';
+import { confirmAdminAction } from './admin-online.js?v=session-36';
 import { createTestAuth } from './auth-test.js?v=bobina-actions-20261222-4';
 import { testProject } from './test-project.js';
 import { onlineState, onlineStock, detectOpenBobbins } from './bobina-online-calcs.js?v=remnants-24';

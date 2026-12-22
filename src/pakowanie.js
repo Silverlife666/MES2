@@ -1,5 +1,5 @@
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=heading-35';
-import { sharedSession } from './shared-session.js?v=session-35';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=heading-36';
+import { sharedSession } from './shared-session.js?v=session-36';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const id = () => globalThis.crypto?.randomUUID?.() || `p-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 const today = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
@@ -43,7 +43,7 @@ export async function mountPakowanie(container) {
   }
   function status(message){const el=container.querySelector('#packing-status');if(el)el.textContent=message;}
   function model(){
-    return bobina.orders.map(o=>{const bal=state.balances?.[o.id]||{},produced=Number(o.produced)||0,packed=Number(bal.packed)||0,shortage=Number(bal.shortage)||0,glued=0;
+    return bobina.orders.map(o=>{const bal=state.balances?.[o.id]||{},produced=Number(o.produced)||0,packed=Number(bal.packed)||0,shortage=Number(bal.shortage)||0,glued=Number(o.glued)||0;
       return {...o,id:String(o.id),produced,packed,shortage,glued,wip1:Math.max(0,produced-packed-shortage),wip2:packed-glued};
     });
   }
