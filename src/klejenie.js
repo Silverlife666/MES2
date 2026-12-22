@@ -1,6 +1,6 @@
 import { installProductionRefresh } from './auto-refresh.js?v=38';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=heading-38';
-import { sharedSession } from './shared-session.js?v=session-38';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=heading-41';
+import { sharedSession } from './shared-session.js?v=session-41';
 // Klejenie 2.0 — etap 3, lokalny moduł demonstracyjny.
 const KEY='emburn-mes-2-demo-klejenie-v1';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -13,7 +13,7 @@ const defaults={entries:[],corrections:[],legacyOrders:[],log:[],config:{employe
 export async function mountKlejenie(root){
   const role=sharedSession.member?.role||'operator',can=key=>role==='admin'||sharedSession.permissions.has(key);
   let reportRange={from:today().slice(0,8)+'01',to:today(),order:''};
-  let upstreamData={orders:[]},state,tab='entry',saving=false,viewFrom=String(today().slice(0,8))+'01',viewTo=today();
+  let upstreamData={orders:[]},state,tab='orders',saving=false,viewFrom=String(today().slice(0,8))+'01',viewTo=today();
   root.innerHTML='<section class="panel">Wczytywanie Klejenia ze wspólnej bazy…</section>';
   async function load(){
     const snap=await sharedSession.client.request('rpc/mes2_test_glue_snapshot',{method:'POST',body:{}});
@@ -66,12 +66,17 @@ export async function mountKlejenie(root){
   const shifts=entries=>new Set(entries.map(e=>`${e.date}|${e.shift}`)).size;
   function sectionTabs(){
     return [
+      ['orders','Zlecenia',can('klejenie.orders.view')],
+      ['plan','Plan produkcji',can('klejenie.plan.view')],
       ['entry','Wpisy produkcyjne',can('klejenie.entry.add')||can('klejenie.entry.read_own')||can('klejenie.entry.read_all')],
-      ['orders','Zlecenia',can('klejenie.orders.view')],['plan','Plan produkcji',can('klejenie.plan.view')],
-      ['summary','Podsumowanie',can('klejenie.summary.view')],['reports','Raporty',can('klejenie.reports.export')],['waste','Odpad wg przyczyn',can('klejenie.waste.view')],
-      ['balance','Bilans zleceń',can('klejenie.balance.view')],['corrections','Korekty',can('klejenie.corrections.view')||can('klejenie.corrections.add')],
+      ['summary','Podsumowanie',can('klejenie.summary.view')],
+      ['balance','Bilans zleceń',can('klejenie.balance.view')],
+      ['waste','Odpad',can('klejenie.waste.view')],
+      ['corrections','Korekty',can('klejenie.corrections.view')||can('klejenie.corrections.add')],
+      ['reports','Raporty',can('klejenie.reports.export')],
       ['config','Konfiguracja',can('klejenie.config.view')||can('klejenie.config.manage')],
-      ['data','Import / eksport',can('klejenie.data.import_export')],['log','Log',can('klejenie.log.view')]
+      ['data','Import / eksport',can('klejenie.data.import_export')],
+      ['log','Log',can('klejenie.log.view')]
     ].filter(x=>x[2]);
   }
   function draw(){const allowed=sectionTabs();if(!allowed.length){root.innerHTML='<section class="panel">Brak uprawnień do widoków Klejenia.</section>';return}if(!allowed.some(x=>x[0]===tab))tab=allowed[0][0];const orders=model(),cfg=state.config,employees=cfg.employees?.length?cfg.employees:['Operator'],entryList=can('klejenie.entry.read_all')?state.entries:can('klejenie.entry.read_own')?state.entries.filter(e=>e.employeeId===sharedSession.member?.id):[];

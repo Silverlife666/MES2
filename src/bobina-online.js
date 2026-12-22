@@ -1,11 +1,11 @@
 import { installProductionRefresh } from './auto-refresh.js?v=38';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=heading-38';
-import { mountOnlineReports } from './bobina-online-reports.js?v=session-38';
-import { mountOnlineStock, partitionTestStock } from './bobina-online-stock.js?v=session-38';
-import { mountOnlineShifts } from './bobina-online-shifts.js?v=session-38';
-import { sharedSession } from './shared-session.js?v=session-38';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=heading-41';
+import { mountOnlineReports } from './bobina-online-reports.js?v=session-41';
+import { mountOnlineStock, partitionTestStock } from './bobina-online-stock.js?v=session-41';
+import { mountOnlineShifts } from './bobina-online-shifts.js?v=session-41';
+import { sharedSession } from './shared-session.js?v=session-41';
 import { mountBobinaSettingsJson } from './bobina-settings-json.js';
-import { confirmAdminAction } from './admin-online.js?v=session-38';
+import { confirmAdminAction } from './admin-online.js?v=session-41';
 import { createTestAuth } from './auth-test.js?v=bobina-actions-20261222-4';
 import { testProject } from './test-project.js';
 import { onlineState, onlineStock, detectOpenBobbins } from './bobina-online-calcs.js?v=remnants-24';
@@ -49,6 +49,8 @@ export function mountOnlineBobina(container){
  const prefsKey=`mes2-bobina-prefs-${member.id}`,localPrefs=(()=>{try{return JSON.parse(localStorage.getItem(prefsKey)||'{}')}catch{return{}}})(),prefs={...(remotePrefs?.config||{}),plan:remotePrefs?.plan||{},calc:localPrefs.calc||{}},openOrderIds=new Set(orders.filter(o=>!o.closed&&!o.deleted_at).map(o=>o.id));prefs.plan=Object.fromEntries(Object.entries(prefs.plan).map(([m,ids])=>[m,Array.isArray(ids)?[...new Set(ids.filter(id=>openOrderIds.has(id)))]:[]]));const allMachines=[...new Set([...(prefs.machines||[]),...entries.filter(e=>openOrderIds.has(e.order_id)).map(x=>x.machine),...Object.entries(prefs.plan).filter(([,ids])=>ids.length).map(([m])=>m)].filter(Boolean).map(String))].sort((a,b)=>a.localeCompare(b,'pl')),sumProduced=entries.reduce((n,x)=>n+(Number(x.produced)||0),0),sumWaste=entries.reduce((n,x)=>n+(Number(x.waste)||0),0),sumDowntime=entries.reduce((n,x)=>n+(Number(x.downtime_minutes)||0),0),wasteGroups=new Map(),downGroups=new Map();for(const x of entries){const reason=x.waste_reason||'Bez podanej przyczyny';const row=wasteGroups.get(reason)||{pieces:0};row.pieces+=Number(x.waste)||0;wasteGroups.set(reason,row);const downReason=x.down_reason||'Bez podanej przyczyny';const down=downGroups.get(downReason)||{minutes:0};down.minutes+=Number(x.downtime_minutes)||0;downGroups.set(downReason,down)}
  const tabDefs=[...(can('module.bobina.access')?[['orders','Zlecenia']]:[]),...(can('bobina.plan.view')?[['plan','Plan produkcji']]:[]),...(can('bobina.entry.add')||can('bobina.entry.read_own')||can('bobina.entry.read_all')?[['entry','Wpisy produkcyjne']]:[]),...(can('bobina.remnants')?[['remnants','Resztki bobin']]:[]),...(can('bobina.shift.add')||can('bobina.shift.read_own')||can('bobina.shift.read_all')?[['shifts','Zmiany']]:[]),...(can('bobina.stock')?[['stock','Magazyn']]:[]),...(can('bobina.calc')?[['cost','Kalkulator']]:[]),...(can('bobina.summary.view')?[['summary','Podsumowanie'],['waste','Odpad i przestoje'],['reports','Raporty']]:[]),...(can('bobina.correct')?[['corrections','Korekty']]:[]),...(can('bobina.data')?[['data','Import / eksport']]:[]),...(can('bobina.config')?[['config','Konfiguracja']]:[]),...(can('bobina.log')?[['log','Log']]:[])];
  const entryFilterOptions=(name,label,values)=>`<label>${label}<select id="online-entry-${name}"><option value="">Wszystkie</option>${[...new Set(values.filter(Boolean).map(String))].sort((a,b)=>a.localeCompare(b,'pl')).map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('')}</select></label>`,entryFilters=`<div class="online-entry-filters"><label>Od daty<input type="date" id="online-entry-from"></label><label>Do daty<input type="date" id="online-entry-to"></label>${entryFilterOptions('order','Zlecenie',ordersLatest.map(x=>x.id))}${entryFilterOptions('employee','Pracownik',entriesChronological.map(x=>x.employee_id))}${entryFilterOptions('machine','Maszyna',entriesChronological.map(x=>x.machine))}${entryFilterOptions('shift','Zmiana',entriesChronological.map(x=>x.shift))}</div>`;
+ const tabOrder=['orders','plan','entry','summary','remnants','shifts','stock','cost','waste','corrections','reports','config','data','log'];
+ tabDefs.sort(([a],[b])=>tabOrder.indexOf(a)-tabOrder.indexOf(b));
  if(!tabDefs.some(([id])=>id===activeTab))activeTab=tabDefs[0][0];
  container.innerHTML=`${moduleHeading('Bobina',1,'Rejestruj produkcję bobin, zlecenia i pozostałości.')}
  <div class="online-summary"><div><span>Otwarte zlecenia</span><strong>${orders.filter(o=>!o.closed&&!o.deleted_at).length}</strong></div><div><span>Aktywne resztki</span><strong>${openBobbins.length}</strong></div><div><span>Wpisy produkcyjne</span><strong>${entries.length}</strong></div></div>
