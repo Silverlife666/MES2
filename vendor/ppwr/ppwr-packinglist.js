@@ -16,7 +16,7 @@
   }
   async function getCloud(number) {
     const doc = sharedDocs.find(x => x.number === number);
-    if (!doc) throw new Error('Nie znaleziono dokumentu ' + number + ' w bazie testowej.');
+    if (!doc) throw new Error('Nie znaleziono dokumentu ' + number + ' w bazie firmowej.');
     return doc;
   }
 
@@ -221,7 +221,7 @@
       local = null; msg('Pobieram listę dokumentów…');
       try {
         docs = await listCloud(); paint();
-        msg(docs.length ? 'Dokumentów w chmurze: ' + docs.length + '.' : 'Archiwum w bazie testowej jest puste. Możesz wczytać plik archiwum JSON.', !docs.length);
+        msg(docs.length ? 'Dokumentów w chmurze: ' + docs.length + '.' : 'Archiwum w bazie firmowej jest puste. Możesz wczytać plik archiwum JSON.', !docs.length);
       } catch (e) { console.error(e); docs = []; paint(); msg('Nie udało się pobrać archiwum z chmury: ' + (e.message || e) + '. Możesz wczytać plik archiwum JSON.', true); }
     };
     wrap.querySelector('#plQ').oninput = paint;

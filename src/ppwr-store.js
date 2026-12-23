@@ -1,4 +1,4 @@
-import { sharedSession } from './shared-session.js?v=firmowe-20261223-12';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-14';
 
 export function createPpwrStore(root,isCurrent){
  const client=sharedSession.client,canEdit=sharedSession.permissions.has('ppwr.document.edit');
@@ -19,9 +19,9 @@ export function createPpwrStore(root,isCurrent){
  async function flush(){
   if(!ready||busy||blocked||!pending||!canEdit)return;
   pending=false;const json=JSON.stringify(latest);
-  if(json===baseline){status('Dane zapisane w bazie testowej');return}
+  if(json===baseline){status('Dane zapisane w bazie firmowej');return}
   busy=true;status('Zapisywanie w bazie…');
-  try{const r=await client.request('rpc/mes2_ppwr_save',{method:'POST',body:{p_payload:JSON.parse(json),p_expected:version}});version=r.updated_at;baseline=json;status('Zapisano w bazie testowej')}
+  try{const r=await client.request('rpc/mes2_ppwr_save',{method:'POST',body:{p_payload:JSON.parse(json),p_expected:version}});version=r.updated_at;baseline=json;status('Zapisano w bazie firmowej')}
   catch(error){blocked=true;pending=true;status('Nie zapisano: '+error.message);recovery()}
   finally{busy=false;if(pending&&!blocked)queueMicrotask(flush)}
  }
@@ -31,7 +31,7 @@ export function createPpwrStore(root,isCurrent){
  return {
   canEdit,
   async load(){const r=await read();version=r.updated_at;return r.payload},
-  activate(state){latest=structuredClone(state);baseline=JSON.stringify(state);ready=true;status('Dane z bazy testowej')},
+  activate(state){latest=structuredClone(state);baseline=JSON.stringify(state);ready=true;status('Dane z bazy firmowej')},
   queueSave(state){if(!ready||!canEdit)return;latest=structuredClone(state);pending=true;clearTimeout(timer);timer=setTimeout(flush,500);status(blocked?'Zapis wstrzymany':'Zapisywanie w bazie…')},
   async syncNow(){if(pending||busy||blocked)throw Error('Najpierw zakończ zapis lub pobierz kopię zmian.');const r=await read();return r.payload},
   imageSource:value=>value||'',uploadImage:async value=>value

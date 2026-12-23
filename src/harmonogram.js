@@ -1,6 +1,6 @@
-import { sharedSession } from './shared-session.js?v=firmowe-20261223-12';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-14';
 // Plan produkcji współdzielony w projekcie testowym Supabase.
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=firmowe-20261223-1';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=firmowe-20261223-14';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>globalThis.crypto?.randomUUID?.()||`h-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -35,7 +35,7 @@ export async function mountHarmonogram(root){
   const payload={employees:state.employees,assignments:state.assignments,workSaturday:state.workSaturday};
   try{
    const result=await client.request('rpc/mes2_save_schedule_checked',{method:'POST',body:{p_payload:payload,p_expected:version}});
-   applySnapshot(result);dirty=false;notice='Zapisano plan w bazie testowej.';
+   applySnapshot(result);dirty=false;notice='Zapisano plan w bazie firmowej.';
   }catch(err){
    notice='Nie zapisano zmian: '+err.message;
    try{await load()}catch{ready=false}
@@ -49,7 +49,7 @@ export async function mountHarmonogram(root){
   if(!days().includes(selectedDay))selectedDay=week;
   const taskCount=state.assignments.filter(a=>days().includes(a.date)).length;
   const staffCount=new Set(state.assignments.filter(a=>days().includes(a.date)).map(a=>a.employee)).size;
-  root.innerHTML=`${moduleHeading('Plan produkcji',null,'Harmonogram tygodniowy · dane ze wspólnej bazy testowej','PLANOWANIE PRODUKCJI')}
+  root.innerHTML=`${moduleHeading('Plan produkcji',null,'Harmonogram tygodniowy · dane ze wspólnej bazy firmowej','PLANOWANIE PRODUKCJI')}
    <div class="schedule-layout"><aside class="panel schedule-side"><h2>Dane planu</h2><label>Tydzień planowania<input id="schedule-week" type="date" value="${week}"></label><label class="schedule-check"><input id="schedule-sat" type="checkbox" ${edit()?'':'disabled'} ${state.workSaturday?'checked':''}> Pracująca sobota</label><h3>Pracownicy</h3><small>Podaj e-mail konta MES, aby wysyłać powiadomienia o zmianach przypisań.</small>${people()?`<div class="schedule-add-person"><input id="schedule-new-person" placeholder="Imię i nazwisko"><button class="button" data-action="employee-add">Dodaj</button></div>`:''}<div class="schedule-chips">${active().map((p,i)=>`<span>${esc(p)} ${people()&&edit()?`<button title="Zmień nazwę" data-employee-edit="${i}">✎</button><button title="Usuń pracownika" data-employee-remove="${i}">×</button>`:''} </span>`).join('')||'<small>Dodaj pracownika.</small>'}</div>
    ${edit()?`<form id="schedule-form"><h3>${editId?'Edytuj przypisanie':'Nowe przypisanie'}</h3><label>Dzień<select name="date">${days().map(d=>`<option value="${d}" ${selectedDay===d?'selected':''}>${dayNames[(new Date(`${d}T12:00:00`).getDay()+6)%7]} · ${dateLabel(d)}</option>`).join('')}</select></label><div class="schedule-two"><label>Zmiana<select name="shift">${options(shifts,editId?state.assignments.find(a=>a.id===editId)?.shift:'1')}</select></label><label>Pracownik<select name="employee">${options(active(),editId?state.assignments.find(a=>a.id===editId)?.employee:active()[0]||'')}</select></label></div><label>Zadanie<input name="task" required maxlength="160" placeholder="np. Kręcenie Rolls Ritual" value="${esc(editId?state.assignments.find(a=>a.id===editId)?.task:'')}"></label><label>Zlecenie<input name="order" maxlength="100" placeholder="np. ORD-001" value="${esc(editId?state.assignments.find(a=>a.id===editId)?.order:'')}"></label><label>Uwagi<textarea name="notes" rows="3">${esc(editId?state.assignments.find(a=>a.id===editId)?.notes:'')}</textarea></label><div class="schedule-actions"><button class="button" type="submit">${editId?'Zapisz zmiany':'Zapisz przypisanie'}</button>${editId?'<button type="button" data-action="cancel-edit">Anuluj</button>':'<button type="reset">Wyczyść formularz</button>'}</div></form>
 `:''}

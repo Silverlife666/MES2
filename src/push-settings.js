@@ -1,4 +1,4 @@
-import {sharedSession} from './shared-session.js?v=firmowe-20261223-12';
+import {sharedSession} from './shared-session.js?v=firmowe-20261223-14';
 export function installPushSettings(){
  const host=document.querySelector('#push-settings');if(!host)return;
  const button=host.querySelector('button'),status=host.querySelector('[role=status]');

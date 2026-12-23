@@ -1,11 +1,17 @@
 {
-  "version": "2.0.13",
+  "version": "2.0.14",
   "notes": [
-    "Usunięto oznaczenia danych testowych z Hali."
+    "Ujednolicono komunikaty firmowe. Windows Desktop pobiera aktualizacje po zalogowaniu."
   ],
   "androidVersionCode": 12,
-  "windowsVersion": "2.0.13",
+  "windowsVersion": "2.0.14",
   "androidDownload": "",
   "windowsDownload": "",
-  "pushPublicKey": "BBZ1NOJ91e3jhprnEr0gDW_mgOqt8s2fwSsZqjO0nh3hvIduoD2cj3mdPCNVGGKB1Fq3kVjI7KOHBKohCjcHvaw"
+  "pushPublicKey": "BBZ1NOJ91e3jhprnEr0gDW_mgOqt8s2fwSsZqjO0nh3hvIduoD2cj3mdPCNVGGKB1Fq3kVjI7KOHBKohCjcHvaw",
+  "windowsPackage": {
+    "version": "2.0.14",
+    "path": "windows/2.0.14/Emburn-MES2-Desktop-Setup.exe",
+    "sha256": "64e0ca642bee79c631b06b378f5b733a91419b1facb071c649898fb2ebc6a6bf",
+    "size": 2250240
+  }
 }

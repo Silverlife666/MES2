@@ -84,7 +84,7 @@ export async function exportReport(format,state,filters) {
     drawTable('Zmiany i wydajność',['Data','Zm.','Maszyna','Wykonano','Czas [h]','Przestój [min]','szt./h','% normy','Status'],shiftRows,[20,10,26,22,18,24,18,18,26],{fontSize:6.5,empty:orderId?'Zestawienie pełnych zmian dostępne dla raportu wszystkich zleceń.':'Brak zmian w wybranym okresie.'});
     drawTable('Korekty stanu w okresie',['Data','Zlecenie','Różnica [szt.]','Powód'],crows.map(r=>[date(r[0]),r[1],fmt(r[4]),r[5]||'—']),[20,42,28,92],{fontSize:7});
     if(corr.length){doc.setFont('Bobina','normal');doc.setFontSize(8);doc.setTextColor(...navy);doc.text(`Suma korekt: ${fmt(correctionTotal)} szt.  ·  korekty są oddzielone od produkcji i odpadu we wpisach.`,M,y);y+=7}
-    for(let i=1;i<=doc.getNumberOfPages();i++){doc.setPage(i);doc.setDrawColor(...line);doc.line(M,H-10,W-M,H-10);doc.setFont('Bobina','normal');doc.setFontSize(7);doc.setTextColor(...muted);doc.text(state.config?.footer||`${state.config?.company||'Emburn'} MES 2.0  ·  Dane testowe`,M,H-5);doc.text(`Strona ${i} / ${doc.getNumberOfPages()}`,W-M,H-5,{align:'right'})}
+    for(let i=1;i<=doc.getNumberOfPages();i++){doc.setPage(i);doc.setDrawColor(...line);doc.line(M,H-10,W-M,H-10);doc.setFont('Bobina','normal');doc.setFontSize(7);doc.setTextColor(...muted);doc.text(state.config?.footer||`${state.config?.company||'Emburn'} MES 2.0  ·  Dane firmowe`,M,H-5);doc.text(`Strona ${i} / ${doc.getNumberOfPages()}`,W-M,H-5,{align:'right'})}
     doc.save('bobina-raport-test.pdf');
   }
 }

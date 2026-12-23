@@ -31,7 +31,7 @@ export function createProductionAuth({url, publicKey, confirmedProduction, fetch
       const params=new URLSearchParams();if(method==='GET'&&Number.isInteger(limit)&&limit>0&&limit<=1000)params.set('limit',String(limit));if(method==='GET'&&Number.isInteger(offset)&&offset>=0)params.set('offset',String(offset));if(params.size)params.set('order','id.asc');
       const minimal=method==='POST'&&['mes2_entries','mes2_shifts','mes2_stock','mes2_corrections'].includes(resource);
       const response=await fetchImpl(`${base}/rest/v1/${resource}${params.size?'?'+params:''}`,{method,headers:{apikey:publicKey,Authorization:`Bearer ${accessToken}`,'Content-Type':'application/json',Prefer:minimal?'return=minimal':'return=representation'},...(body?{body:JSON.stringify(body)}:{})});
-      if(!response.ok){let detail='';try{const error=await response.json();detail=error.message||error.error||''}catch{}throw new Error(response.status===401?'Sesja wygasła lub jest nieprawidłowa.':response.status===403?'Brak uprawnień do tej operacji.':detail||`Operacja testowa nie powiodła się (${response.status}).`)}
+      if(!response.ok){let detail='';try{const error=await response.json();detail=error.message||error.error||''}catch{}throw new Error(response.status===401?'Sesja wygasła lub jest nieprawidłowa.':response.status===403?'Brak uprawnień do tej operacji.':detail||`Operacja nie powiodła się (${response.status}).`)}
       if(response.status===204)return null;const payload=await response.text();return payload.trim()?JSON.parse(payload):null;
     },
     async invokeAdminUser(body) {

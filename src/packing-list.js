@@ -1,6 +1,6 @@
-import {myRabenHeaders,myRabenRow} from './packing-exports.js?v=firmowe-20261223-1';
-import { sharedSession } from './shared-session.js?v=firmowe-20261223-12';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=firmowe-20261223-1';
+import {myRabenHeaders,myRabenRow} from './packing-exports.js?v=firmowe-20261223-14';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-14';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=firmowe-20261223-14';
 const recoveryByUser=new Map();
 const DEFAULT_SELLER = { name: 'Emburn tobacco s.c.', persons: 'D. Łączek, K. Łączek', street: 'Myśliwska 100', zip: '42-400', city: 'Zawiercie', nip: '649-222-19-15', email: 'info@emburn.pl', phone: '+48 664-934-424', eori: 'PL649222191500000', rex: 'PLREX390000224490' };
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -30,7 +30,7 @@ export async function mountPackingList(root) {
   function status(){
     if(!current())return;
     const el=root.querySelector('#packing-list-save-status');
-    if(el){el.textContent=blocked?'Zapis wstrzymany. Zachowaj kopię i odśwież dane.':busy||pending?'Zapisywanie w bazie…':'Dane zapisane w bazie testowej.';el.setAttribute('role','status')}
+    if(el){el.textContent=blocked?'Zapis wstrzymany. Zachowaj kopię i odśwież dane.':busy||pending?'Zapisywanie w bazie…':'Dane zapisane w bazie firmowej.';el.setAttribute('role','status')}
     const recovery=root.querySelector('#packing-list-recovery');if(recovery)recovery.hidden=!blocked;
   }
   async function flush(){

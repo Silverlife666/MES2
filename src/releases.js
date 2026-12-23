@@ -1,4 +1,4 @@
-const CURRENT='2.0.13';
+const CURRENT='2.0.14';
 export function installReleaseNotice(){
   const base=new URL('../',import.meta.url);
   let busy=false,shown='',nativeShown=false;

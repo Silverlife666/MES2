@@ -1,5 +1,5 @@
-import { sharedSession } from './shared-session.js?v=firmowe-20261223-12';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=firmowe-20261223-1';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-14';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=firmowe-20261223-14';
 // ATM · Cięcie stosów — lokalny moduł demonstracyjny z importem archiwum 1.0.
 const KEY='emburn-mes-2-demo-atm-v1';
 const FORMAT='system-zarzadzania-produkcja/work-settlement-archive';
@@ -33,7 +33,7 @@ export async function mountAtm(root){
    if(JSON.stringify(state.config)!==JSON.stringify(saved.config))changes.push({op:'config',data:state.config});
    if(!changes.length)return true;
    saving=true;root.inert=true;
-   void (async()=>{try{await sharedSession.client.request('rpc/mes2_atm_apply',{method:'POST',body:{p_changes:changes}});await load();render();status('Zapisano w bazie testowej.')}
+   void (async()=>{try{await sharedSession.client.request('rpc/mes2_atm_apply',{method:'POST',body:{p_changes:changes}});await load();render();status('Zapisano w bazie firmowej.')}
    catch(e){try{await load()}catch{state=structuredClone(saved)}render();status('Nie udało się potwierdzić zapisu. '+e.message)}
    finally{saving=false;dirty=false;root.inert=false}})();
    return true
@@ -62,7 +62,7 @@ export async function mountAtm(root){
       const local=JSON.parse(raw),entries=Array.isArray(local.entries)?local.entries:[],changes=Array.isArray(local.changeovers)?local.changeovers:[];
       const e=mergeCount(state.entries,entries),c=mergeCount(state.changeovers,changes);
       if(!e.add&&!c.add)return status('Brak nowych rekordów.');
-      if(!confirm('Dodać '+e.add+' wpisów i '+c.add+' przezbrojeń do bazy testowej?'))return;
+      if(!confirm('Dodać '+e.add+' wpisów i '+c.add+' przezbrojeń do bazy firmowej?'))return;
       mergeInto(state.entries,entries);mergeInto(state.changeovers,changes);
       if(save('Import lokalnej kopii'))render();
     }catch(e){status('Nie udało się odczytać kopii: '+e.message)}

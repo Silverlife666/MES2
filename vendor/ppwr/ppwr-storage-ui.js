@@ -1,4 +1,4 @@
-document.querySelector('.ppwr-native .eyebrow')?.append(' · build szablony-20261112-4');
+
 /* Widok obrazów dla prywatnego Supabase Storage. W JSON przechowywana jest wyłącznie ścieżka storage://. */
 window.renderImageLists = function renderImageListsFromStorage() {
   const box = document.querySelector('.ppwr-native #stageImages');
@@ -52,7 +52,7 @@ const archiveCard = document.querySelector('.ppwr-native #archive')?.closest('.c
 if (archiveCard) {
   archiveCard.querySelector('h2').textContent = 'Archiwum PPWR';
   const description = archiveCard.querySelector('.heading p');
-  if (description) description.textContent = 'Rekordy są dostępne we wspólnej bazie testowej. Kopię pobierzesz jako JSON.';
+  if (description) description.textContent = 'Rekordy są dostępne we wspólnej bazie firmowej. Kopię pobierzesz jako JSON.';
 }
 
 const actions = document.querySelector('.ppwr-native header .actions');
@@ -594,7 +594,7 @@ document.querySelector('#docPdf').onclick = () => downloadTextPdf('doc').catch(e
     if (archiveCard) {
       archiveCard.querySelector('h2').textContent = 'Archiwum PPWR';
       const description = archiveCard.querySelector('.heading p');
-      if (description) description.textContent = 'Rekordy są dostępne we wspólnej bazie testowej. Kopię pobierzesz jako JSON.';
+      if (description) description.textContent = 'Rekordy są dostępne we wspólnej bazie firmowej. Kopię pobierzesz jako JSON.';
     }
     if (root.querySelector('#invoiceImport')) return;
     const input = Object.assign(document.createElement('input'), { type: 'file', accept: '.pdf,application/pdf', hidden: true });
