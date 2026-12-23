@@ -1,4 +1,4 @@
-import { sharedSession } from './shared-session.js?v=firmowe-20261223-14';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-15';
 
 export async function openDocumentStore(module,root,isCurrent,getData,onReload){
  const client=sharedSession.client;
@@ -11,7 +11,7 @@ export async function openDocumentStore(module,root,isCurrent,getData,onReload){
  const status=()=>{
   if(!isCurrent())return;
   const label=root.querySelector('[data-document-status]');
-  if(label)label.textContent=blocked?'Zapis wstrzymany — pobierz kopię zmian.':busy||pending?'Zapisywanie w bazie…':'Zapis w bazie firmowej';
+  if(label)label.textContent=blocked?'Zapis wstrzymany — pobierz kopię zmian.':busy||pending?'Zapisywanie…':'';
   const recovery=root.querySelector('[data-document-recovery]');if(recovery)recovery.hidden=!blocked;
  };
  async function flush(){

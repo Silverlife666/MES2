@@ -1,6 +1,6 @@
-import { sharedSession } from './shared-session.js?v=firmowe-20261223-14';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-15';
 // Plan produkcji współdzielony w projekcie testowym Supabase.
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=firmowe-20261223-14';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=firmowe-20261223-15';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>globalThis.crypto?.randomUUID?.()||`h-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -35,7 +35,7 @@ export async function mountHarmonogram(root){
   const payload={employees:state.employees,assignments:state.assignments,workSaturday:state.workSaturday};
   try{
    const result=await client.request('rpc/mes2_save_schedule_checked',{method:'POST',body:{p_payload:payload,p_expected:version}});
-   applySnapshot(result);dirty=false;notice='Zapisano plan w bazie firmowej.';
+   applySnapshot(result);dirty=false;notice='';
   }catch(err){
    notice='Nie zapisano zmian: '+err.message;
    try{await load()}catch{ready=false}

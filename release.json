@@ -1,17 +1,17 @@
 {
-  "version": "2.0.14",
+  "version": "2.0.15",
   "notes": [
-    "Ujednolicono komunikaty firmowe. Windows Desktop pobiera aktualizacje po zalogowaniu."
+    "Ukryto stałe potwierdzenia zapisu w modułach."
   ],
   "androidVersionCode": 12,
-  "windowsVersion": "2.0.14",
+  "windowsVersion": "2.0.15",
   "androidDownload": "",
   "windowsDownload": "",
   "pushPublicKey": "BBZ1NOJ91e3jhprnEr0gDW_mgOqt8s2fwSsZqjO0nh3hvIduoD2cj3mdPCNVGGKB1Fq3kVjI7KOHBKohCjcHvaw",
   "windowsPackage": {
-    "version": "2.0.14",
-    "path": "windows/2.0.14/Emburn-MES2-Desktop-Setup.exe",
-    "sha256": "64e0ca642bee79c631b06b378f5b733a91419b1facb071c649898fb2ebc6a6bf",
+    "version": "2.0.15",
+    "path": "windows/2.0.15/Emburn-MES2-Desktop-Setup.exe",
+    "sha256": "a8f4b6b438ae1fbc46c4fb30d96d9573e7ac704cde3adb1571d09c0c84d34c4c",
     "size": 2250240
   }
 }

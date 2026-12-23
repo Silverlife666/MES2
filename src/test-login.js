@@ -1,4 +1,4 @@
-import { createProductionAuth } from './auth-production.js?v=firmowe-20261223-14';
+import { createProductionAuth } from './auth-production.js?v=firmowe-20261223-15';
 const form=document.querySelector('#login'),status=document.querySelector('#status'),logout=document.querySelector('#logout');
 let auth=null;
 if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname)) {form.hidden=true;status.textContent='Ekran testowy działa tylko na serwerze lokalnym.';}

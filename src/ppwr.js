@@ -1,5 +1,5 @@
-import { sharedSession } from './shared-session.js?v=firmowe-20261223-14';
-import { createPpwrStore } from './ppwr-store.js?v=firmowe-20261223-14';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-15';
+import { createPpwrStore } from './ppwr-store.js?v=firmowe-20261223-15';
 const scriptFiles = [
   '../vendor/ppwr/ppwr-legacy.js',
   '../vendor/ppwr/ppwr-storage-ui.js',
@@ -12,7 +12,7 @@ let scriptsReady;
 function loadScript(path) {
   return new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = new URL(path, import.meta.url).href+'?v=firmowe-20261223-14';
+    script.src = new URL(path, import.meta.url).href+'?v=firmowe-20261223-15';
     script.onload = () => resolve();
     script.onerror = () => reject(new Error(`Nie udało się wczytać pliku modułu PPWR: ${path}`));
     document.head.append(script);
@@ -46,7 +46,7 @@ export async function mountPpwr(content) {
     style.rel = 'stylesheet';
     document.head.append(style);
   }
-  style.href = `${new URL('../vendor/ppwr/ppwr.css', import.meta.url).href}?v=firmowe-20261223-14`;
+  style.href = `${new URL('../vendor/ppwr/ppwr.css', import.meta.url).href}?v=firmowe-20261223-15`;
 
   content.innerHTML = '<div class="ppwr-native"><div class="ppwr-loading panel">Wczytywanie dokumentacji PPWR…</div></div>';
   const root = content.querySelector('.ppwr-native');

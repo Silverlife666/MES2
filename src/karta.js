@@ -1,5 +1,5 @@
-import { sharedSession } from './shared-session.js?v=firmowe-20261223-14';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=firmowe-20261223-14';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-15';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=firmowe-20261223-15';
 // Karta pracy 2.0 — zintegrowany moduł demonstracyjny, zapis wyłącznie lokalny.
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -35,7 +35,7 @@ export async function mountKarta(root){
     if(JSON.stringify(state.config)!==JSON.stringify(before.config))changes.push({op:'config',data:state.config});
     if(!changes.length)return false;
     saving=true;root.inert=true;
-    void (async()=>{try{await sharedSession.client.request('rpc/mes2_card_apply',{method:'POST',body:{p_changes:changes}});await load();render();say('Zapisano w bazie firmowej.')}
+    void (async()=>{try{await sharedSession.client.request('rpc/mes2_card_apply',{method:'POST',body:{p_changes:changes}});await load();render();say('')}
     catch(e){try{await load()}catch{state=structuredClone(before)}render();say('Nie udało się potwierdzić zapisu. '+e.message)}
     finally{saving=false;dirty=false;root.inert=false}})();
     return true;

@@ -1,5 +1,5 @@
-import { sharedSession } from './shared-session.js?v=firmowe-20261223-14';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=firmowe-20261223-14';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-15';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=firmowe-20261223-15';
 // ATM · Cięcie stosów — lokalny moduł demonstracyjny z importem archiwum 1.0.
 const KEY='emburn-mes-2-demo-atm-v1';
 const FORMAT='system-zarzadzania-produkcja/work-settlement-archive';
@@ -33,7 +33,7 @@ export async function mountAtm(root){
    if(JSON.stringify(state.config)!==JSON.stringify(saved.config))changes.push({op:'config',data:state.config});
    if(!changes.length)return true;
    saving=true;root.inert=true;
-   void (async()=>{try{await sharedSession.client.request('rpc/mes2_atm_apply',{method:'POST',body:{p_changes:changes}});await load();render();status('Zapisano w bazie firmowej.')}
+   void (async()=>{try{await sharedSession.client.request('rpc/mes2_atm_apply',{method:'POST',body:{p_changes:changes}});await load();render();status('')}
    catch(e){try{await load()}catch{state=structuredClone(saved)}render();status('Nie udało się potwierdzić zapisu. '+e.message)}
    finally{saving=false;dirty=false;root.inert=false}})();
    return true

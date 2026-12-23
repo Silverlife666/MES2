@@ -1,6 +1,6 @@
-import { installProductionRefresh } from './auto-refresh.js?v=firmowe-20261223-14';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=firmowe-20261223-14';
-import { sharedSession } from './shared-session.js?v=firmowe-20261223-14';
+import { installProductionRefresh } from './auto-refresh.js?v=firmowe-20261223-15';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=firmowe-20261223-15';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-15';
 // Klejenie 2.0 — etap 3, lokalny moduł demonstracyjny.
 const KEY='emburn-mes-2-demo-klejenie-v1';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -27,7 +27,7 @@ export async function mountKlejenie(root){
     saving=true;
     try{
       await sharedSession.client.request('rpc/mes2_glue_apply',{method:'POST',body:{p_changes:changes}});
-      await load();draw();status(action+' · zapisano w bazie firmowej.');
+      await load();draw();status('');
     }catch(error){status('Nie udało się potwierdzić zapisu. Odśwież dane przed ponowieniem. '+error.message)}
     finally{saving=false}
   }

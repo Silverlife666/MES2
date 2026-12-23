@@ -259,3 +259,6 @@
 .office-overdue-actions button:last-child{background:#167653;color:#fff;border-color:#167653}
 .office-overdue-actions button:hover{filter:brightness(.94)}
 @media(max-width:700px){.office-overdue{padding:13px}.office-overdue-table th,.office-overdue-table td{padding:9px}.office-overdue-table{font-size:12px}.office-overdue-head h2{font-size:18px}}
+
+/* Ukryj puste komunikaty synchronizacji. */
+[data-document-status]:empty,#packing-list-save-status:empty,.ppwr-native #syncStatus:empty{display:none!important}
