@@ -4,18 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
+  <script>if(new URLSearchParams(location.search).get('desktop')==='1')document.documentElement.classList.add('desktop-host');</script>
+  <style>.desktop-host .sidebar,.desktop-host .topbar,.desktop-host .menu-backdrop{display:none!important}.desktop-host .app{display:block!important}.desktop-host .main{margin:0!important;width:100%!important}.desktop-host .content{max-width:none!important;margin:0!important;padding:16px!important}</style>
   <meta name="theme-color" content="#163b69">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icons/mes-192.png">
   <title>Emburn MES 2.0 · firmowe</title>
-  <link rel="stylesheet" href="./styles.css?v=firmowe-20261223-18">
+  <link rel="stylesheet" href="./styles.css?v=swm-zapotrzebowanie-1">
   <link rel="stylesheet" href="./office.css?v=firmowe-20261223-1">
   <link rel="stylesheet" href="./office-status.css?v=firmowe-20261223-1">
   <script defer src="./vendor/jspdf-3.0.3.min.js"></script>
   <script defer src="./vendor/pdfmake-0.2.7.min.js"></script>
   <script defer src="./vendor/pdfmake-vfs-0.2.7.js"></script>
   <script defer src="./vendor/xlsx-0.18.5.min.js"></script>
-  <script type="module" src="./src/main.js?v=firmowe-20261223-18"></script>
+  <script type="module" src="./src/main.js?v=swm-zapotrzebowanie-1"></script>
   <link rel="stylesheet" href="./mobile-shell.css?v=17">
 </head>
 <body>

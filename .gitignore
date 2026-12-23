@@ -26,7 +26,10 @@ Thumbs.db
 platform/android/.gradle/
 platform/android/**/build/
 platform/android/local.properties
+platform/android/app/google-services.json
 platform/windows/dist/
+platform/winui/bin/
+platform/winui/obj/
 *.p12
 *.jks
 *.keystore

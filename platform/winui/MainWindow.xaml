@@ -1,0 +1,32 @@
+<Window
+    x:Class="Emburn.Mes.Desktop.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Emburn MES Desktop 3.0">
+  <Grid x:Name="Root" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="240"/>
+      <ColumnDefinition Width="*"/>
+    </Grid.ColumnDefinitions>
+    <Grid x:Name="Sidebar" Background="#12263D" Visibility="Collapsed">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+      <StackPanel Margin="20,25,12,22" Spacing="3">
+        <TextBlock Text="EMBURN" Foreground="White" FontSize="23" FontWeight="Bold"/>
+        <TextBlock Text="MES DESKTOP 3.0" Foreground="#A8C2DC" FontSize="12" CharacterSpacing="120"/>
+      </StackPanel>
+      <ListView x:Name="Navigation" Grid.Row="1" SelectionChanged="NavigationChanged"
+                Background="Transparent" Foreground="White" Margin="8,0"/>
+      <StackPanel Grid.Row="2" Margin="18,12,18,22" Spacing="8">
+        <TextBlock x:Name="Account" Foreground="#C5D8E9" TextWrapping="Wrap"/>
+        <Button Content="Wyloguj" Click="LogoutClick" HorizontalAlignment="Stretch"/>
+      </StackPanel>
+    </Grid>
+    <Grid Grid.Column="1" Padding="30,25">
+      <ScrollViewer x:Name="PageScroll" VerticalScrollBarVisibility="Auto">
+        <StackPanel x:Name="Page" Spacing="16"/>
+      </ScrollViewer>
+    </Grid>
+  </Grid>
+</Window>

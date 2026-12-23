@@ -19,13 +19,18 @@ public class MainActivity extends Activity {
     private static final String HOME = "https://silverlife666.github.io/MES2/";
     private WebView web;
     private MesUpdater updater;
+    private MesPush push;
+    private boolean openInbox;
     private ValueCallback<Uri[]> chooser;
     private byte[] pendingFile;
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         updater=new MesUpdater(this);
+        push=new MesPush(this);
+        openInbox=opensInbox(getIntent());
         web = new WebView(this);
         web.addJavascriptInterface(updater,"MesUpdates");
+        web.addJavascriptInterface(push,"MesPush");
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setUserAgentString(settings.getUserAgentString() + " EmburnMES2-Android/14");
@@ -58,6 +63,15 @@ public class MainActivity extends Activity {
         });
         web.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view, String url) {
+                if(url.startsWith(HOME)) {
+                    try(java.io.BufferedReader reader=new java.io.BufferedReader(new java.io.InputStreamReader(
+                        getAssets().open("push-bridge.js"),"UTF-8"))) {
+                        StringBuilder js=new StringBuilder();String line;
+                        while((line=reader.readLine())!=null)js.append(line).append('\n');
+                        view.evaluateJavascript(js.toString(),null);
+                    } catch(Exception ignored) {}
+                    if(openInbox){openInbox=false;view.evaluateJavascript("document.querySelector('#schedule-inbox')?.setAttribute('open','')",null);}
+                }
                 if (url.startsWith(HOME)) view.evaluateJavascript(
                     "if(!window.mesDownloadHook){window.mesDownloadHook=true;document.addEventListener('click',function(e){" +
                     "var a=e.target.closest&&e.target.closest('a[download]');if(!a||!a.href.startsWith('blob:'))return;" +
@@ -76,6 +90,25 @@ public class MainActivity extends Activity {
         setContentView(web);
         if (state == null || web.restoreState(state) == null) web.loadUrl(HOME);
     }
+    void syncPush(String token,String key) { if(push!=null)push.attach(token,key); }
+    private boolean opensInbox(Intent intent) {
+        return intent!=null && ("pl.emburn.mes2.OPEN_INBOX".equals(intent.getAction()) ||
+            "inbox".equals(intent.getStringExtra("mes_open")));
+    }
+    void pushStateChanged() {
+        if(web!=null)web.evaluateJavascript("window.dispatchEvent(new Event('mes2-native-push-state'))",null);
+    }
+    @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] results) {
+        super.onRequestPermissionsResult(request,permissions,results);
+        if(request==710 && push!=null)push.permissionResult();
+    }
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if(opensInbox(intent)) {
+            if(web!=null)web.evaluateJavascript("document.querySelector('#schedule-inbox')?.setAttribute('open','')",null);
+            else openInbox=true;
+        }
+    }
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
         if (request == 101 && chooser != null) {
@@ -93,5 +126,5 @@ public class MainActivity extends Activity {
     @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
     @Override protected void onResume(){super.onResume();if(updater!=null)updater.resume();}
     @Override protected void onPause(){if(updater!=null)updater.pause();super.onPause();}
-    @Override protected void onDestroy(){if(updater!=null)updater.destroy();if(web!=null)web.destroy();super.onDestroy();}
+    @Override protected void onDestroy(){if(push!=null)push.close();if(updater!=null)updater.destroy();if(web!=null)web.destroy();super.onDestroy();}
 }

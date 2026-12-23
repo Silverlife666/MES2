@@ -32,6 +32,7 @@ public final class MesUpdater {
     MesUpdater(Activity activity){this.activity=activity;}
 
     @JavascriptInterface public void check(String token,String publicKey){
+        if(activity instanceof MainActivity)((MainActivity)activity).syncPush(token,publicKey);
         if(token==null||token.length()>8192||token.length()<20||publicKey==null||!publicKey.matches("sb_publishable_[A-Za-z0-9_-]+")||!busy.compareAndSet(false,true))return;
         worker.execute(()->{
             try{

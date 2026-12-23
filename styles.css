@@ -262,3 +262,16 @@
 
 /* Ukryj puste komunikaty synchronizacji. */
 [data-document-status]:empty,#packing-list-save-status:empty,.ppwr-native #syncStatus:empty{display:none!important}
+/* Calc SWM i Zapotrzebowanie */
+.workspace-tabs{display:flex;flex-wrap:wrap;gap:.55rem;margin:1rem 0}
+.workspace-module form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.8rem;align-items:end;margin:1rem 0}
+.workspace-module form label{display:grid;gap:.35rem;font-size:.9rem;font-weight:600}
+.workspace-module input,.workspace-module select{width:100%;min-width:0;padding:.65rem;border:1px solid #c5d5e5;border-radius:8px;background:white;color:#142c46;font:inherit}
+.workspace-table{overflow:auto;margin:1rem 0}
+.workspace-table table{border-collapse:collapse;width:100%;font-size:.9rem}
+.workspace-table th,.workspace-table td{padding:.65rem;border-bottom:1px solid #d5e0eb;text-align:left}
+.workspace-table th{background:#e8eff6;color:#193b60}
+.workspace-table .button{margin:.15rem}
+.workspace-module [data-work-status]:not(:empty){padding:.6rem;background:#edf5ff;border-radius:8px}
+.workspace-module button:disabled{opacity:.55;cursor:not-allowed}
+@media print{.workspace-tabs,.workspace-module form,.workspace-module button,.workspace-module [data-work-status]{display:none!important}.workspace-table{overflow:visible}}

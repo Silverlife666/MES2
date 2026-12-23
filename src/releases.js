@@ -1,5 +1,5 @@
 import {sharedSession} from './shared-session.js?v=firmowe-20261223-18';
-const CURRENT='2.0.18';
+const CURRENT='2.0.22';
 export function installReleaseNotice(){
   const base=new URL('../',import.meta.url);
   let busy=false,shown='',nativeShown=false;
@@ -43,7 +43,7 @@ export function installReleaseNotice(){
       box.append(title,notes,later,update);document.body.append(box);
     }catch{/* Kolejna próba po odzyskaniu połączenia. */}finally{busy=false}
   }
-  if('serviceWorker' in navigator)navigator.serviceWorker.register(new URL('sw.js',base),{scope:base.pathname}).catch(()=>{});
+  if(!document.documentElement.classList.contains('desktop-host')&&'serviceWorker' in navigator)navigator.serviceWorker.register(new URL('sw.js',base),{scope:base.pathname}).catch(()=>{});
   addEventListener('mes2-session-started',check);
   addEventListener('online',check);document.addEventListener('visibilitychange',()=>{if(!document.hidden)void check()});
   setInterval(check,300000);void check();

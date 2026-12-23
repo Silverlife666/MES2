@@ -1,8 +1,9 @@
 import {installInbox} from './parity-tools.js?v=firmowe-20261223-2';
 import { installPushSettings } from './push-settings.js?v=2.0.12';
-import { installReleaseNotice } from './releases.js?v=2.0.18';
+import { installReleaseNotice } from './releases.js?v=2.0.22';
 import { sharedSession } from './shared-session.js?v=firmowe-20261223-18';
 import { modules } from './modules.js';
+import { mountWorkspace } from './workspace-modules.js';
 
 import { mountOnlineBobina } from './bobina-online.js?v=firmowe-20261223-11';
 import { mountGlobalAdmin } from './admin-online.js?v=firmowe-20261223-18';
@@ -40,6 +41,11 @@ function renderHome() {
 }
 function renderModule(module) {
   if(!moduleAllowed(module.id)){content.innerHTML=`<section class="panel empty-panel"><div class="eyebrow">DOSTĘP</div><h1>Brak dostępu do modułu</h1><p>Rola ${getDemoRole()==='owner'?'Właściciel':'Operator'} nie ma włączonego dostępu do ${escapeHtml(moduleName(module))} w ustawieniach testowych.</p><a class="button" href="#/">Wróć do panelu</a></section>`;return}
+  if (['calc-swm','zapotrzebowanie'].includes(module.id)) {
+    content.innerHTML='<div class="workspace-host"></div>';
+    mountWorkspace(module.id,content.firstElementChild);
+    return;
+  }
   if (module.id === 'harmonogram') { mountHarmonogram(content); return; }
   if (module.id === 'dostawy') { mountDostawy(content); return; }
   if (module.id === 'zamowienia') { mountZamowienia(content); return; }

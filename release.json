@@ -1,19 +1,19 @@
 {
-  "version": "2.0.18",
+  "version": "2.0.22",
   "notes": [
-    "Aplikacja Windows z ikoną Emburn i aktualizacjami Desktop."
+    "Dodano Calc SWM i Zapotrzebowanie."
   ],
-  "androidVersionCode": 14,
+  "androidVersionCode": 18,
   "windowsVersion": "2.0.19",
   "androidDownload": "",
   "windowsDownload": "",
   "pushPublicKey": "BBZ1NOJ91e3jhprnEr0gDW_mgOqt8s2fwSsZqjO0nh3hvIduoD2cj3mdPCNVGGKB1Fq3kVjI7KOHBKohCjcHvaw",
   "androidPackage": {
-    "version": "2.0.18",
-    "versionCode": 14,
-    "path": "android/14/Emburn-MES2-Android.apk",
-    "sha256": "33bb6c1f32a824c5e2da45c8c62c03f3764a92a174e1cd5a84214736f3659c1c",
-    "size": 151760
+    "version": "2.0.22",
+    "versionCode": 18,
+    "path": "android/18/Emburn-MES2-Android.apk",
+    "sha256": "77fca93628e73c5d4d2f8db8ded0a96986a2755d9be8db426271aab4bbb1aac1",
+    "size": 2166424
   },
   "windowsPackage": {
     "version": "2.0.19",
