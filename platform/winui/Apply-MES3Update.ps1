@@ -1,4 +1,4 @@
-param([Parameter(Mandatory)][string]$Source,[Parameter(Mandatory)][string]$Target,[Parameter(Mandatory)][int]$ProcessIdToWait)
+﻿param([Parameter(Mandatory)][string]$Source,[Parameter(Mandatory)][string]$Target,[Parameter(Mandatory)][int]$ProcessIdToWait)
 $ErrorActionPreference='Stop'
 $expected=[IO.Path]::GetFullPath((Join-Path $env:LOCALAPPDATA 'Programs\EmburnMES3')).TrimEnd('\')
 $targetPath=[IO.Path]::GetFullPath($Target).TrimEnd('\')
