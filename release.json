@@ -1,17 +1,17 @@
 {
-  "version": "2.0.15",
+  "version": "2.0.16",
   "notes": [
-    "Ukryto stałe potwierdzenia zapisu w modułach."
+    "Naprawiono pobieranie i zapisywanie zdjęć PPWR we wspólnym archiwum."
   ],
   "androidVersionCode": 12,
-  "windowsVersion": "2.0.15",
+  "windowsVersion": "2.0.16",
   "androidDownload": "",
   "windowsDownload": "",
   "pushPublicKey": "BBZ1NOJ91e3jhprnEr0gDW_mgOqt8s2fwSsZqjO0nh3hvIduoD2cj3mdPCNVGGKB1Fq3kVjI7KOHBKohCjcHvaw",
   "windowsPackage": {
-    "version": "2.0.15",
-    "path": "windows/2.0.15/Emburn-MES2-Desktop-Setup.exe",
-    "sha256": "a8f4b6b438ae1fbc46c4fb30d96d9573e7ac704cde3adb1571d09c0c84d34c4c",
-    "size": 2250240
+    "version": "2.0.16",
+    "path": "windows/2.0.16/Emburn-MES2-Desktop-Setup.exe",
+    "sha256": "0897ae3121059f144572876df02ee9b2d63495bcc2f772383406a1f0c6fb0b34",
+    "size": 2251264
   }
 }

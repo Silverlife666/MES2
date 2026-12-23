@@ -1,21 +1,21 @@
 import {installInbox} from './parity-tools.js?v=firmowe-20261223-2';
 import { installPushSettings } from './push-settings.js?v=2.0.12';
-import { installReleaseNotice } from './releases.js?v=2.0.15';
-import { sharedSession } from './shared-session.js?v=firmowe-20261223-15';
+import { installReleaseNotice } from './releases.js?v=2.0.16';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-16';
 import { modules } from './modules.js';
 
 import { mountOnlineBobina } from './bobina-online.js?v=firmowe-20261223-11';
-import { mountGlobalAdmin } from './admin-online.js?v=firmowe-20261223-15';
-import { mountPakowanie } from './pakowanie.js?v=firmowe-20261223-15';
-import { mountKlejenie } from './klejenie.js?v=firmowe-20261223-15';
-import { mountKarta } from './karta.js?v=firmowe-20261223-15';
-import { mountAtm } from './atm.js?v=firmowe-20261223-15';
-import { mountPackingList } from './packing-list.js?v=firmowe-20261223-15';
-import { mountHarmonogram } from './harmonogram.js?v=firmowe-20261223-15';
+import { mountGlobalAdmin } from './admin-online.js?v=firmowe-20261223-16';
+import { mountPakowanie } from './pakowanie.js?v=firmowe-20261223-16';
+import { mountKlejenie } from './klejenie.js?v=firmowe-20261223-16';
+import { mountKarta } from './karta.js?v=firmowe-20261223-16';
+import { mountAtm } from './atm.js?v=firmowe-20261223-16';
+import { mountPackingList } from './packing-list.js?v=firmowe-20261223-16';
+import { mountHarmonogram } from './harmonogram.js?v=firmowe-20261223-16';
 import { mountDostawy } from './dostawy.js?v=firmowe-20261223-11';
-import { mountZamowienia } from './zamowienia.js?v=firmowe-20261223-15';
-import { mountTds } from './tds.js?v=firmowe-20261223-15';
-import { mountPpwr } from './ppwr.js?v=firmowe-20261223-15';
+import { mountZamowienia } from './zamowienia.js?v=firmowe-20261223-16';
+import { mountTds } from './tds.js?v=firmowe-20261223-16';
+import { mountPpwr } from './ppwr.js?v=firmowe-20261223-16';
 import { mountHala } from './hala.js?v=firmowe-20261223-13';
 import { DEMO_ROLE_KEY, getDemoRole, setDemoRole } from './demo-role.js';
 

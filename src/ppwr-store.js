@@ -1,8 +1,31 @@
-import { sharedSession } from './shared-session.js?v=firmowe-20261223-15';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-16';
 
 export function createPpwrStore(root,isCurrent){
  const client=sharedSession.client,canEdit=sharedSession.permissions.has('ppwr.document.edit');
  let version=null,baseline='',latest=null,ready=false,busy=false,pending=false,blocked=false,timer;
+ const images=new Map();
+ const imagePath=value=>typeof value==='string'&&value.startsWith('storage://')?value.slice(10):null;
+ const toDataUrl=blob=>new Promise((resolve,reject)=>{
+  const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('Nie udało się odczytać zdjęcia.'));reader.readAsDataURL(blob);
+ });
+ async function prepareImages(state){
+  const paths=new Set();
+  function visit(value){
+   if(typeof value==='string'){if(imagePath(value))paths.add(value)}
+   else if(Array.isArray(value))value.forEach(visit);
+   else if(value&&typeof value==='object')Object.values(value).forEach(visit);
+  }
+  visit(state);
+  const queue=[...paths].filter(uri=>!images.has(uri));let failed=0;
+  await Promise.all(Array.from({length:Math.min(8,queue.length)},async()=>{
+   while(queue.length&&isCurrent()){
+    const uri=queue.shift();
+    try{const blob=await client.ppwrStorage(imagePath(uri));if(!blob.type.startsWith('image/'))throw Error('Nieprawidłowy plik zdjęcia.');images.set(uri,await toDataUrl(blob))}
+    catch{failed++}
+   }
+  }));
+  return failed;
+ }
  const read=()=>client.request('rpc/mes2_ppwr_snapshot',{method:'POST',body:{}});
  const status=text=>{if(isCurrent()){const el=root.querySelector('#syncStatus');if(el)el.textContent=text}};
  const recovery=()=>{
@@ -34,6 +57,17 @@ export function createPpwrStore(root,isCurrent){
   activate(state){latest=structuredClone(state);baseline=JSON.stringify(state);ready=true;status('')},
   queueSave(state){if(!ready||!canEdit)return;latest=structuredClone(state);pending=true;clearTimeout(timer);timer=setTimeout(flush,500);status(blocked?'Zapis wstrzymany':'Zapisywanie w bazie…')},
   async syncNow(){if(pending||busy||blocked)throw Error('Najpierw zakończ zapis lub pobierz kopię zmian.');const r=await read();return r.payload},
-  imageSource:value=>value||'',uploadImage:async value=>value
+  prepareImages,
+  imageSource:value=>typeof value==='string'?(imagePath(value)?images.get(value)||'':value.startsWith('data:image/')?value:''):'',
+  async uploadImage(value){
+   if(typeof value!=='string'||!/^data:image\/(png|jpeg|webp|gif);base64,/i.test(value))throw Error('Nieobsługiwany format zdjęcia.');
+   const blob=await (await fetch(value)).blob();
+   if(blob.size>1048576)throw Error('Zdjęcie przekracza 1 MB.');
+   const ext={'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif'}[blob.type];
+   if(!ext||!sharedSession.member?.id)throw Error('Brak aktywnego konta lub nieobsługiwany format.');
+   const path=sharedSession.member.id+'/'+crypto.randomUUID()+'.'+ext;
+   await client.ppwrStorage(path,{blob});
+   const uri='storage://'+path;images.set(uri,value);return uri;
+  }
  };
 }

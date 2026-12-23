@@ -1,4 +1,4 @@
-import { sharedSession } from './shared-session.js?v=firmowe-20261223-15';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-16';
 
 export async function openDocumentStore(module,root,isCurrent,getData,onReload){
  const client=sharedSession.client;

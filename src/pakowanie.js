@@ -1,6 +1,6 @@
-import { installProductionRefresh } from './auto-refresh.js?v=firmowe-20261223-15';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=firmowe-20261223-15';
-import { sharedSession } from './shared-session.js?v=firmowe-20261223-15';
+import { installProductionRefresh } from './auto-refresh.js?v=firmowe-20261223-16';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=firmowe-20261223-16';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-16';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const id = () => globalThis.crypto?.randomUUID?.() || `p-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 const today = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };

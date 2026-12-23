@@ -1,5 +1,5 @@
 import {reportPeriod,reportGroups} from './bobina-report-layouts.js';
-import {exportReport} from './bobina-export.js?v=firmowe-20261223-15';
+import {exportReport} from './bobina-export.js?v=firmowe-20261223-16';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 function saveCsv(state,f){
  const within=x=>(!f.orderId||x.orderId===f.orderId)&&(!f.from||x.date>=f.from)&&(!f.to||x.date<=f.to);

@@ -1,6 +1,6 @@
-import {mountBackupPanel} from './parity-tools.js?v=firmowe-20261223-15';
-import { sharedSession } from './shared-session.js?v=firmowe-20261223-15';
-import { createProductionAuth } from './auth-production.js?v=firmowe-20261223-15';
+import {mountBackupPanel} from './parity-tools.js?v=firmowe-20261223-16';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-16';
+import { createProductionAuth } from './auth-production.js?v=firmowe-20261223-16';
 import { productionProject } from './production-project.js';
 import { modules } from './modules.js';
 

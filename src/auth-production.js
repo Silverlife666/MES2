@@ -34,6 +34,22 @@ export function createProductionAuth({url, publicKey, confirmedProduction, fetch
       if(!response.ok){let detail='';try{const error=await response.json();detail=error.message||error.error||''}catch{}throw new Error(response.status===401?'Sesja wygasła lub jest nieprawidłowa.':response.status===403?'Brak uprawnień do tej operacji.':detail||`Operacja nie powiodła się (${response.status}).`)}
       if(response.status===204)return null;const payload=await response.text();return payload.trim()?JSON.parse(payload):null;
     },
+    async ppwrStorage(path, {blob}={}) {
+      if(typeof path!=='string'||!/^([a-f0-9-]{36}\/){1,2}[a-zA-Z0-9_.-]+$/.test(path)||path.includes('..'))throw new Error('Nieprawidłowa ścieżka zdjęcia.');
+      await ensure();
+      const encoded=path.split('/').map(encodeURIComponent).join('/');
+      const url=base+'/storage/v1/object/'+(blob?'':'authenticated/')+'ppwr-images/'+encoded;
+      let response;
+      for(let attempt=0;attempt<2;attempt++){
+        const token=accessToken;
+        response=await fetchImpl(url,{method:blob?'POST':'GET',headers:{apikey:publicKey,Authorization:'Bearer '+token,...(blob?{'Content-Type':blob.type}:{})},...(blob?{body:blob}:{})});
+        if(response.status!==401||attempt===1)break;
+        if(accessToken===token)expiresAt=0;
+        await ensure();
+      }
+      if(!response.ok)throw new Error('Nie udało się '+(blob?'zapisać':'pobrać')+' zdjęcia PPWR ('+response.status+').');
+      return blob?null:response.blob();
+    },
     async invokeAdminUser(body) {
       await ensure();
       let response;
