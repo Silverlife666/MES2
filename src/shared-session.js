@@ -1,4 +1,4 @@
-import {createProductionAuth} from './auth-production.js?v=firmowe-20261223-16';
+import {createProductionAuth} from './auth-production.js?v=firmowe-20261223-17';
 import {productionProject} from './production-project.js';
 const client=createProductionAuth({...productionProject,confirmedProduction:true,storage:globalThis.sessionStorage});
 let member=null,permissions=new Set(),initializing=null;

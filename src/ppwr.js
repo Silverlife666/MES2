@@ -1,5 +1,5 @@
-import { sharedSession } from './shared-session.js?v=firmowe-20261223-16';
-import { createPpwrStore } from './ppwr-store.js?v=firmowe-20261223-16';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-17';
+import { createPpwrStore } from './ppwr-store.js?v=firmowe-20261223-17';
 const scriptFiles = [
   '../vendor/ppwr/ppwr-legacy.js',
   '../vendor/ppwr/ppwr-storage-ui.js',
@@ -12,7 +12,7 @@ let scriptsReady;
 function loadScript(path) {
   return new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = new URL(path, import.meta.url).href+'?v=firmowe-20261223-16';
+    script.src = new URL(path, import.meta.url).href+'?v=firmowe-20261223-17';
     script.onload = () => resolve();
     script.onerror = () => reject(new Error(`Nie udało się wczytać pliku modułu PPWR: ${path}`));
     document.head.append(script);
@@ -46,7 +46,7 @@ export async function mountPpwr(content) {
     style.rel = 'stylesheet';
     document.head.append(style);
   }
-  style.href = `${new URL('../vendor/ppwr/ppwr.css', import.meta.url).href}?v=firmowe-20261223-16`;
+  style.href = `${new URL('../vendor/ppwr/ppwr.css', import.meta.url).href}?v=firmowe-20261223-17`;
 
   content.innerHTML = '<div class="ppwr-native"><div class="ppwr-loading panel">Wczytywanie dokumentacji PPWR…</div></div>';
   const root = content.querySelector('.ppwr-native');
@@ -109,12 +109,6 @@ export async function mountPpwr(content) {
     window.PPWRRemountStorageControls?.();
     window.PPWRRemountPackingListButton?.();
     window.PPWREnsureCollapseBar?.();
-    const header=root.querySelector('main.shell>header');
-    const account=document.createElement('p');
-    account.textContent='Konto: '+(sharedSession.member?.email||'')+' · wspólna baza firmowa';
-    const logout=document.createElement('button');logout.type='button';logout.textContent='Wyloguj';
-    logout.onclick=()=>sharedSession.signOut().catch(()=>{});account.append(' ',logout);
-    header?.firstElementChild?.append(account);
     let legacy=null;
     try{legacy=JSON.parse(localStorage.getItem('module-10-ppwr-v2-local')||'null')}catch{}
     if(legacy&&store.canEdit){

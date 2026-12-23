@@ -1,7 +1,7 @@
 {
-  "version": "2.0.16",
+  "version": "2.0.17",
   "notes": [
-    "Naprawiono pobieranie i zapisywanie zdjęć PPWR we wspólnym archiwum."
+    "Uproszczono nagłówek na telefonach. Powiadomienia i push są dostępne w menu. Poprawiono widok zaległych zadań."
   ],
   "androidVersionCode": 12,
   "windowsVersion": "2.0.16",

@@ -1,5 +1,5 @@
-import { sharedSession } from './shared-session.js?v=firmowe-20261223-16';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=firmowe-20261223-16';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-17';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=firmowe-20261223-17';
 const KEY='emburn-mes-2-demo-harmonogram-biuro-v1';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>globalThis.crypto?.randomUUID?.()||`b-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -46,7 +46,7 @@ export async function mountDostawy(root){
   return `<section class="panel office-overdue" aria-labelledby="office-overdue-title">
    <header class="office-overdue-head"><div><div class="eyebrow">TERMINY · HARMONOGRAM BIURO</div><h2 id="office-overdue-title">Zaległe zadania</h2><p>Otwarte po terminie, od najstarszych.</p></div><span class="office-overdue-count">${rows.length} ${rows.length===1?'zadanie':'zadań'}</span></header>
    <div class="office-overdue-table-wrap"><table class="office-overdue-table"><thead><tr><th>Termin</th><th>Zadanie / dostawa</th><th>Osoba / firma</th><th>Opóźnienie</th><th>Akcje</th></tr></thead><tbody>
-   ${rows.map(a=>{const n=age(a.date);return `<tr><td class="office-overdue-date">${esc(label(a.date))}<small>${a.isFlex?'Bez godziny':esc(a.time||'Bez godziny')}</small></td><td><strong>${esc(a.task)}</strong>${a.order? `<small>Zlecenie: ${esc(a.order)}</small>`:''}</td><td>${esc(a.employee||'—')}</td><td><span class="office-delay ${n>=3?'critical':''}">${n} ${n===1?'dzień':n%10>=2&&n%10<=4&&!(n%100>=12&&n%100<=14)?'dni':'dni'}</span></td><td><div class="office-overdue-actions">${edit()?`<button type="button" data-edit="${esc(a.id)}">Edytuj</button><button type="button" data-complete-task="${esc(a.id)}">Wykonane</button>`:'—'}</div></td></tr>`}).join('')}
+   ${rows.map(a=>{const n=age(a.date);return `<tr><td class="office-overdue-date" data-label="Termin">${esc(label(a.date))}<small>${a.isFlex?'Bez godziny':esc(a.time||'Bez godziny')}</small></td><td data-label="Zadanie / dostawa"><strong>${esc(a.task)}</strong>${a.order? `<small>Zlecenie: ${esc(a.order)}</small>`:''}</td><td data-label="Osoba / firma">${esc(a.employee||'—')}</td><td data-label="Opóźnienie"><span class="office-delay ${n>=3?'critical':''}">${n} ${n===1?'dzień':n%10>=2&&n%10<=4&&!(n%100>=12&&n%100<=14)?'dni':'dni'}</span></td><td data-label="Akcje"><div class="office-overdue-actions">${edit()?`<button type="button" data-edit="${esc(a.id)}">Edytuj</button><button type="button" data-complete-task="${esc(a.id)}">Wykonane</button>`:'—'}</div></td></tr>`}).join('')}
    </tbody></table></div></section>`;
  };
  function render(){

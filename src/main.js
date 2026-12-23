@@ -1,21 +1,21 @@
 import {installInbox} from './parity-tools.js?v=firmowe-20261223-2';
 import { installPushSettings } from './push-settings.js?v=2.0.12';
-import { installReleaseNotice } from './releases.js?v=2.0.16';
-import { sharedSession } from './shared-session.js?v=firmowe-20261223-16';
+import { installReleaseNotice } from './releases.js?v=2.0.17';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-17';
 import { modules } from './modules.js';
 
 import { mountOnlineBobina } from './bobina-online.js?v=firmowe-20261223-11';
-import { mountGlobalAdmin } from './admin-online.js?v=firmowe-20261223-16';
-import { mountPakowanie } from './pakowanie.js?v=firmowe-20261223-16';
-import { mountKlejenie } from './klejenie.js?v=firmowe-20261223-16';
-import { mountKarta } from './karta.js?v=firmowe-20261223-16';
-import { mountAtm } from './atm.js?v=firmowe-20261223-16';
-import { mountPackingList } from './packing-list.js?v=firmowe-20261223-16';
-import { mountHarmonogram } from './harmonogram.js?v=firmowe-20261223-16';
+import { mountGlobalAdmin } from './admin-online.js?v=firmowe-20261223-17';
+import { mountPakowanie } from './pakowanie.js?v=firmowe-20261223-17';
+import { mountKlejenie } from './klejenie.js?v=firmowe-20261223-17';
+import { mountKarta } from './karta.js?v=firmowe-20261223-17';
+import { mountAtm } from './atm.js?v=firmowe-20261223-17';
+import { mountPackingList } from './packing-list.js?v=firmowe-20261223-17';
+import { mountHarmonogram } from './harmonogram.js?v=firmowe-20261223-17';
 import { mountDostawy } from './dostawy.js?v=firmowe-20261223-11';
-import { mountZamowienia } from './zamowienia.js?v=firmowe-20261223-16';
-import { mountTds } from './tds.js?v=firmowe-20261223-16';
-import { mountPpwr } from './ppwr.js?v=firmowe-20261223-16';
+import { mountZamowienia } from './zamowienia.js?v=firmowe-20261223-17';
+import { mountTds } from './tds.js?v=firmowe-20261223-17';
+import { mountPpwr } from './ppwr.js?v=firmowe-20261223-17';
 import { mountHala } from './hala.js?v=firmowe-20261223-13';
 import { DEMO_ROLE_KEY, getDemoRole, setDemoRole } from './demo-role.js';
 
@@ -110,9 +110,22 @@ function render() {
   else if (route === 'bobina-online' && moduleAllowed('bobina')) mountOnlineBobina(content);
 
   else { const module = modules.find(m => route === `modul/${m.id}`); if (module) renderModule(module); else { content.innerHTML = '<section class="panel empty-panel"><h1>Nie znaleziono strony</h1><a class="button" href="#/">Wróć do panelu</a></section>'; } }
-  document.body.classList.remove('menu-open'); menuToggle.setAttribute('aria-expanded', 'false');
+  closeMenu();
 }
-menuToggle.addEventListener('click', () => { const opened = document.body.classList.toggle('menu-open'); menuToggle.setAttribute('aria-expanded', String(opened)); });
+menuToggle.addEventListener('click', () => {
+  const opened=document.body.classList.toggle('menu-open');
+  menuToggle.setAttribute('aria-expanded',String(opened));
+  document.querySelector('#menuBackdrop').hidden=!opened;
+  if(opened)document.querySelector('#menuClose').focus();
+});
+document.addEventListener('click',event=>{
+  const push=document.querySelector('#push-settings');
+  if(push.open&&!push.contains(event.target))push.open=false;
+});
+document.addEventListener('keydown',event=>{
+  const push=document.querySelector('#push-settings');
+  if(event.key==='Escape'&&push.open){push.open=false;push.querySelector('summary').focus()}
+});
 rolePreview.value=getDemoRole();
 rolePreview.addEventListener('change',()=>{setDemoRole(rolePreview.value);render()});
 window.addEventListener('mes2-demo-role-changed',event=>{if(rolePreview&&event.detail?.role)rolePreview.value=event.detail.role;const route=location.hash.replace(/^#\/?/,'').replace(/\/$/,'');renderNav(route)});
@@ -123,6 +136,24 @@ content.innerHTML='<section class="panel">Sprawdzam sesję…</section>';
 sharedSession.initialize().then(m=>{if(m)setDemoRole(m.role);render()});
 
 
+// On small screens notification controls live in the navigation drawer.
+const shellMedia=matchMedia('(max-width: 850px)');
+const desktopTools=document.querySelector('#desktop-shell-tools');
+const mobileTools=document.querySelector('#mobile-shell-tools');
+const shellTools=[document.querySelector('#schedule-inbox'),document.querySelector('#push-settings')];
+function placeShellTools(){
+  const target=shellMedia.matches?mobileTools:desktopTools;
+  for(const tool of shellTools){if(tool.parentElement!==target){tool.open=false;target.append(tool)}}
+}
+placeShellTools();shellMedia.addEventListener('change',placeShellTools);
+const closeMenu=()=>{
+  document.body.classList.remove('menu-open');menuToggle.setAttribute('aria-expanded','false');
+  document.querySelector('#menuBackdrop').hidden=true;
+};
+document.querySelector('#menuClose').addEventListener('click',()=>{closeMenu();menuToggle.focus()});
+document.querySelector('#menuBackdrop').addEventListener('click',closeMenu);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('menu-open')){closeMenu();menuToggle.focus()}});
+navigation.addEventListener('click',e=>{if(e.target.closest('a'))closeMenu()});
 const refreshInbox=installInbox();
 sharedSession.initialize().then(()=>refreshInbox?.());
 

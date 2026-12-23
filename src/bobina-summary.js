@@ -1,4 +1,4 @@
-import { shiftGroups } from './bobina-shifts.js?v=firmowe-20261223-16';
+import { shiftGroups } from './bobina-shifts.js?v=firmowe-20261223-17';
 import { totalForOrder } from './bobina-reports.js';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>Number(v)||0;
