@@ -1,0 +1,11 @@
+{
+  "version": "2.0.12",
+  "notes": [
+    "Dodano instalację PWA i informację o nowej wersji."
+  ],
+  "androidVersionCode": 12,
+  "windowsVersion": "2.0.12",
+  "androidDownload": "",
+  "windowsDownload": "",
+  "pushPublicKey": "BBZ1NOJ91e3jhprnEr0gDW_mgOqt8s2fwSsZqjO0nh3hvIduoD2cj3mdPCNVGGKB1Fq3kVjI7KOHBKohCjcHvaw"
+}

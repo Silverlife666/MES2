@@ -1,4 +1,4 @@
-import { sharedSession } from './shared-session.js?v=firmowe-20261223-1';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-12';
 import { onlineStock } from './bobina-online-calcs.js?v=firmowe-20261223-1';
 const KEYS = {
   bobina: 'emburn-mes-2-demo-bobina-v1',

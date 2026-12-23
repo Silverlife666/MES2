@@ -1,4 +1,4 @@
-import { sharedSession } from './shared-session.js?v=firmowe-20261223-1';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-12';
 import { moduleHeading, bindModuleLogout } from './module-heading.js?v=firmowe-20261223-1';
 import { openDocumentStore, documentRecoveryMarkup } from './shared-document-store.js?v=firmowe-20261223-1';
 const STORE='mes2_tds_document_v1';

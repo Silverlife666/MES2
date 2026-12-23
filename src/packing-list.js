@@ -1,5 +1,5 @@
 import {myRabenHeaders,myRabenRow} from './packing-exports.js?v=firmowe-20261223-1';
-import { sharedSession } from './shared-session.js?v=firmowe-20261223-1';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-12';
 import { moduleHeading, bindModuleLogout } from './module-heading.js?v=firmowe-20261223-1';
 const recoveryByUser=new Map();
 const DEFAULT_SELLER = { name: 'Emburn tobacco s.c.', persons: 'D. Łączek, K. Łączek', street: 'Myśliwska 100', zip: '42-400', city: 'Zawiercie', nip: '649-222-19-15', email: 'info@emburn.pl', phone: '+48 664-934-424', eori: 'PL649222191500000', rex: 'PLREX390000224490' };

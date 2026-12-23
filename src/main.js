@@ -1,5 +1,7 @@
 import {installInbox} from './parity-tools.js?v=firmowe-20261223-2';
-import { sharedSession } from './shared-session.js?v=firmowe-20261223-1';
+import { installPushSettings } from './push-settings.js?v=2.0.12';
+import { installReleaseNotice } from './releases.js?v=2.0.12';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-12';
 import { modules } from './modules.js';
 
 import { mountOnlineBobina } from './bobina-online.js?v=firmowe-20261223-11';
@@ -123,3 +125,7 @@ sharedSession.initialize().then(m=>{if(m)setDemoRole(m.role);render()});
 
 const refreshInbox=installInbox();
 sharedSession.initialize().then(()=>refreshInbox?.());
+
+installReleaseNotice();
+
+installPushSettings();

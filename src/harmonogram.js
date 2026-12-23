@@ -1,4 +1,4 @@
-import { sharedSession } from './shared-session.js?v=firmowe-20261223-1';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-12';
 // Plan produkcji współdzielony w projekcie testowym Supabase.
 import { moduleHeading, bindModuleLogout } from './module-heading.js?v=firmowe-20261223-1';
 

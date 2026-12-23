@@ -1,4 +1,4 @@
-import { sharedSession } from './shared-session.js?v=firmowe-20261223-1';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-12';
 
 export function createPpwrStore(root,isCurrent){
  const client=sharedSession.client,canEdit=sharedSession.permissions.has('ppwr.document.edit');

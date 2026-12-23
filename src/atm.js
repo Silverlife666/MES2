@@ -1,4 +1,4 @@
-import { sharedSession } from './shared-session.js?v=firmowe-20261223-1';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-12';
 import { moduleHeading, bindModuleLogout } from './module-heading.js?v=firmowe-20261223-1';
 // ATM · Cięcie stosów — lokalny moduł demonstracyjny z importem archiwum 1.0.
 const KEY='emburn-mes-2-demo-atm-v1';

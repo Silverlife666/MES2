@@ -5,10 +5,10 @@ import { mountOnlineReports } from './bobina-online-reports.js?v=firmowe-2026122
 import { mountOnlineStock, partitionTestStock } from './bobina-online-stock.js?v=firmowe-20261223-1';
 import { shiftBounds } from './bobina-shifts.js?v=firmowe-20261223-1';
 import { mountOnlineShifts } from './bobina-online-shifts.js?v=firmowe-20261223-1';
-import { sharedSession } from './shared-session.js?v=firmowe-20261223-1';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-12';
 import { mountBobinaSettingsJson } from './bobina-settings-json.js';
 import { confirmAdminAction } from './admin-online.js?v=firmowe-20261223-1';
-import { createProductionAuth } from './auth-production.js?v=firmowe-20261223-10';
+import { createProductionAuth } from './auth-production.js?v=firmowe-20261223-120';
 import { productionProject } from './production-project.js';
 import { onlineState, onlineStock, detectOpenBobbins } from './bobina-online-calcs.js?v=firmowe-20261223-1';
 import { mountBobinaEntryEditor } from './bobina-entry-editor.js?v=firmowe-20261223-10';

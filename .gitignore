@@ -22,3 +22,11 @@ coverage/
 /private/
 .DS_Store
 Thumbs.db
+
+platform/android/.gradle/
+platform/android/**/build/
+platform/android/local.properties
+platform/windows/dist/
+*.p12
+*.jks
+*.keystore

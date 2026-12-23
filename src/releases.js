@@ -1,0 +1,47 @@
+const CURRENT='2.0.12';
+export function installReleaseNotice(){
+  const base=new URL('../',import.meta.url);
+  let busy=false,shown='',nativeShown=false;
+  async function check(){
+    if(busy||!navigator.onLine)return;
+    busy=true;
+    try{
+      const response=await fetch(new URL('release.json',base),{cache:'no-store'});
+      if(!response.ok)return;
+      const release=await response.json();
+      const android=/EmburnMES2-Android\/(\d+)/.exec(navigator.userAgent);
+      const params=new URLSearchParams(location.search);
+      const windows=params.get('mesClient')==='windows'?params.get('shellVersion'):null;
+      const versionParts=v=>String(v||'').split('.').map(Number);
+      const newer=(a,b)=>{const x=versionParts(a),y=versionParts(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false};
+      const native=android&&Number(release.androidVersionCode)>Number(android[1])?'android':windows&&newer(release.windowsVersion,windows)?'windows':'';
+      if(native&&!nativeShown){
+        nativeShown=true;
+        const box=document.createElement('section');box.className='release-notice';box.setAttribute('role','status');
+        const title=document.createElement('strong');title.textContent='Dostępna aktualizacja aplikacji '+(native==='android'?'Android':'Windows');box.append(title);
+        const url=release[native+'Download'];
+        if(typeof url==='string'&&url.startsWith('https://')){
+          const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';link.className='button';link.textContent='Pobierz instalator';box.append(link);
+        }else{const note=document.createElement('p');note.textContent='Poproś administratora o instalator z firmowego NAS.';box.append(note)}
+        const close=document.createElement('button');close.type='button';close.textContent='Później';close.onclick=()=>box.remove();box.append(close);document.body.append(box);
+      }
+      if(!release.version||release.version===CURRENT||shown===release.version)return;
+      shown=release.version;
+      const box=document.createElement('section');box.className='release-notice';box.setAttribute('role','status');
+      const title=document.createElement('strong');title.textContent='Dostępna aktualizacja · '+release.version;
+      const notes=document.createElement('p');notes.textContent=(release.notes||[]).join(' ');
+      const later=document.createElement('button');later.type='button';later.textContent='Później';later.onclick=()=>box.remove();
+      const update=document.createElement('button');update.type='button';update.className='button';update.textContent='Odśwież aplikację';
+      update.onclick=async()=>{
+        if(!confirm('Odświeżyć aplikację? Zapisz najpierw otwarte formularze.'))return;
+        const reg=await navigator.serviceWorker?.getRegistration(base.href);
+        if(reg?.waiting)reg.waiting.postMessage({type:'ACTIVATE'});
+        location.reload();
+      };
+      box.append(title,notes,later,update);document.body.append(box);
+    }catch{/* Kolejna próba po odzyskaniu połączenia. */}finally{busy=false}
+  }
+  if('serviceWorker' in navigator)navigator.serviceWorker.register(new URL('sw.js',base),{scope:base.pathname}).catch(()=>{});
+  addEventListener('online',check);document.addEventListener('visibilitychange',()=>{if(!document.hidden)void check()});
+  setInterval(check,300000);void check();
+}
