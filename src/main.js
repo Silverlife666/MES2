@@ -2,7 +2,7 @@ import {installInbox} from './parity-tools.js?v=firmowe-20261223-2';
 import { sharedSession } from './shared-session.js?v=firmowe-20261223-1';
 import { modules } from './modules.js';
 
-import { mountOnlineBobina } from './bobina-online.js?v=firmowe-20261223-1';
+import { mountOnlineBobina } from './bobina-online.js?v=firmowe-20261223-3';
 import { mountGlobalAdmin } from './admin-online.js?v=firmowe-20261223-1';
 import { mountPakowanie } from './pakowanie.js?v=firmowe-20261223-1';
 import { mountKlejenie } from './klejenie.js?v=firmowe-20261223-1';

@@ -178,3 +178,12 @@
 .inbox-list small{display:block;color:#60758d;margin-top:3px}
 .inbox-panel-actions{padding:10px 16px;background:#f7f9fc}
 @media(max-width:700px){#schedule-inbox .inbox-panel{position:fixed;top:68px;left:12px;right:12px;width:auto}.topbar{flex-wrap:wrap}}
+
+
+.bobina-order-group{margin:20px 0}
+.bobina-order-group h3{margin:0 0 10px}
+.bobina-order-group .table-wrap{overflow-x:auto}
+.bobina-order-group th{background:#173f6c;color:#fff}
+.bobina-order-group td{vertical-align:middle}
+.bobina-order-group .bobina-order-actions{display:flex;flex-wrap:wrap;gap:5px}
+.bobina-order-group .bobina-order-actions button{white-space:nowrap}
