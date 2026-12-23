@@ -23,3 +23,4 @@ Dane i uprawnienia są kontrolowane w Supabase. Publiczny hosting udostępnia pl
 ## Wydania
 
 Instrukcja instalacji i aktualizacji platform znajduje się w docs/platformy.md. Oznaczenia „test” w nazwach historycznych migracji zachowano dla identyfikowalności.
+Raport przejścia i stabilizacji opisano w docs/przejscie-2.0.md.
