@@ -1,24 +1,24 @@
 {
-  "version": "2.0.23",
+  "version": "2.0.24",
   "notes": [
-    "Czytelna tabela zmian Bobiny, pracownicy, statusy i edycja czasu pracy."
+    "Kolorowa historia wpisów produkcyjnych Bobiny."
   ],
-  "androidVersionCode": 20,
-  "windowsVersion": "2.0.21",
+  "androidVersionCode": 21,
+  "windowsVersion": "2.0.22",
   "androidDownload": "",
   "windowsDownload": "",
   "pushPublicKey": "BBZ1NOJ91e3jhprnEr0gDW_mgOqt8s2fwSsZqjO0nh3hvIduoD2cj3mdPCNVGGKB1Fq3kVjI7KOHBKohCjcHvaw",
   "androidPackage": {
-    "version": "2.0.24",
-    "versionCode": 20,
-    "path": "android/20/Emburn-MES2-Android.apk",
-    "sha256": "3821b5375a980d2783446c1411105edf50488c05a22ea838ba362d781fa0c120",
+    "version": "2.0.25",
+    "versionCode": 21,
+    "path": "android/21/Emburn-MES2-Android.apk",
+    "sha256": "dfe0dd992f40616fdb1e3961505dae417c21852aeac4f4bf74b5b437ce440c76",
     "size": 2166488
   },
   "windowsPackage": {
-    "version": "2.0.21",
-    "path": "windows/2.0.21/Emburn-MES2-Desktop-Setup.exe",
-    "sha256": "65b106704ea62fa988f17535d2457825a12e4374626fad6afefb4652f0a66f9b",
+    "version": "2.0.22",
+    "path": "windows/2.0.22/Emburn-MES2-Desktop-Setup.exe",
+    "sha256": "add0300a0b8eb6b5198f78a77d86eda34e432054e7f8b9f5fed2e86df0fad884",
     "size": 2443264
   }
 }
