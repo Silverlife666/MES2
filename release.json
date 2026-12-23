@@ -1,10 +1,10 @@
 {
-  "version": "2.0.29",
+  "version": "2.0.31",
   "notes": [
-    "E-Order i Box Paleta działają bez ramek w widokach MES."
+    "PC 2.0: aktualny interfejs, nowy ekran wyboru konta i moduły w najnowszym wydaniu."
   ],
   "androidVersionCode": 23,
-  "windowsVersion": "2.0.24",
+  "windowsVersion": "2.0.31",
   "androidDownload": "",
   "windowsDownload": "",
   "pushPublicKey": "BBZ1NOJ91e3jhprnEr0gDW_mgOqt8s2fwSsZqjO0nh3hvIduoD2cj3mdPCNVGGKB1Fq3kVjI7KOHBKohCjcHvaw",
@@ -16,9 +16,9 @@
     "size": 2166488
   },
   "windowsPackage": {
-    "version": "2.0.24",
-    "path": "windows/2.0.24/Emburn-MES2-Desktop-Setup.exe",
-    "sha256": "86b640965033758945d178d0126e2907da0f30c5d1b8e01f1d7776cab4eb508d",
-    "size": 2445312
+    "version": "2.0.31",
+    "path": "windows/2.0.31/Emburn-MES2-Desktop-Setup.exe",
+    "sha256": "61b45ca830e52a1ef4a3e2dff45e5c7fa53cad40f7381d3c0320fa4c48ef154c",
+    "size": 2296320
   }
 }
