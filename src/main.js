@@ -1,11 +1,12 @@
+import {installProductionResponsive} from './production-responsive.js?v=production-layout-1';
 import {installInbox} from './parity-tools.js?v=firmowe-20261223-2';
 import { installPushSettings } from './push-settings.js?v=2.0.12';
-import { installReleaseNotice } from './releases.js?v=2.0.25';
+import { installReleaseNotice } from './releases.js?v=2.0.26';
 import { sharedSession } from './shared-session.js?v=firmowe-20261223-18';
 import { modules } from './modules.js';
 import { mountWorkspace } from './workspace-modules.js';
 
-import { mountOnlineBobina } from './bobina-online.js?v=history-status-1';
+import { mountOnlineBobina } from './bobina-online.js?v=production-layout-1';
 import { mountGlobalAdmin } from './admin-online.js?v=firmowe-20261223-18';
 import { mountPakowanie } from './pakowanie.js?v=firmowe-20261223-18';
 import { mountKlejenie } from './klejenie.js?v=firmowe-20261223-18';
@@ -21,6 +22,7 @@ import { mountHala } from './hala.js?v=firmowe-20261223-13';
 import { DEMO_ROLE_KEY, getDemoRole, setDemoRole } from './demo-role.js';
 
 const content = document.querySelector('#content');
+installProductionResponsive(content);
 const navigation = document.querySelector('#navigation');
 const menuToggle = document.querySelector('#menuToggle');
 const rolePreview = document.querySelector('#globalRolePreview');
@@ -96,12 +98,16 @@ function render() {
   rolePreview.closest('.global-role-preview').hidden=true;
   const account=document.querySelector('#session-account');
   if(account){account.hidden=!sharedSession.member;account.querySelector('span').textContent=sharedSession.member?.email||sharedSession.member?.id||''}
-  if(!sharedSession.member){navigation.innerHTML='';content.innerHTML='<section class="panel session-login"><div class="eyebrow">EMBURN MES 2.0</div><h1>Logowanie</h1><p>Zaloguj się raz, aby korzystać z dostępnych modułów.</p><form id="session-login" class="demo-form"><label>E-mail<input name="email" type="email" autocomplete="username" required></label><label>Hasło<input name="password" type="password" autocomplete="current-password" required></label><button class="button">Zaloguj</button></form><p id="session-status" role="status"></p></section>';
+  if(!sharedSession.member){navigation.innerHTML='';content.innerHTML='<section class="panel session-login"><div class="eyebrow">EMBURN MES 2.0</div><h1>Logowanie</h1><p>Zaloguj się raz, aby korzystać z dostępnych modułów.</p><form id="session-login" class="demo-form"><label>E-mail<input name="email" type="email" list="mes-login-accounts" autocomplete="username" required></label><label>Hasło<input name="password" type="password" autocomplete="current-password" required></label><button class="button">Zaloguj</button></form><p id="session-status" role="status"></p></section>';
+    const loginForm=content.querySelector('#session-login'),accounts=document.createElement('datalist');accounts.id='mes-login-accounts';
+    try{for(const email of JSON.parse(localStorage.getItem('mes2-login-emails')||'[]')){const option=document.createElement('option');option.value=email;accounts.append(option)}}catch{}
+    loginForm.append(accounts);
     content.querySelector('#session-login').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget),status=content.querySelector('#session-status');try{const m=await sharedSession.signIn(String(f.get('email')),String(f.get('password')));setDemoRole(m.role);render();refreshInbox?.()}catch(err){status.textContent=err.message}};return;
   }
   const route = location.hash.replace(/^#\/?/, '').replace(/\/$/, '');
   if(rolePreview)rolePreview.value=sharedSession.member.role;
-  content.classList.toggle('document-wide', ['modul/packing-list','modul/zamowienia','modul/tds'].includes(route));
+  content.classList.toggle('document-wide', ['modul/packing-list','modul/zamowienia','modul/tds','modul/bobina','modul/pakowanie','modul/klejenie','bobina-online'].includes(route));
+  content.classList.toggle('production-wide', ['modul/bobina','modul/pakowanie','modul/klejenie','bobina-online'].includes(route));
   if (route !== 'modul/ppwr') {
     content.style.maxWidth = '';
     content.style.width = '';

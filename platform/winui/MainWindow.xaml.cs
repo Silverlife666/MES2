@@ -163,7 +163,14 @@ public sealed partial class MainWindow : Window
         box.Children.Add(Text("DOSTĘP DO SYSTEMU",11,true,Blue));
         box.Children.Add(Text("Logowanie",32,true));
         box.Children.Add(Text("Użyj swojego konta firmowego.",15,false,Muted));
-        var email=new TextBox { Header="E-mail",PlaceholderText="adres@firma.pl",CornerRadius=new CornerRadius(8) };
+        var email=new ComboBox { Header="E-mail",PlaceholderText="adres@firma.pl",IsEditable=true,
+            HorizontalAlignment=HorizontalAlignment.Stretch,CornerRadius=new CornerRadius(8) };
+        string directoryFile=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Emburn","MES3","login-emails.json");
+        try {
+            if(File.Exists(directoryFile))
+                foreach(string address in System.Text.Json.JsonSerializer.Deserialize<string[]>(File.ReadAllText(directoryFile))??Array.Empty<string>())
+                    email.Items.Add(address);
+        } catch { }
         var pass=new PasswordBox { Header="Hasło",PlaceholderText="Wpisz hasło",CornerRadius=new CornerRadius(8) };
         var button=new Button { Content="Zaloguj się",HorizontalAlignment=HorizontalAlignment.Stretch,MinHeight=40,
             Style=(Style)Application.Current.Resources["AccentButtonStyle"],CornerRadius=new CornerRadius(8) };
@@ -178,6 +185,17 @@ public sealed partial class MainWindow : Window
             button.IsEnabled=false; status.Text="Logowanie…";
             try {
                 await client.SignIn(email.Text,pass.Password);
+                // Tylko administrator może odczytać pełną listę kont.
+                try {
+                    if(client.Role=="admin") {
+                        var directory=await client.Rpc("mes2_admin_permissions") as System.Text.Json.Nodes.JsonObject;
+                        var addresses=(directory?["users"] as System.Text.Json.Nodes.JsonArray ?? new())
+                            .OfType<System.Text.Json.Nodes.JsonObject>().Select(u=>u["email"]?.ToString())
+                            .Where(s=>!string.IsNullOrWhiteSpace(s)).Distinct().OrderBy(s=>s).ToArray();
+                        Directory.CreateDirectory(Path.GetDirectoryName(directoryFile)!);
+                        File.WriteAllText(directoryFile,System.Text.Json.JsonSerializer.Serialize(addresses));
+                    }
+                } catch { }
                 Sidebar.Visibility=Visibility.Visible; Body.Children[0].Visibility=Visibility.Visible;
                 Root.ColumnDefinitions[0].Width=new GridLength(252);
                 Account.Text=client.Email+" · "+RoleName(client.Role);

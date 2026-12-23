@@ -53,6 +53,7 @@ export function mountGlobalAdmin(root) {
     try { data=await api.request('rpc/mes2_admin_permissions',{method:'POST',body:{}}); }
     catch(error){const missing=error.message.includes('(404)'),heading=missing?'Brakuje migracji globalnych uprawnień.':'Nie udało się wczytać ustawień administracyjnych.';root.innerHTML=`<div class="page-heading"><div><div class="eyebrow">ZARZĄDZANIE</div><h1>Użytkownicy i uprawnienia</h1></div><span class="pill">Test Supabase</span></div>${missing?'<div class="warning"><strong>Brakuje migracji globalnych uprawnień.</strong> Zastosuj <code>backend/011-global-permissions-test.sql</code> wyłącznie w odizolowanym projekcie testowym, a potem odśwież stronę.</div>':''}<section class="panel"><p><strong>${esc(heading)}</strong></p><p>${esc(error.message)}</p><button class="button" id="admin-logout">Wyloguj</button></section>`;
 root.querySelector('#admin-logout').onclick=async()=>{await sharedSession.signOut();actor=null;login('Wylogowano.')};return}
+    try{localStorage.setItem('mes2-login-emails',JSON.stringify((data.users||[]).map(u=>u.email).filter(Boolean).sort()))}catch{}
     const catalog=data.catalog||[], roles=Object.fromEntries((data.roles||[]).map(r=>[r.role,r.permissions||{}]));
     try{localStorage.setItem('mes2-demo-role-preview-rbac-v1',JSON.stringify({catalog,roles}))}catch{}
     const newAdminCatalogReady=catalog.some(p=>p.key==='atm.entry.add'&&p.module==='atm');

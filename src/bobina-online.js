@@ -172,6 +172,9 @@ ${canSeeSummary?`${renderBobinaSummary(state,ordersLatest,prefs)}`:''}${canSeeSu
  };
  const orderRows=[...container.querySelectorAll('#order-list tr[data-order-row]')].filter(x=>x.querySelector('[data-update-order]'));
  mountBatchSelection(container.querySelector('[data-online-panel="orders"]'),orderRows,r=>r.querySelector('[data-update-order]').dataset.updateOrder,[...(canManageOrders?[{kind:'order-close',label:'Zamknij zaznaczone'},{kind:'order-open',label:'Otwórz zaznaczone'},{kind:'order-due',label:'Zmień terminy'},{kind:'order-delete',label:'Usuń zaznaczone'}]:[])],batch);
+ const entryPanel=container.querySelector('[data-online-panel="entry"]');
+ const newEntry=entryPanel?.querySelector('.bobina-entry-card');
+ if(newEntry)entryPanel.querySelector('.online-list-tools')?.before(newEntry);
  const entryRows=[...container.querySelectorAll('#entry-list tr[data-entry-date]')];
  mountBatchSelection(container.querySelector('[data-online-panel="entry"]'),entryRows,r=>r.querySelector('[data-edit-entry],[data-delete-entry]')?.dataset.editEntry||r.querySelector('[data-delete-entry]')?.dataset.deleteEntry,[...(canManageEntries?[{kind:'finish',label:'Zakończ zaznaczone bobiny'}]:[]),...(canDeleteEntries?[{kind:'entry-delete',label:'Usuń zaznaczone wpisy'}]:[])],batch);
  container.querySelectorAll('[data-close-remnant]').forEach(button=>button.addEventListener('click',()=>batch({kind:'finish',label:'Spisz resztki bobin'},[button.dataset.closeRemnant])));

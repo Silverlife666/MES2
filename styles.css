@@ -318,3 +318,18 @@
 
 .history-status.resumed{background:#e2e8ff;color:#344a99}
 .history-status.open{background:#ffedc7;color:#854b00}
+.production-wide .online-panel,.production-wide .packing-content,.production-wide .glue-content{min-width:0;width:100%}
+.production-wide .bobina-entry-card{margin:16px 0 24px}
+@media(max-width:760px){
+ #content.production-wide{padding:10px 8px 26px}
+ .production-wide .table-wrap,.production-wide .packing-table-wrap,.production-wide .bobina-history-wrap{overflow:visible;max-width:100%;border:0}
+ .production-wide table{display:block;width:100%;min-width:0!important;border:0}
+ .production-wide table thead{display:none}
+ .production-wide table tbody{display:grid;gap:10px}
+ .production-wide table tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;padding:12px;border:1px solid #cbd9e7;border-radius:10px;background:#f7faff}
+ .production-wide table tbody td,.production-wide table tbody th{display:block;min-width:0;border:0;padding:0;white-space:normal;overflow-wrap:anywhere;text-align:left;background:transparent}
+ .production-wide table tbody td::before{content:attr(data-label);display:block;font-size:10px;font-weight:700;color:#526b86;margin-bottom:3px}
+ .production-wide table tbody tr[hidden]{display:none!important}
+ .production-wide table .history-actions{flex-wrap:wrap}
+ .production-wide .online-entry-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

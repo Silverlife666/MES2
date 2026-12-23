@@ -1,24 +1,24 @@
 {
-  "version": "2.0.25",
+  "version": "2.0.26",
   "notes": [
-    "Historia Bobiny rozróżnia wpisy wznowione i otwarte."
+    "Szersze etapy produkcji, widok mobilny i kolejność formularzy."
   ],
-  "androidVersionCode": 22,
-  "windowsVersion": "2.0.23",
+  "androidVersionCode": 23,
+  "windowsVersion": "2.0.24",
   "androidDownload": "",
   "windowsDownload": "",
   "pushPublicKey": "BBZ1NOJ91e3jhprnEr0gDW_mgOqt8s2fwSsZqjO0nh3hvIduoD2cj3mdPCNVGGKB1Fq3kVjI7KOHBKohCjcHvaw",
   "androidPackage": {
-    "version": "2.0.26",
-    "versionCode": 22,
-    "path": "android/22/Emburn-MES2-Android.apk",
-    "sha256": "0e5303f41e132cc725a310282d961106ad2db0c2a97d03ce3b9467b924ff6dc6",
+    "version": "2.0.27",
+    "versionCode": 23,
+    "path": "android/23/Emburn-MES2-Android.apk",
+    "sha256": "d72159e8f61198295605d4fee2277d5bd9466d1c9ef1d56b461c338fbfa8c1f8",
     "size": 2166488
   },
   "windowsPackage": {
-    "version": "2.0.23",
-    "path": "windows/2.0.23/Emburn-MES2-Desktop-Setup.exe",
-    "sha256": "b5770084d3f720128caf936f07968cc3cc53b9e18b82c78c793b813265d92e19",
-    "size": 2444288
+    "version": "2.0.24",
+    "path": "windows/2.0.24/Emburn-MES2-Desktop-Setup.exe",
+    "sha256": "86b640965033758945d178d0126e2907da0f30c5d1b8e01f1d7776cab4eb508d",
+    "size": 2445312
   }
 }
