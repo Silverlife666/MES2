@@ -18,7 +18,7 @@ work = Path(tempfile.mkdtemp(prefix="build-", dir=here))
 payload = work / "payload"
 assets = payload / "assets"
 assets.mkdir(parents=True)
-for name in ["index.html", "styles.css", "office.css", "office-status.css", "manifest.webmanifest", "release.json"]:
+for name in ["index.html", "styles.css", "mobile-shell.css", "office.css", "office-status.css", "manifest.webmanifest", "release.json"]:
     shutil.copy2(source / name, assets / name)
 for name in ["src", "vendor", "icons"]:
     shutil.copytree(source / name, assets / name)
