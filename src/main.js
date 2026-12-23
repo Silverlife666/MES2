@@ -1,20 +1,20 @@
-import {installInbox} from './parity-tools.js?v=parity-65';
-import { sharedSession } from './shared-session.js?v=parity-65';
+import {installInbox} from './parity-tools.js?v=firmowe-20261223-1';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-1';
 import { modules } from './modules.js';
-import { mountBobina } from './bobina.js?v=demo-web-20261222-10';
-import { mountOnlineBobina } from './bobina-online.js?v=parity-65';
-import { mountGlobalAdmin } from './admin-online.js?v=parity-65';
-import { mountPakowanie } from './pakowanie.js?v=parity-65';
-import { mountKlejenie } from './klejenie.js?v=parity-65';
-import { mountKarta } from './karta.js?v=parity-65';
-import { mountAtm } from './atm.js?v=parity-65';
-import { mountPackingList } from './packing-list.js?v=parity-65';
-import { mountHarmonogram } from './harmonogram.js?v=parity-65';
-import { mountDostawy } from './dostawy.js?v=parity-65';
-import { mountZamowienia } from './zamowienia.js?v=parity-65';
-import { mountTds } from './tds.js?v=parity-65';
-import { mountPpwr } from './ppwr.js?v=parity-65';
-import { mountHala } from './hala.js?v=parity-65';
+
+import { mountOnlineBobina } from './bobina-online.js?v=firmowe-20261223-1';
+import { mountGlobalAdmin } from './admin-online.js?v=firmowe-20261223-1';
+import { mountPakowanie } from './pakowanie.js?v=firmowe-20261223-1';
+import { mountKlejenie } from './klejenie.js?v=firmowe-20261223-1';
+import { mountKarta } from './karta.js?v=firmowe-20261223-1';
+import { mountAtm } from './atm.js?v=firmowe-20261223-1';
+import { mountPackingList } from './packing-list.js?v=firmowe-20261223-1';
+import { mountHarmonogram } from './harmonogram.js?v=firmowe-20261223-1';
+import { mountDostawy } from './dostawy.js?v=firmowe-20261223-1';
+import { mountZamowienia } from './zamowienia.js?v=firmowe-20261223-1';
+import { mountTds } from './tds.js?v=firmowe-20261223-1';
+import { mountPpwr } from './ppwr.js?v=firmowe-20261223-1';
+import { mountHala } from './hala.js?v=firmowe-20261223-1';
 import { DEMO_ROLE_KEY, getDemoRole, setDemoRole } from './demo-role.js';
 
 const content = document.querySelector('#content');
@@ -34,7 +34,7 @@ function renderNav(route) {
 }
 function renderHome() {
   const visible=modules.filter(m=>moduleAllowed(m.id)),groups=[...new Set(visible.map(m=>m.group))],role=sharedSession.member?.role;
-  content.innerHTML = `<div class="page-heading"><div><div class="eyebrow">PANEL GŁÓWNY</div><h1>Witaj w Emburn MES</h1><p>Zalogowano jako: ${role==='admin'?'Administrator':role==='owner'?'Właściciel':'Operator'}. Wybierz dostępny obszar pracy.</p></div><div class="environment"><span class="dot"></span> Tryb demonstracyjny</div></div><section class="intro"><div><span class="intro-label">SYSTEM 2.0</span><h2>Wszystko w jednym miejscu</h2><p>Wspólny punkt dostępu do produkcji, planowania i dokumentów.</p></div><span class="intro-mark" aria-hidden="true">E</span></section><div class="section-heading"><div><h2>Obszary pracy</h2><p>Widok ograniczony do modułów dostępnych dla wybranej roli.</p></div><span>${visible.length} modułów</span></div>${groups.map(group => `<section class="module-group"><h3>${escapeHtml(group)}</h3><div class="cards">${visible.filter(m => m.group === group).map(m => `<a class="card" href="#/modul/${m.id}"><span class="card-icon">${m.icon}</span><span class="card-body"><strong>${escapeHtml(moduleName(m))}</strong><small>${escapeHtml(m.description)}</small></span><span class="arrow">→</span></a>`).join('')}</div></section>`).join('')}`;
+  content.innerHTML = `<div class="page-heading"><div><div class="eyebrow">PANEL GŁÓWNY</div><h1>Witaj w Emburn MES</h1><p>Zalogowano jako: ${role==='admin'?'Administrator':role==='owner'?'Właściciel':'Operator'}. Wybierz dostępny obszar pracy.</p></div><div class="environment"><span class="dot"></span> Środowisko firmowe</div></div><section class="intro"><div><span class="intro-label">SYSTEM 2.0</span><h2>Wszystko w jednym miejscu</h2><p>Wspólny punkt dostępu do produkcji, planowania i dokumentów.</p></div><span class="intro-mark" aria-hidden="true">E</span></section><div class="section-heading"><div><h2>Obszary pracy</h2><p>Widok ograniczony do modułów dostępnych dla wybranej roli.</p></div><span>${visible.length} modułów</span></div>${groups.map(group => `<section class="module-group"><h3>${escapeHtml(group)}</h3><div class="cards">${visible.filter(m => m.group === group).map(m => `<a class="card" href="#/modul/${m.id}"><span class="card-icon">${m.icon}</span><span class="card-body"><strong>${escapeHtml(moduleName(m))}</strong><small>${escapeHtml(m.description)}</small></span><span class="arrow">→</span></a>`).join('')}</div></section>`).join('')}`;
 }
 function renderModule(module) {
   if(!moduleAllowed(module.id)){content.innerHTML=`<section class="panel empty-panel"><div class="eyebrow">PODGLĄD DEMO</div><h1>Brak dostępu do modułu</h1><p>Rola ${getDemoRole()==='owner'?'Właściciel':'Operator'} nie ma włączonego dostępu do ${escapeHtml(moduleName(module))} w ustawieniach testowych.</p><a class="button" href="#/">Wróć do panelu</a></section>`;return}
@@ -106,7 +106,7 @@ function render() {
   else if (route === 'administracja' && sharedSession.member.role==='admin') mountGlobalAdmin(content);
   else if (route === 'administracja') content.innerHTML='<section class="panel empty-panel"><div class="eyebrow">PODGLĄD DEMO</div><h1>Administracja dostępna dla Administratora</h1><p>Zaloguj się kontem administratora w panelu głównym.</p></section>';
   else if (route === 'bobina-online' && moduleAllowed('bobina')) mountOnlineBobina(content);
-  else if (route === 'bobina-demo' && sharedSession.member.role==='admin') mountBobina(content);
+
   else { const module = modules.find(m => route === `modul/${m.id}`); if (module) renderModule(module); else { content.innerHTML = '<section class="panel empty-panel"><h1>Nie znaleziono strony</h1><a class="button" href="#/">Wróć do panelu</a></section>'; } }
   document.body.classList.remove('menu-open'); menuToggle.setAttribute('aria-expanded', 'false');
 }

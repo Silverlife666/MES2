@@ -1,5 +1,5 @@
-import { sharedSession } from './shared-session.js?v=parity-65';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=parity-65';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-1';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=firmowe-20261223-1';
 // ATM · Cięcie stosów — lokalny moduł demonstracyjny z importem archiwum 1.0.
 const KEY='emburn-mes-2-demo-atm-v1';
 const FORMAT='system-zarzadzania-produkcja/work-settlement-archive';
@@ -14,7 +14,7 @@ export async function mountAtm(root){
  let state,saved,saving=false;
  root.innerHTML='<section class="panel">Wczytywanie ATM ze wspólnej bazy…</section>';
  async function load(){
-   const snap=await sharedSession.client.request('rpc/mes2_test_atm_snapshot',{method:'POST',body:{}});
+   const snap=await sharedSession.client.request('rpc/mes2_atm_snapshot',{method:'POST',body:{}});
    state={...structuredClone(defaults),entries:snap.entries||[],changeovers:snap.changeovers||[],log:snap.log||[],config:{...structuredClone(defaults.config),...snap.config}};
    saved=structuredClone(state);
  }
@@ -33,7 +33,7 @@ export async function mountAtm(root){
    if(JSON.stringify(state.config)!==JSON.stringify(saved.config))changes.push({op:'config',data:state.config});
    if(!changes.length)return true;
    saving=true;root.inert=true;
-   void (async()=>{try{await sharedSession.client.request('rpc/mes2_test_atm_apply',{method:'POST',body:{p_changes:changes}});await load();render();status('Zapisano w bazie testowej.')}
+   void (async()=>{try{await sharedSession.client.request('rpc/mes2_atm_apply',{method:'POST',body:{p_changes:changes}});await load();render();status('Zapisano w bazie testowej.')}
    catch(e){try{await load()}catch{state=structuredClone(saved)}render();status('Nie udało się potwierdzić zapisu. '+e.message)}
    finally{saving=false;dirty=false;root.inert=false}})();
    return true

@@ -1,6 +1,6 @@
-import {myRabenHeaders,myRabenRow} from './packing-exports.js?v=parity-65';
-import { sharedSession } from './shared-session.js?v=parity-65';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=parity-65';
+import {myRabenHeaders,myRabenRow} from './packing-exports.js?v=firmowe-20261223-1';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-1';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=firmowe-20261223-1';
 const recoveryByUser=new Map();
 const DEFAULT_SELLER = { name: 'Emburn tobacco s.c.', persons: 'D. Łączek, K. Łączek', street: 'Myśliwska 100', zip: '42-400', city: 'Zawiercie', nip: '649-222-19-15', email: 'info@emburn.pl', phone: '+48 664-934-424', eori: 'PL649222191500000', rex: 'PLREX390000224490' };
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -26,7 +26,7 @@ export async function mountPackingList(root) {
     state={docs:x.shared.docs,dict:x.shared.dict,seller:sharedSeller||{...DEFAULT_SELLER},cap:n(x.shared.cap),current:x.draft||baseDoc()};
     doc=state.current;baselineShared=JSON.stringify(sharedData());baselineDraft=JSON.stringify(x.draft||null);
   }
-  async function load(){hydrate(await client.request('rpc/mes2_test_packing_list_snapshot',{method:'POST',body:{}}))}
+  async function load(){hydrate(await client.request('rpc/mes2_packing_list_snapshot',{method:'POST',body:{}}))}
   function status(){
     if(!current())return;
     const el=root.querySelector('#packing-list-save-status');
@@ -41,7 +41,7 @@ export async function mountPackingList(root) {
     const shared=sharedJson!==baselineShared?JSON.parse(sharedJson):null;
     if(!draft&&!shared){busy=false;status();return}
     try{
-      const result=await client.request('rpc/mes2_test_packing_list_save',{method:'POST',body:{p_draft:draft,p_shared:shared,p_draft_version:draftVersion,p_shared_version:sharedVersion}});
+      const result=await client.request('rpc/mes2_packing_list_save',{method:'POST',body:{p_draft:draft,p_shared:shared,p_draft_version:draftVersion,p_shared_version:sharedVersion}});
       if(draft)draftVersion=result.draft_version;if(shared)sharedVersion=result.shared_version;
       if(draft)baselineDraft=draftJson;if(shared)baselineShared=sharedJson;
     }catch(error){blocked=true;pending=true;recoveryByUser.set(userId,{current:structuredClone(doc),...structuredClone(sharedData())});flash='Nie zapisano zmian: '+error.message;if(current()){const msg=root.querySelector('.packing-status');if(msg)msg.textContent=flash}}
@@ -180,7 +180,7 @@ export async function mountPackingList(root) {
     if(!current()){if(!pending&&!busy&&!blocked){clearInterval(lifecycle);clearInterval(cleanup);window.removeEventListener('beforeunload',beforeUnload)}return}
     if(refreshing||pending||busy||blocked||editItem||invoiceImport||root.contains(document.activeElement)||document.hidden)return;
     refreshing=true;
-    try{const x=await client.request('rpc/mes2_test_packing_list_snapshot',{method:'POST',body:{}});
+    try{const x=await client.request('rpc/mes2_packing_list_snapshot',{method:'POST',body:{}});
       if(current()&&!pending&&!busy&&!blocked&&!root.contains(document.activeElement)&&(x.shared_version!==sharedVersion||x.draft_version!==draftVersion)){hydrate(x);render()}
     }catch{}finally{refreshing=false}
   },30000);

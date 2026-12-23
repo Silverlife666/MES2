@@ -1,6 +1,6 @@
-import { installProductionRefresh } from './auto-refresh.js?v=parity-65';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=parity-65';
-import { sharedSession } from './shared-session.js?v=parity-65';
+import { installProductionRefresh } from './auto-refresh.js?v=firmowe-20261223-1';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=firmowe-20261223-1';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-1';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const id = () => globalThis.crypto?.randomUUID?.() || `p-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 const today = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
@@ -17,8 +17,8 @@ export async function mountPakowanie(container) {
   const client=sharedSession.client,role=sharedSession.member?.role,can=key=>role==='admin'||sharedSession.permissions.has(key);
   let state,bobina={orders:[],entries:[]},tab='orders',selectedOrderId='',saving=false;
   async function load(){
-    const snap=await client.request('rpc/mes2_test_packing_snapshot',{method:'POST',body:{}});
-    const plans=can('pakowanie.orders.view')?await client.request('rpc/mes2_test_packing_plan',{method:'POST',body:{}}):{};
+    const snap=await client.request('rpc/mes2_packing_snapshot',{method:'POST',body:{}});
+    const plans=can('pakowanie.orders.view')?await client.request('rpc/mes2_packing_plan',{method:'POST',body:{}}):{};
     bobina={plans,orders:snap.orders||[],entries:(snap.orders||[]).map(o=>({orderId:o.id,produced:o.produced,paper:o.paper}))};
     state={...structuredClone(defaults),entries:snap.entries||[],corrections:snap.corrections||[],log:snap.log||[],balances:snap.balances||{},importIds:snap.importIds||[],config:{...defaults.config,...snap.config}};
     if(!state.config.employees?.length||state.config.employees.length===1&&state.config.employees[0]==='Operator')state.config.employees=[sharedSession.member?.email||'Operator'];
@@ -40,7 +40,7 @@ export async function mountPakowanie(container) {
     for(const e of next.entries)for(const f of ['packed','shortage'])apply(e.orderId,f,Number(e[f])||0);
     for(const c of next.corrections)if(!before.corrections.some(x=>x.id===c.id))apply(c.orderId,c.field,Number(c.delta)||0);
     state={...next,balances};saving=true;
-    (async()=>{try{await client.request('rpc/mes2_test_packing_apply',{method:'POST',body:{p_changes:changes}});await load();saving=false;if(container.isConnected){draw();status('Zapisano w bazie testowej.')}}catch(e){try{await load()}catch{state=before}saving=false;if(container.isConnected){draw();status('Zapis nie powiódł się: '+e.message)}}})();
+    (async()=>{try{await client.request('rpc/mes2_packing_apply',{method:'POST',body:{p_changes:changes}});await load();saving=false;if(container.isConnected){draw();status('Zapisano w bazie testowej.')}}catch(e){try{await load()}catch{state=before}saving=false;if(container.isConnected){draw();status('Zapis nie powiódł się: '+e.message)}}})();
     return true;
   }
   function status(message){const el=container.querySelector('#packing-status');if(el)el.textContent=message;}

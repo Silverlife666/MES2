@@ -1,6 +1,6 @@
-import { installProductionRefresh } from './auto-refresh.js?v=parity-65';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=parity-65';
-import { sharedSession } from './shared-session.js?v=parity-65';
+import { installProductionRefresh } from './auto-refresh.js?v=firmowe-20261223-1';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=firmowe-20261223-1';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-1';
 // Klejenie 2.0 — etap 3, lokalny moduł demonstracyjny.
 const KEY='emburn-mes-2-demo-klejenie-v1';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -16,7 +16,7 @@ export async function mountKlejenie(root){
   let upstreamData={orders:[]},state,tab='orders',saving=false,viewFrom=String(today().slice(0,8))+'01',viewTo=today();
   root.innerHTML='<section class="panel">Wczytywanie Klejenia ze wspólnej bazy…</section>';
   async function load(){
-    const snap=await sharedSession.client.request('rpc/mes2_test_glue_snapshot',{method:'POST',body:{}});
+    const snap=await sharedSession.client.request('rpc/mes2_glue_snapshot',{method:'POST',body:{}});
     upstreamData=snap;
     state={...structuredClone(defaults),entries:snap.entries||[],corrections:snap.corrections||[],log:snap.log||[],config:{...defaults.config,...snap.config}};
   }
@@ -26,7 +26,7 @@ export async function mountKlejenie(root){
     if(saving||!changes.length)return;
     saving=true;
     try{
-      await sharedSession.client.request('rpc/mes2_test_glue_apply',{method:'POST',body:{p_changes:changes}});
+      await sharedSession.client.request('rpc/mes2_glue_apply',{method:'POST',body:{p_changes:changes}});
       await load();draw();status(action+' · zapisano w bazie testowej.');
     }catch(error){status('Nie udało się potwierdzić zapisu. Odśwież dane przed ponowieniem. '+error.message)}
     finally{saving=false}
@@ -200,7 +200,7 @@ export async function mountKlejenie(root){
   async function exportSummaryPdf(range,full=false){
     const Pdf=window.jspdf?.jsPDF;if(!Pdf){status('Nie załadowała się lokalna biblioteka PDF.');return}
     try{
-      const history=full?await sharedSession.client.request('rpc/mes2_test_order_report',{method:'POST',body:{p_order:range.order,p_from:range.from,p_to:range.to}}):null;
+      const history=full?await sharedSession.client.request('rpc/mes2_order_report',{method:'POST',body:{p_order:range.order,p_from:range.from,p_to:range.to}}):null;
       const es=reportEntries(range),os=model().filter(o=>!range.order||o.id===range.order),doc=new Pdf({orientation:'landscape',unit:'mm',format:'a4'}),W=297,H=210,M=12,navy=[21,56,97],muted=[100,120,143],line=[206,219,233];
       const response=await fetch('./vendor/bobina-font.ttf');if(!response.ok)throw Error('Nie udało się załadować polskiej czcionki raportu.');const bytes=new Uint8Array(await response.arrayBuffer());let binary='';for(const b of bytes)binary+=String.fromCharCode(b);doc.addFileToVFS('klejenie.ttf',btoa(binary));doc.addFont('klejenie.ttf','Klejenie','normal');
       let y=30;const set=(size=7,color=navy)=>{doc.setFont('Klejenie','normal');doc.setFontSize(size);doc.setTextColor(...color)},fmt=v=>Number(v||0).toLocaleString('pl-PL',{maximumFractionDigits:1}),date=s=>String(s||'').split('-').reverse().join('.');

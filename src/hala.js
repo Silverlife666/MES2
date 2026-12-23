@@ -1,5 +1,5 @@
-import { sharedSession } from './shared-session.js?v=parity-65';
-import { onlineStock } from './bobina-online-calcs.js?v=remnants-24';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-1';
+import { onlineStock } from './bobina-online-calcs.js?v=firmowe-20261223-1';
 const KEYS = {
   bobina: 'emburn-mes-2-demo-bobina-v1',
   pakowanie: 'emburn-mes-2-demo-pakowanie-v1',
@@ -26,7 +26,7 @@ export function mountHala(container) {
     if(loading||saving)return;
     loading=true;
     try{
-      const snap=await sharedSession.client.request('rpc/mes2_test_hall_snapshot',{method:'POST',body:{}});
+      const snap=await sharedSession.client.request('rpc/mes2_hall_snapshot',{method:'POST',body:{}});
       const orders=(snap.orders||[]).map(o=>({...o,wip1:Number(o.roll)-Number(o.packed)-Number(o.shortage),wip2:Number(o.packed)-Number(o.glued),corrections:[]}));
       data={orders,bEntries:snap.bobina||[],pEntries:snap.packing||[],gEntries:snap.glue||[],stock:snap.stock||[],stockWastePct:Number(snap.stockWastePct)||0};
       inv=Object.fromEntries((snap.inventory||[]).map(i=>[i.orderId+'|'+i.stage,i]));
@@ -66,7 +66,7 @@ export function mountHala(container) {
   async function saveCount(order,stage,count){
     if(saving||loading)return;
     saving=true;
-    try{await sharedSession.client.request('rpc/mes2_test_hall_count',{method:'POST',body:{p_order:order,p_stage:stage,p_quantity:count}});
+    try{await sharedSession.client.request('rpc/mes2_hall_count',{method:'POST',body:{p_order:order,p_stage:stage,p_quantity:count}});
       const key=order+'|'+stage;if(count==null)delete inv[key];else inv[key]={count};
     }catch(e){saving=false;await load();error='Nie udało się zapisać liczenia: '+e.message;if(container.isConnected)render();return}
     finally{saving=false}

@@ -4,15 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>Emburn MES 2.0 · demo web</title>
-  <link rel="stylesheet" href="./styles.css?v=layout-63">
-  <link rel="stylesheet" href="./office.css">
-  <link rel="stylesheet" href="./office-status.css">
+  <title>Emburn MES 2.0 · firmowe</title>
+  <link rel="stylesheet" href="./styles.css?v=firmowe-20261223-1">
+  <link rel="stylesheet" href="./office.css?v=firmowe-20261223-1">
+  <link rel="stylesheet" href="./office-status.css?v=firmowe-20261223-1">
   <script defer src="./vendor/jspdf-3.0.3.min.js"></script>
   <script defer src="./vendor/pdfmake-0.2.7.min.js"></script>
   <script defer src="./vendor/pdfmake-vfs-0.2.7.js"></script>
   <script defer src="./vendor/xlsx-0.18.5.min.js"></script>
-  <script type="module" src="./src/main.js?v=parity-65"></script>
+  <script type="module" src="./src/main.js?v=firmowe-20261223-1"></script>
 </head>
 <body>
   <div class="app">
@@ -20,7 +20,7 @@
       <a class="brand" href="#/" aria-label="Emburn MES — panel główny"><span class="brand-icon">E</span><span>EMBURN <small>MES 2.0</small></span></a>
       <div class="nav-title">PRACA</div>
       <nav id="navigation" aria-label="Moduły"></nav>
-      <div class="sidebar-footer"><span class="dot"></span> Środowisko testowe <small>Dane demonstracyjne</small></div>
+      <div class="sidebar-footer"><span class="dot"></span> Środowisko firmowe</div>
     </aside>
     <main class="main">
       <header class="topbar"><button class="menu-toggle" id="menuToggle" type="button" aria-label="Otwórz menu" aria-expanded="false">☰</button><span class="top-label">System zarządzania produkcją</span><label class="global-role-preview"><span>Podgląd demo</span><select id="globalRolePreview" aria-label="Podgląd aplikacji jako rola"><option value="admin">Administrator demo</option><option value="owner">Właściciel demo</option><option value="operator">Operator demo</option></select></label><details id="schedule-inbox" hidden><summary>Powiadomienia</summary><div data-inbox-list></div><button type="button" class="button" data-inbox-read>Oznacz przeczytane</button></details><div id="session-account" hidden><span></span> <button type="button" class="button" id="session-logout">Wyloguj</button></div></header>

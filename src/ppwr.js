@@ -1,5 +1,5 @@
-import { sharedSession } from './shared-session.js?v=parity-65';
-import { createPpwrStore } from './ppwr-store.js?v=parity-65';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-1';
+import { createPpwrStore } from './ppwr-store.js?v=firmowe-20261223-1';
 const scriptFiles = [
   '../vendor/ppwr/ppwr-legacy.js',
   '../vendor/ppwr/ppwr-storage-ui.js',
@@ -12,7 +12,7 @@ let scriptsReady;
 function loadScript(path) {
   return new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = new URL(path, import.meta.url).href+'?v=parity-65';
+    script.src = new URL(path, import.meta.url).href+'?v=firmowe-20261223-1';
     script.onload = () => resolve();
     script.onerror = () => reject(new Error(`Nie udało się wczytać pliku modułu PPWR: ${path}`));
     document.head.append(script);
@@ -46,7 +46,7 @@ export async function mountPpwr(content) {
     style.rel = 'stylesheet';
     document.head.append(style);
   }
-  style.href = `${new URL('../vendor/ppwr/ppwr.css', import.meta.url).href}?v=20261221-ppwr-header-actions-1`;
+  style.href = `${new URL('../vendor/ppwr/ppwr.css', import.meta.url).href}?v=firmowe-20261223-1`;
 
   content.innerHTML = '<div class="ppwr-native"><div class="ppwr-loading panel">Wczytywanie dokumentacji PPWR…</div></div>';
   const root = content.querySelector('.ppwr-native');
@@ -95,7 +95,7 @@ export async function mountPpwr(content) {
     const store=createPpwrStore(root,current);
     const payload=await store.load();
     if(!current())return;
-    window.PPWRCloud={...store,localOnly:false,currentUser:()=>sharedSession.member,packingSnapshot:()=>sharedSession.client.request('rpc/mes2_test_packing_list_snapshot',{method:'POST',body:{}})};
+    window.PPWRCloud={...store,localOnly:false,currentUser:()=>sharedSession.member,packingSnapshot:()=>sharedSession.client.request('rpc/mes2_packing_list_snapshot',{method:'POST',body:{}})};
     await prepareScripts();
     if(!current())return;
     window.PPWRInitialize(payload||{});

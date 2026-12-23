@@ -1,4 +1,4 @@
-import { sharedSession } from './shared-session.js?v=parity-65';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-1';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const names={admin:'Administrator',owner:'Właściciel',operator:'Operator'};
 export async function mountModulePermissions(root,moduleKey,moduleName){
@@ -7,7 +7,7 @@ export async function mountModulePermissions(root,moduleKey,moduleName){
  async function render(message=''){
   root.innerHTML='<section class="panel">Wczytywanie uprawnień…</section>';
   let data;
-  try{data=await api.request('rpc/mes2_test_admin_permissions',{method:'POST',body:{}})}catch(e){root.innerHTML='<section class="panel" role="alert">'+esc(e.message)+'</section>';return}
+  try{data=await api.request('rpc/mes2_admin_permissions',{method:'POST',body:{}})}catch(e){root.innerHTML='<section class="panel" role="alert">'+esc(e.message)+'</section>';return}
   const accounts=data.users||[];
   const accountList=accounts.map(u=>`<li><span><strong>${esc(u.email||'Konto bez e-maila')}</strong><small>${esc(names[u.role]||u.role)} · ${u.active?'aktywne':'zablokowane'}</small><details><summary>Identyfikator konta</summary><small>${esc(u.user_id)}</small></details></span></li>`).join('');
   const accountForm=accounts.length?`<form data-account-form class="demo-form">
@@ -22,7 +22,7 @@ export async function mountModulePermissions(root,moduleKey,moduleName){
   if(accountFormElement){
    const sync=()=>{const u=accounts.find(a=>a.user_id===accountFormElement.elements.user.value);if(u){accountFormElement.elements.role.value=u.role;accountFormElement.elements.active.value=String(u.active)}};
    accountFormElement.elements.user.onchange=sync;sync();
-   accountFormElement.onsubmit=async e=>{e.preventDefault();const f=new FormData(accountFormElement);await save('mes2_test_admin_set_member',{p_user:f.get('user'),p_role:f.get('role'),p_active:f.get('active')==='true'});};
+   accountFormElement.onsubmit=async e=>{e.preventDefault();const f=new FormData(accountFormElement);await save('mes2_admin_set_member',{p_user:f.get('user'),p_role:f.get('role'),p_active:f.get('active')==='true'});};
   }
  }
  await render();

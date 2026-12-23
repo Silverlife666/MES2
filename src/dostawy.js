@@ -1,5 +1,5 @@
-import { sharedSession } from './shared-session.js?v=parity-65';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=parity-65';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-1';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=firmowe-20261223-1';
 const KEY='emburn-mes-2-demo-harmonogram-biuro-v1';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>globalThis.crypto?.randomUUID?.()||`b-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -25,12 +25,12 @@ export async function mountDostawy(root){
   state={...defaults(),...result.payload,lastModified:result.updated_at?new Date(result.updated_at).toLocaleString('pl-PL'):'—',lastModifiedBy:result.updated_by||'—'};
   version=result.updated_at||null;ready=true;
  }
- async function load(){apply(await client.request('rpc/mes2_test_office_snapshot',{method:'POST',body:{}}))}
+ async function load(){apply(await client.request('rpc/mes2_office_snapshot',{method:'POST',body:{}}))}
  const save=async()=>{
   if(saving||!ready)return;
   saving=true;root.inert=true;
   try{
-   apply(await client.request('rpc/mes2_test_office_save',{method:'POST',body:{p_payload:{employees:state.employees,assignments:state.assignments,workSaturday:state.workSaturday},p_expected:version}}));
+   apply(await client.request('rpc/mes2_office_save',{method:'POST',body:{p_payload:{employees:state.employees,assignments:state.assignments,workSaturday:state.workSaturday},p_expected:version}}));
    dirty=false;notice='Zapisano harmonogram w bazie testowej.';
   }catch(err){notice='Nie zapisano zmian: '+err.message;try{await load()}catch{ready=false}}
   finally{saving=false;root.inert=false;if(current())render()}
@@ -70,7 +70,7 @@ export async function mountDostawy(root){
    for(const n of legacy.employees)if(typeof n==='string'&&!state.employees.includes(n))state.employees.push(n);
    save();render()
   }else if(b.dataset.action==='pdf')await exportPdf()});
-  root.querySelector('[data-action="shared-packing-import"]')?.addEventListener('click',async()=>{try{const snap=await client.request('rpc/mes2_test_packing_list_snapshot',{method:'POST',body:{}});await importPackingList({text:async()=>JSON.stringify({docs:snap.shared.docs})})}catch(e){notice='Nie udało się pobrać dostaw: '+e.message;render()}});
+  root.querySelector('[data-action="shared-packing-import"]')?.addEventListener('click',async()=>{try{const snap=await client.request('rpc/mes2_packing_list_snapshot',{method:'POST',body:{}});await importPackingList({text:async()=>JSON.stringify({docs:snap.shared.docs})})}catch(e){notice='Nie udało się pobrać dostaw: '+e.message;render()}});
   if(root.querySelector('#office-packing-import'))root.querySelector('#office-packing-import').onchange=e=>{const file=e.target.files?.[0];if(file)importPackingList(file);e.target.value=''};
   if(root.querySelector('#office-import'))root.querySelector('#office-import').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{const parsed=JSON.parse(await file.text()),src=parsed.data||parsed,incoming=(src.assignments||src.tasks||[]).map(a=>{const rawDate=String(a.date||a.day||''),date=/^\d{2}\.\d{2}\.\d{4}$/.test(rawDate)?`${rawDate.slice(6)}-${rawDate.slice(3,5)}-${rawDate.slice(0,2)}`:rawDate;return{id:String(a.id||a.uid||uid()),date,time:String(a.time||a.hour||''),isFlex:Boolean(a.isFlex||a.flex||!a.time&&!a.hour),employee:String(a.employee||a.person||a.company||a.worker||''),task:String(a.task||a.name||a.description||''),order:String(a.order||a.orderNo||a.idNumber||''),notes:String(a.notes||a.comment||''),completed:Boolean(a.completed||a.done)}}).filter(a=>/^\d{4}-\d{2}-\d{2}$/.test(a.date)&&a.employee&&a.task);const ids=new Set(state.assignments.map(a=>a.id));download(`kopia-przed-importem-${iso(new Date())}.json`,new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));incoming.forEach(a=>{if(!ids.has(a.id))state.assignments.push(a)});state.employees=[...new Set([...state.employees,...(src.employees||src.people||[]).map(x=>typeof x==='string'?x:x.name||x.display_name||'').filter(Boolean),...incoming.map(a=>a.employee)])];save();notice=`Import zakończony: dodano ${incoming.filter(a=>!ids.has(a.id)).length} pozycji; pobrano kopię przed importem.`;render()}catch(err){notice=`Import nie powiódł się: ${err.message}`;render()}finally{e.target.value=''}};
  }
@@ -89,7 +89,7 @@ export async function mountDostawy(root){
   const timer=setInterval(async()=>{
    if(!current()){clearInterval(timer);root.removeEventListener('input',markDirty);return}
    if(saving||dirty||editing||root.contains(document.activeElement))return;
-   try{const result=await client.request('rpc/mes2_test_office_snapshot',{method:'POST',body:{}});if(result.updated_at!==version&&!saving&&!dirty&&!root.contains(document.activeElement)){apply(result);render()}}catch{}
+   try{const result=await client.request('rpc/mes2_office_snapshot',{method:'POST',body:{}});if(result.updated_at!==version&&!saving&&!dirty&&!root.contains(document.activeElement)){apply(result);render()}}catch{}
   },30000);
   const markDirty=e=>{if(current()&&e.target.closest('#office-form,#office-person-new'))dirty=true};
   root.addEventListener('input',markDirty);

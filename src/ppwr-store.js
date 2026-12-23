@@ -1,9 +1,9 @@
-import { sharedSession } from './shared-session.js?v=parity-65';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-1';
 
 export function createPpwrStore(root,isCurrent){
  const client=sharedSession.client,canEdit=sharedSession.permissions.has('ppwr.document.edit');
  let version=null,baseline='',latest=null,ready=false,busy=false,pending=false,blocked=false,timer;
- const read=()=>client.request('rpc/mes2_test_ppwr_snapshot',{method:'POST',body:{}});
+ const read=()=>client.request('rpc/mes2_ppwr_snapshot',{method:'POST',body:{}});
  const status=text=>{if(isCurrent()){const el=root.querySelector('#syncStatus');if(el)el.textContent=text}};
  const recovery=()=>{
   if(!isCurrent())return;
@@ -21,7 +21,7 @@ export function createPpwrStore(root,isCurrent){
   pending=false;const json=JSON.stringify(latest);
   if(json===baseline){status('Dane zapisane w bazie testowej');return}
   busy=true;status('Zapisywanie w bazie…');
-  try{const r=await client.request('rpc/mes2_test_ppwr_save',{method:'POST',body:{p_payload:JSON.parse(json),p_expected:version}});version=r.updated_at;baseline=json;status('Zapisano w bazie testowej')}
+  try{const r=await client.request('rpc/mes2_ppwr_save',{method:'POST',body:{p_payload:JSON.parse(json),p_expected:version}});version=r.updated_at;baseline=json;status('Zapisano w bazie testowej')}
   catch(error){blocked=true;pending=true;status('Nie zapisano: '+error.message);recovery()}
   finally{busy=false;if(pending&&!blocked)queueMicrotask(flush)}
  }

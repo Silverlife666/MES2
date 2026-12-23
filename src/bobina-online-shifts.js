@@ -1,4 +1,4 @@
-import {shiftGroups,shiftBounds} from './bobina-shifts.js?v=session-42';
+import {shiftGroups,shiftBounds} from './bobina-shifts.js?v=firmowe-20261223-1';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const key=(d,s,m)=>JSON.stringify([d,String(s),m]);
 const defaults=['06:00-14:00','14:00-22:00','22:00-06:00'];
@@ -29,10 +29,10 @@ export function mountOnlineShifts(root,{entries,shifts,config={},paperField,can,
  <label>Próg [%], 0 wyłącza<input name="threshold" type="number" min="0" max="100" step="1" value="${esc(config.suspPct??60)}" required></label><button class="button">Zapisz ustawienia</button></form></section>`:''}`;
  const status=root.querySelector('#shift-online-status');
  const run=async (resource,body)=>{try{await client.request(resource,{method:'POST',body});await refresh('Zapisano ustawienia zmian.')}catch(e){status.textContent=e.message}};
- const save=(day,shift,machine,hours,confirmed=false)=>run('rpc/mes2_test_save_shift',{p_day:day,p_shift:Number(shift),p_machine:machine,p_hours:hours,p_confirmed:confirmed});
+ const save=(day,shift,machine,hours,confirmed=false)=>run('rpc/mes2_save_shift',{p_day:day,p_shift:Number(shift),p_machine:machine,p_hours:hours,p_confirmed:confirmed});
  root.querySelector('#shift-online-form')?.addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.currentTarget),day=f.get('day'),shift=f.get('shift'),h=Number(f.get('hours')),bounds=shiftBounds(day,shift,times);if(!productionKeys.has(key(day,shift,String(f.get('machine')).trim()))){status.textContent='Brak wpisów produkcyjnych dla tej daty, zmiany i maszyny.';return}if(!bounds||h<.25||h>bounds.duration){status.textContent='Czas musi mieścić się w długości zmiany.';return}save(day,shift,String(f.get('machine')).trim(),h)});
  root.querySelectorAll('[data-confirm]').forEach(b=>b.onclick=()=>{const g=rows.find(x=>x.key===b.dataset.confirm);if(g)save(g.date,g.shift,g.machine,g.bounds.duration,true)});
- const saveConfig=c=>run('rpc/mes2_test_save_bobina_config',{p_config:c});
+ const saveConfig=c=>run('rpc/mes2_save_bobina_config',{p_config:c});
  root.querySelector('#shift-online-norm')?.addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.currentTarget),machine=String(f.get('machine')).trim(),paper=String(f.get('paper')).trim(),value=Number(f.get('value')),updated=norms.filter(n=>n.machine!==machine||(n.paper||'')!==paper);if(value>0)updated.push({machine,paper,value});saveConfig({...config,shiftNorms:updated})});
  root.querySelector('#shift-online-config')?.addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.currentTarget),shiftTimes=[0,1,2].map(i=>String(f.get('time'+i))),suspPct=Number(f.get('threshold'));if(!shiftTimes.every((t,i)=>shiftBounds('2026-01-01',i+1,shiftTimes))){status.textContent='Sprawdź godziny zmian.';return}saveConfig({...config,shiftTimes,suspPct})});
 }

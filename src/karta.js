@@ -1,5 +1,5 @@
-import { sharedSession } from './shared-session.js?v=parity-65';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=parity-65';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-1';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=firmowe-20261223-1';
 // Karta pracy 2.0 — zintegrowany moduł demonstracyjny, zapis wyłącznie lokalny.
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -17,11 +17,11 @@ export async function mountKarta(root){
   let saved,saving=false,planned=[],plannedDraft=null;
   root.innerHTML='<section class="panel">Wczytywanie Karty pracy ze wspólnej bazy…</section>';
   async function load(){
-    const snap=await sharedSession.client.request('rpc/mes2_test_card_snapshot',{method:'POST',body:{}});
+    const snap=await sharedSession.client.request('rpc/mes2_card_snapshot',{method:'POST',body:{}});
     state={...structuredClone(defaults),entries:snap.entries||[],log:snap.log||[],config:{...structuredClone(defaults.config),...snap.config}};
     delete state.config.permissions;
     saved=structuredClone(state);
-    try{planned=await sharedSession.client.request('rpc/mes2_test_planned_cards',{method:'POST',body:{}})}catch{planned=[]}
+    try{planned=await sharedSession.client.request('rpc/mes2_planned_cards',{method:'POST',body:{}})}catch{planned=[]}
   }
   try{await load()}catch(e){root.innerHTML='<section class="panel" role="alert">'+esc(e.message)+'</section>';return}
   const keys={add:'karta.entry.add',editAll:'karta.entry.edit',summary:'karta.summary.view',export:'karta.export.pdf',log:'karta.log.view',config:'karta.config.manage'};
@@ -35,7 +35,7 @@ export async function mountKarta(root){
     if(JSON.stringify(state.config)!==JSON.stringify(before.config))changes.push({op:'config',data:state.config});
     if(!changes.length)return false;
     saving=true;root.inert=true;
-    void (async()=>{try{await sharedSession.client.request('rpc/mes2_test_card_apply',{method:'POST',body:{p_changes:changes}});await load();render();say('Zapisano w bazie testowej.')}
+    void (async()=>{try{await sharedSession.client.request('rpc/mes2_card_apply',{method:'POST',body:{p_changes:changes}});await load();render();say('Zapisano w bazie testowej.')}
     catch(e){try{await load()}catch{state=structuredClone(before)}render();say('Nie udało się potwierdzić zapisu. '+e.message)}
     finally{saving=false;dirty=false;root.inert=false}})();
     return true;

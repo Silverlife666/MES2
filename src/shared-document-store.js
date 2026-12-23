@@ -1,8 +1,8 @@
-import { sharedSession } from './shared-session.js?v=parity-65';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-1';
 
 export async function openDocumentStore(module,root,isCurrent,getData,onReload){
  const client=sharedSession.client;
- const read=()=>client.request('rpc/mes2_test_document_snapshot',{method:'POST',body:{p_module:module}});
+ const read=()=>client.request('rpc/mes2_document_snapshot',{method:'POST',body:{p_module:module}});
  const canonical=x=>JSON.stringify(x,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
  const snapshot=await read();
  let dv=snapshot.draft_version,sv=snapshot.shared_version;
@@ -23,7 +23,7 @@ export async function openDocumentStore(module,root,isCurrent,getData,onReload){
   if(!draft&&!shared){status();return}
   busy=true;status();
   try{
-   const r=await client.request('rpc/mes2_test_document_save',{method:'POST',body:{p_module:module,p_draft:draft,p_shared:shared,p_draft_version:dv,p_shared_version:sv}});
+   const r=await client.request('rpc/mes2_document_save',{method:'POST',body:{p_module:module,p_draft:draft,p_shared:shared,p_draft_version:dv,p_shared_version:sv}});
    if(draft){dv=r.draft_version;draftBase=dj}
    if(shared){sv=r.shared_version;sharedBase=sj}
   }catch(error){blocked=true;pending=true;if(isCurrent()){const e=root.querySelector('[data-document-error]');if(e)e.textContent=error.message}}

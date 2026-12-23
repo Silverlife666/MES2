@@ -1,6 +1,6 @@
-import { sharedSession } from './shared-session.js?v=parity-65';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-1';
 // Plan produkcji współdzielony w projekcie testowym Supabase.
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=parity-65';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=firmowe-20261223-1';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>globalThis.crypto?.randomUUID?.()||`h-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -28,13 +28,13 @@ export async function mountHarmonogram(root){
   state={...defaultState(),...result.payload,lastModified:result.updated_at?new Date(result.updated_at).toLocaleString('pl-PL'):'—',lastModifiedBy:result.updated_by||'—'};
   version=result.updated_at||null;ready=true;
  }
- async function load(){const result=await client.request('rpc/mes2_test_schedule_snapshot',{method:'POST',body:{}});applySnapshot(result)}
+ async function load(){const result=await client.request('rpc/mes2_schedule_snapshot',{method:'POST',body:{}});applySnapshot(result)}
  const save=async()=>{
   if(saving||!ready)return;
   saving=true;root.inert=true;
   const payload={employees:state.employees,assignments:state.assignments,workSaturday:state.workSaturday};
   try{
-   const result=await client.request('rpc/mes2_test_save_schedule_checked',{method:'POST',body:{p_payload:payload,p_expected:version}});
+   const result=await client.request('rpc/mes2_save_schedule_checked',{method:'POST',body:{p_payload:payload,p_expected:version}});
    applySnapshot(result);dirty=false;notice='Zapisano plan w bazie testowej.';
   }catch(err){
    notice='Nie zapisano zmian: '+err.message;
@@ -105,7 +105,7 @@ export async function mountHarmonogram(root){
   const timer=setInterval(async()=>{
    if(!current()){clearInterval(timer);return}
    if(saving||dirty||root.contains(document.activeElement)||editId)return;
-   try{const result=await client.request('rpc/mes2_test_schedule_snapshot',{method:'POST',body:{}});if(result.updated_at!==version&&!saving&&!dirty&&!root.contains(document.activeElement)){applySnapshot(result);render()}}catch{/* Zachowaj ostatni widok do kolejnego odświeżenia. */}
+   try{const result=await client.request('rpc/mes2_schedule_snapshot',{method:'POST',body:{}});if(result.updated_at!==version&&!saving&&!dirty&&!root.contains(document.activeElement)){applySnapshot(result);render()}}catch{/* Zachowaj ostatni widok do kolejnego odświeżenia. */}
   },30000);
  }catch(err){
   if(current())root.innerHTML=`${moduleHeading('Plan produkcji',null,'Harmonogram tygodniowy','PLANOWANIE PRODUKCJI')}<section class="panel" role="alert">Nie udało się pobrać planu: ${esc(err.message)} <button class="button" id="schedule-retry">Spróbuj ponownie</button></section>`;

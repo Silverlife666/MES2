@@ -1,4 +1,4 @@
-import { sharedSession } from './shared-session.js?v=parity-65';
+import { sharedSession } from './shared-session.js?v=firmowe-20261223-1';
 
 const active = new WeakMap();
 
@@ -19,7 +19,7 @@ export function installProductionRefresh(root, stage, refresh, isSaving=()=>fals
     if(!safe())return;
     busy=true;
     try{
-      const current=await sharedSession.client.request('rpc/mes2_test_production_revision',{method:'POST',body:{p_stage:stage}});
+      const current=await sharedSession.client.request('rpc/mes2_production_revision',{method:'POST',body:{p_stage:stage}});
       if(stopped)return;
       if(revision===undefined){revision=null}
       if((current!==revision || Date.now()-lastRefresh>=120000) && safe()){
