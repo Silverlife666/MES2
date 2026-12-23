@@ -187,3 +187,14 @@
 .bobina-order-group td{vertical-align:middle}
 .bobina-order-group .bobina-order-actions{display:flex;flex-wrap:wrap;gap:5px}
 .bobina-order-group .bobina-order-actions button{white-space:nowrap}
+
+
+/* Akcje zlecenia Bobiny */
+.bobina-order-group td:last-child{width:1%;white-space:nowrap}
+.bobina-order-group .bobina-order-actions{display:inline-flex!important;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:6px}
+.bobina-order-group .bobina-order-actions button{width:auto;min-width:0;padding:7px 10px;border:0;border-radius:7px;color:#fff;font-weight:700;white-space:nowrap;cursor:pointer}
+.bobina-order-group [data-update-order]{background:#173f6c}
+.bobina-order-group [data-toggle-order]{background:#13835f}
+.bobina-order-group [data-delete-order]{background:#b73939}
+.bobina-order-group .bobina-order-actions button:hover{filter:brightness(.9)}
+.bobina-order-group .bobina-order-actions button:focus-visible{outline:2px solid #326bd1;outline-offset:2px}
