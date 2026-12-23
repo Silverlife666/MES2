@@ -2,7 +2,7 @@ import {installInbox} from './parity-tools.js?v=firmowe-20261223-2';
 import { sharedSession } from './shared-session.js?v=firmowe-20261223-1';
 import { modules } from './modules.js';
 
-import { mountOnlineBobina } from './bobina-online.js?v=firmowe-20261223-10';
+import { mountOnlineBobina } from './bobina-online.js?v=firmowe-20261223-11';
 import { mountGlobalAdmin } from './admin-online.js?v=firmowe-20261223-1';
 import { mountPakowanie } from './pakowanie.js?v=firmowe-20261223-1';
 import { mountKlejenie } from './klejenie.js?v=firmowe-20261223-1';
@@ -10,7 +10,7 @@ import { mountKarta } from './karta.js?v=firmowe-20261223-1';
 import { mountAtm } from './atm.js?v=firmowe-20261223-1';
 import { mountPackingList } from './packing-list.js?v=firmowe-20261223-1';
 import { mountHarmonogram } from './harmonogram.js?v=firmowe-20261223-1';
-import { mountDostawy } from './dostawy.js?v=firmowe-20261223-1';
+import { mountDostawy } from './dostawy.js?v=firmowe-20261223-11';
 import { mountZamowienia } from './zamowienia.js?v=firmowe-20261223-1';
 import { mountTds } from './tds.js?v=firmowe-20261223-1';
 import { mountPpwr } from './ppwr.js?v=firmowe-20261223-1';

@@ -239,3 +239,23 @@
 .bobina-edit-buttons{display:flex;gap:8px}.bobina-edit-buttons button{padding:9px 14px;border-radius:7px;cursor:pointer}
 @media(max-width:1050px){.bobina-full-edit-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.bobina-full-edit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Zaległe zadania w harmonogramie biurowym */
+.office-overdue{margin:16px 0 20px;border:1px solid #d5e0ed;border-radius:12px;padding:20px;background:#fff}
+.office-overdue-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px}
+.office-overdue-head h2{margin:4px 0;color:#173b63;font-size:21px}
+.office-overdue-head p{margin:0;color:#60758c;font-size:13px}
+.office-overdue-count,.office-delay{display:inline-block;white-space:nowrap;border-radius:20px;font-size:12px;font-weight:700;padding:5px 10px;background:#fff1df;color:#874900}
+.office-overdue-table-wrap{overflow-x:auto;border:1px solid #d5e0ed;border-radius:9px}
+.office-overdue-table{width:100%;border-collapse:collapse;text-align:left;font-size:14px;color:#213b58}
+.office-overdue-table th{background:#eaf0f7;color:#385674;font-size:11px;text-transform:uppercase;letter-spacing:.045em;padding:11px 14px;white-space:nowrap}
+.office-overdue-table td{padding:12px 14px;border-top:1px solid #dfe7ef;vertical-align:middle}
+.office-overdue-table tbody tr:nth-child(even){background:#f7f9fc}
+.office-overdue-table td small{display:block;color:#63788f;font-size:12px;margin-top:3px}
+.office-overdue-date{white-space:nowrap;font-weight:700}
+.office-delay.critical{background:#fde8e7;color:#a52c29}
+.office-overdue-actions{display:flex;gap:6px;flex-wrap:wrap}
+.office-overdue-actions button{border:1px solid #c5d5e6;background:#fff;color:#194775;border-radius:6px;padding:6px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.office-overdue-actions button:last-child{background:#167653;color:#fff;border-color:#167653}
+.office-overdue-actions button:hover{filter:brightness(.94)}
+@media(max-width:700px){.office-overdue{padding:13px}.office-overdue-table th,.office-overdue-table td{padding:9px}.office-overdue-table{font-size:12px}.office-overdue-head h2{font-size:18px}}
