@@ -1,5 +1,5 @@
 import {bindLoginAccounts} from './login-accounts.js?v=login-1';
-import {mountTool} from './tool-modules.js?v=tools-1';
+import {mountTool} from './tool-modules.js?v=native-tools-1';
 import {installProductionResponsive} from './production-responsive.js?v=production-layout-1';
 import {installInbox} from './parity-tools.js?v=firmowe-20261223-2';
 import { installPushSettings } from './push-settings.js?v=2.0.12';

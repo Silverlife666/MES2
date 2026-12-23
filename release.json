@@ -1,7 +1,7 @@
 {
-  "version": "2.0.28",
+  "version": "2.0.29",
   "notes": [
-    "Widoczna lista kont na ekranie logowania."
+    "E-Order i Box Paleta działają bez ramek w widokach MES."
   ],
   "androidVersionCode": 23,
   "windowsVersion": "2.0.24",

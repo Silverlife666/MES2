@@ -1,7 +1,7 @@
+import {downloadToolAnchor} from './tool-views/download.js';
 import {sharedSession} from './shared-session.js?v=login-1';
 const names={'e-order':'E-Order','box-paleta':'Box Paleta'};
 const stores=new Map();
-globalThis.__mesToolStores??={};
 globalThis.mesToolSend=payload=>{
  if(!sharedSession.permissions.has('module.packing-list.access')){alert('Brak dostępu do Packing List.');return}
  if(!sharedSession.permissions.has('packinglist.document.edit')){alert('Brak prawa edycji Packing List.');return}
@@ -51,13 +51,16 @@ export async function mountTool(module,root){
    store=createStore(module,snapshot);stores.set(storeKey,store);
   }
   if(!current())return;
-  globalThis.__mesToolStores[module]=store.storage;
-  root.innerHTML='<section class="panel"><div class="online-section-head"><div><span class="online-kicker">NARZĘDZIA</span><h1>'+names[module]+'</h1></div></div><p data-tool-status role="status"></p><div class="workspace-tabs"><button class="button" data-tool-backup>Pobierz kopię JSON</button><button class="button" data-tool-reload>Wczytaj bazę</button></div><iframe title="'+names[module]+'" class="tool-frame" src="./tools/'+module+'/index.html"></iframe></section>';
-  const frame=root.querySelector('iframe'),status=root.querySelector('[data-tool-status]');
+  root.innerHTML='<section class="panel"><div class="online-section-head"><div><span class="online-kicker">NARZĘDZIA</span><h1>'+names[module]+'</h1></div></div><p data-tool-status role="status"></p><div class="workspace-tabs"><button class="button" data-tool-backup>Pobierz kopię JSON</button><button class="button" data-tool-reload>Wczytaj bazę</button></div><div data-tool-view></div></section>';
+  const host=root.querySelector('[data-tool-view]'), shadow=host.attachShadow({mode:'open'}),status=root.querySelector('[data-tool-status]');
+  const view=module==='e-order'?await import('./tool-views/e-order.js?v=native-1'):await import('./tool-views/box-paleta.js?v=native-1');
+  if(!current())return;
+  const render=()=>view.mountView(shadow,store.storage,globalThis.mesToolSend,render);
+  render();
   store.attach((msg,blocked)=>{if(current()){status.textContent=msg;status.setAttribute('role',blocked?'alert':'status')}});
-  root.querySelector('[data-tool-backup]').onclick=()=>{const url=URL.createObjectURL(new Blob([store.backup()],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=module+'-dane.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
-  root.querySelector('[data-tool-reload]').onclick=async()=>{if(store.dirty&&!confirm('Odrzucić niezapisane zmiany? Pobierz wcześniej kopię.'))return;try{if(await store.reload())frame.contentWindow.location.reload()}catch(e){status.textContent=e.message}};
-  if(!sharedSession.permissions.has(module+'.edit')){frame.setAttribute('inert','');status.textContent='Podgląd · brak prawa edycji'}
-  const cleanup=setInterval(()=>{if(!current()){clearInterval(cleanup);store.detach();delete globalThis.__mesToolStores[module]}},500);
+  root.querySelector('[data-tool-backup]').onclick=()=>{const url=URL.createObjectURL(new Blob([store.backup()],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=module+'-dane.json';downloadToolAnchor(a);setTimeout(()=>URL.revokeObjectURL(url),1000)};
+  root.querySelector('[data-tool-reload]').onclick=async()=>{if(store.dirty&&!confirm('Odrzucić niezapisane zmiany? Pobierz wcześniej kopię.'))return;try{if(await store.reload())render()}catch(e){status.textContent=e.message}};
+  if(!sharedSession.permissions.has(module+'.edit')){host.inert=true;status.textContent='Podgląd · brak prawa edycji'}
+  const cleanup=setInterval(()=>{if(!current()){clearInterval(cleanup);store.detach();}},500);
  }catch(e){if(current()){root.innerHTML='<section class="panel" role="alert"></section>';root.firstElementChild.textContent='Nie udało się otworzyć modułu: '+e.message}}
 }
