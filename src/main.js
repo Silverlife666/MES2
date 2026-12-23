@@ -1,11 +1,11 @@
 import {installInbox} from './parity-tools.js?v=firmowe-20261223-2';
 import { installPushSettings } from './push-settings.js?v=2.0.12';
-import { installReleaseNotice } from './releases.js?v=2.0.24';
+import { installReleaseNotice } from './releases.js?v=2.0.25';
 import { sharedSession } from './shared-session.js?v=firmowe-20261223-18';
 import { modules } from './modules.js';
 import { mountWorkspace } from './workspace-modules.js';
 
-import { mountOnlineBobina } from './bobina-online.js?v=history-1';
+import { mountOnlineBobina } from './bobina-online.js?v=history-status-1';
 import { mountGlobalAdmin } from './admin-online.js?v=firmowe-20261223-18';
 import { mountPakowanie } from './pakowanie.js?v=firmowe-20261223-18';
 import { mountKlejenie } from './klejenie.js?v=firmowe-20261223-18';

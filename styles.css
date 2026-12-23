@@ -315,3 +315,6 @@
 .history-status{padding:4px 7px;border-radius:6px;font-weight:700}
 .history-status.complete{background:#d7f0e5;color:#176443}
 .history-status.open{background:#dce9ff;color:#214e9d}
+
+.history-status.resumed{background:#e2e8ff;color:#344a99}
+.history-status.open{background:#ffedc7;color:#854b00}
