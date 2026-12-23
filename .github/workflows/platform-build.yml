@@ -23,7 +23,10 @@ jobs:
           distribution: temurin
           java-version: '21'
       - name: Install Android SDK
-        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+        run: |
+          manager=\
+          test -x "\"
+          "\" 'platforms;android-36' 'build-tools;36.0.0'
       - name: Compile Android release
         working-directory: platform/android
         run: bash ./gradlew assembleRelease --no-daemon
