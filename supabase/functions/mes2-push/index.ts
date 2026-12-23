@@ -15,7 +15,7 @@ Deno.serve(async (req: Request) => {
   let sent = 0;
   for (const job of jobs || []) {
     try {
-      await webpush.sendNotification(job.subscription, JSON.stringify({message: job.message, tag: job.id}), {TTL: 3600});
+      await webpush.sendNotification(job.subscription, JSON.stringify({message: job.message, tag: job.inboxId || job.id}), {TTL: 600, urgency: "high"});
       await db.rpc("mes2_push_finish", {p_id: job.id, p_result: "sent"});
       sent++;
     } catch (e) {

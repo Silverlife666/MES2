@@ -5,10 +5,14 @@ function download(name,data){const url=URL.createObjectURL(new Blob([JSON.string
 export function installInbox(){
  const box=document.querySelector('#schedule-inbox');if(!box)return;
  let busy=false;
+ let status=box.querySelector('[data-inbox-status]');if(!status){status=document.createElement('p');status.dataset.inboxStatus='';status.className='inbox-status';status.setAttribute('role','status');box.querySelector('.inbox-panel')?.append(status)}
  const refresh=async(read=false)=>{if(!sharedSession.member){box.hidden=true;return}if(busy)return;busy=true;
- try{const rows=await rpc('mes2_inbox',{p_read:read});box.hidden=false;box.querySelector('summary').textContent='Powiadomienia ('+rows.filter(x=>!x.read_at).length+')';box.querySelector('[data-inbox-list]').innerHTML=rows.map(x=>'<p>'+esc(x.message)+'<br><small>'+esc(new Date(x.created_at).toLocaleString('pl-PL'))+'</small></p>').join('')||'<p>Brak powiadomień.</p>'}
- catch{box.hidden=true}finally{busy=false}};
- box.querySelector('[data-inbox-read]').onclick=()=>refresh(true);
+ try{const rows=await rpc('mes2_inbox',{p_read:read});box.hidden=false;status.textContent='';box.querySelector('summary').textContent='Powiadomienia ('+rows.filter(x=>!x.read_at).length+')';box.querySelector('[data-inbox-list]').innerHTML=rows.map(x=>`<div class="inbox-item ${x.read_at?'':'unread'}"><div class="inbox-item-message">${esc(x.message)}</div><small>${esc(new Date(x.created_at).toLocaleString('pl-PL'))}</small><div class="inbox-item-actions">${x.read_at?'':`<button type="button" class="button" data-inbox-row-read="${esc(x.id)}">Oznacz przeczytane</button>`}<button type="button" class="button danger" data-inbox-row-delete="${esc(x.id)}">Usuń</button></div></div>`).join('')||'<p>Brak powiadomień.</p>'}
+ catch(error){box.hidden=false;status.textContent='Nie udało się pobrać powiadomień: '+(error?.message||'spróbuj ponownie.')}finally{busy=false}};
+ const act=async(action,id=null)=>{if(busy)return;busy=true;status.textContent='';try{await rpc('mes2_inbox_action',{p_action:action,p_id:id})}catch(error){status.textContent='Nie udało się wykonać operacji: '+(error?.message||'spróbuj ponownie.')}finally{busy=false;await refresh()}};
+ box.querySelector('[data-inbox-read]').onclick=()=>act('read_all');
+ box.querySelector('[data-inbox-delete-read]').onclick=()=>{if(confirm('Usunąć wszystkie przeczytane powiadomienia?'))act('delete_read')};
+ box.querySelector('[data-inbox-list]').addEventListener('click',event=>{const read=event.target.closest('[data-inbox-row-read]'),remove=event.target.closest('[data-inbox-row-delete]');if(read)act('read',read.dataset.inboxRowRead);else if(remove)act('delete',remove.dataset.inboxRowDelete)});
  document.addEventListener('click',event=>{if(box.open&&!box.contains(event.target))box.open=false;});
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&box.open){box.open=false;box.querySelector('summary').focus();}});
 

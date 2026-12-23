@@ -7,8 +7,8 @@ android {
         applicationId 'pl.emburn.mes2'
         minSdk 26
         targetSdk 35
-        versionCode 23
-        versionName '2.0.27'
+        versionCode 24
+        versionName '2.0.28'
     }
     signingConfigs {
         release {

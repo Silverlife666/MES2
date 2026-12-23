@@ -26,6 +26,8 @@ public final class MesMessagingService extends FirebaseMessagingService {
             .setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle(title==null?"Emburn MES":title)
             .setContentText(body==null?"Nowe powiadomienie":body)
             .setStyle(new Notification.BigTextStyle().bigText(body)).setContentIntent(pi).setAutoCancel(true).build();
-        getSystemService(NotificationManager.class).notify((int)(System.currentTimeMillis() & 0x7fffffff),n);
+        String inboxId=message.getData().get("inbox_id");
+        int notificationId=inboxId==null?0:inboxId.hashCode();
+        getSystemService(NotificationManager.class).notify(notificationId,n);
     }
 }

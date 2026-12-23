@@ -175,8 +175,15 @@
 .inbox-panel-heading{padding:14px 16px;font-weight:750;border-bottom:1px solid #e1e8f1}
 .inbox-list{max-height:min(50vh,360px);overflow-y:auto;overscroll-behavior:contain}
 .inbox-list p{margin:0;padding:11px 16px;line-height:1.45;overflow-wrap:anywhere;border-bottom:1px solid #e8edf4}
+.inbox-item{padding:11px 16px;border-bottom:1px solid #e8edf4;display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:start}
+.inbox-item.unread{background:#f1f6fc}
+.inbox-item-message{line-height:1.4;overflow-wrap:anywhere}
+.inbox-item small{grid-column:1;color:#60758d}
+.inbox-item-actions{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+.inbox-item-actions button{font-size:12px;padding:5px 9px}
 .inbox-list small{display:block;color:#60758d;margin-top:3px}
-.inbox-panel-actions{padding:10px 16px;background:#f7f9fc}
+.inbox-panel-actions{padding:10px 16px;background:#f7f9fc;display:flex;gap:8px;flex-wrap:wrap}
+.inbox-status{margin:0;padding:8px 16px;color:#a52d32;font-size:12px}
 @media(max-width:700px){#schedule-inbox .inbox-panel{position:fixed;top:68px;left:12px;right:12px;width:auto}.topbar{flex-wrap:wrap}}
 
 

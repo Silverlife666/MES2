@@ -1,24 +1,24 @@
 {
-  "version": "2.0.31",
+  "version": "2.0.33",
   "notes": [
-    "PC 2.0: aktualny interfejs, nowy ekran wyboru konta i moduły w najnowszym wydaniu."
+    "Powiadomienia: zatrzymywanie pushy po przeczytaniu, ograniczenie duplikatów, skrzynka z usuwaniem."
   ],
-  "androidVersionCode": 23,
-  "windowsVersion": "2.0.31",
+  "androidVersionCode": 24,
+  "windowsVersion": "2.0.33",
   "androidDownload": "",
   "windowsDownload": "",
   "pushPublicKey": "BBZ1NOJ91e3jhprnEr0gDW_mgOqt8s2fwSsZqjO0nh3hvIduoD2cj3mdPCNVGGKB1Fq3kVjI7KOHBKohCjcHvaw",
   "androidPackage": {
-    "version": "2.0.27",
-    "versionCode": 23,
-    "path": "android/23/Emburn-MES2-Android.apk",
-    "sha256": "d72159e8f61198295605d4fee2277d5bd9466d1c9ef1d56b461c338fbfa8c1f8",
-    "size": 2166488
+    "version": "2.0.28",
+    "versionCode": 24,
+    "path": "android/24/Emburn-MES2-Android.apk",
+    "sha256": "f68c07a0a4b7a13afc5645de7991126832e98f418c1f4ee678b142353e42ec3a",
+    "size": 2166528
   },
   "windowsPackage": {
-    "version": "2.0.31",
-    "path": "windows/2.0.31/Emburn-MES2-Desktop-Setup.exe",
-    "sha256": "61b45ca830e52a1ef4a3e2dff45e5c7fa53cad40f7381d3c0320fa4c48ef154c",
-    "size": 2296320
+    "version": "2.0.33",
+    "path": "windows/2.0.33/Emburn-MES2-Desktop-Setup.exe",
+    "sha256": "9323d874991b107c7e78b15031acc37dbd9e672c2fb5f030f6f62ff43843490b",
+    "size": 2476544
   }
 }

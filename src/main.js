@@ -1,9 +1,9 @@
 import {bindLoginAccounts} from './login-accounts.js?v=login-1';
 import {mountTool} from './tool-modules.js?v=native-tools-1';
 import {installProductionResponsive} from './production-responsive.js?v=production-layout-1';
-import {installInbox} from './parity-tools.js?v=firmowe-20261223-2';
+import {installInbox} from './parity-tools.js?v=inbox-actions-20261224-1';
 import { installPushSettings } from './push-settings.js?v=2.0.12';
-import { installReleaseNotice } from './releases.js?v=2.0.31';
+import { installReleaseNotice } from './releases.js?v=2.0.33';
 import { sharedSession } from './shared-session.js?v=login-1';
 import { modules } from './modules.js?v=tools-1';
 import { mountWorkspace } from './workspace-modules.js';

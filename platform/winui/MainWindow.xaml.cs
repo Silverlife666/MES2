@@ -19,6 +19,7 @@ public sealed partial class MainWindow : Window
     private readonly StackPanel Page = new() { Spacing=20 };
     private readonly ScrollViewer PageScroll = new();
     private readonly TextBlock Breadcrumb = new();
+    private readonly Button InboxButton = new() { Content="Powiadomienia (0)",CornerRadius=new CornerRadius(8) };
     private readonly Grid Body = new();
     private readonly MesClient client = new();
     private string current = "";
@@ -119,6 +120,8 @@ public sealed partial class MainWindow : Window
         top.Children.Add(Breadcrumb);
         var user=new StackPanel { Orientation=Orientation.Horizontal,Spacing=12,VerticalAlignment=VerticalAlignment.Center };
         Account.FontSize=13; Account.Foreground=Brush(Muted); Account.VerticalAlignment=VerticalAlignment.Center;
+        InboxButton.Click+=async (_,_)=>await ShowInbox();
+        user.Children.Add(InboxButton);
         user.Children.Add(Account);
         var logout=new Button { Content="Wyloguj", CornerRadius=new CornerRadius(8) };
         logout.Click+=LogoutClick; user.Children.Add(logout);
@@ -223,6 +226,7 @@ public sealed partial class MainWindow : Window
                 Sidebar.Visibility=Visibility.Visible; Body.Children[0].Visibility=Visibility.Visible;
                 Root.ColumnDefinitions[0].Width=new GridLength(252);
                 Account.Text=client.Email+" · "+RoleName(client.Role);
+                _=RefreshInboxCount();
                 await Show("Panel główny");
                 _=CheckDesktopUpdate(true);
             } catch(Exception ex) { status.Text=ex.Message; }
@@ -230,6 +234,55 @@ public sealed partial class MainWindow : Window
         };
     }
     private static string RoleName(string role) => role switch { "admin"=>"Administrator","owner"=>"Właściciel",_=>"Operator" };
+    private async Task RefreshInboxCount()
+    {
+        try {
+            var rows=await client.Rpc("mes2_inbox",new { p_read=false }) as JsonArray ?? new JsonArray();
+            int unread=rows.OfType<JsonObject>().Count(x=>x["read_at"]==null || x["read_at"]?.ToString()=="");
+            InboxButton.Content=$"Powiadomienia ({unread})";
+        } catch { InboxButton.Content="Powiadomienia"; }
+    }
+    private async Task ShowInbox()
+    {
+        if(Root.XamlRoot==null)return;
+        JsonArray rows;
+        try { rows=await client.Rpc("mes2_inbox",new { p_read=false }) as JsonArray ?? new JsonArray(); }
+        catch(Exception ex) {
+            await new ContentDialog { XamlRoot=Root.XamlRoot,Title="Powiadomienia",Content=ex.Message,CloseButtonText="Zamknij" }.ShowAsync();
+            return;
+        }
+        int unread=rows.OfType<JsonObject>().Count(x=>x["read_at"]==null || x["read_at"]?.ToString()=="");
+        InboxButton.Content=$"Powiadomienia ({unread})";
+        var list=new StackPanel { Spacing=8 };
+        ContentDialog? dialog=null;
+        var actions=new StackPanel { Orientation=Orientation.Horizontal,Spacing=8 };
+        var markAll=new Button { Content="Oznacz wszystkie przeczytane" };
+        actions.Children.Add(markAll); list.Children.Add(actions);
+        if(rows.Count==0)list.Children.Add(Text("Brak powiadomień.",14,false,Muted));
+        foreach(var value in rows.OfType<JsonObject>()) {
+            string id=value["id"]?.ToString()??"",message=value["message"]?.ToString()??"Powiadomienie";
+            string created=value["created_at"]?.ToString()??"";
+            bool isRead=!string.IsNullOrEmpty(value["read_at"]?.ToString());
+            var item=new StackPanel { Spacing=6 };
+            item.Children.Add(Text(message,14,!isRead));
+            if(DateTimeOffset.TryParse(created,out var timestamp))item.Children.Add(Text(timestamp.ToLocalTime().ToString("dd.MM.yyyy, HH:mm"),12,false,Muted));
+            var rowActions=new StackPanel { Orientation=Orientation.Horizontal,Spacing=8 };
+            if(!isRead) {
+                var read=new Button { Content="Oznacz przeczytane" };
+                read.Click+=async (_,_)=>{dialog?.Hide();try{await client.Rpc("mes2_inbox_action",new { p_action="read",p_id=id });await RefreshInboxCount();await ShowInbox();}catch(Exception ex){await new ContentDialog { XamlRoot=Root.XamlRoot,Title="Nie udało się oznaczyć powiadomienia",Content=ex.Message,CloseButtonText="Zamknij" }.ShowAsync();}};
+                rowActions.Children.Add(read);
+            }
+            var remove=new Button { Content="Usuń",Foreground=Brush("A52D32") };
+            remove.Click+=async (_,_)=>{dialog?.Hide();try{await client.Rpc("mes2_inbox_action",new { p_action="delete",p_id=id });await RefreshInboxCount();await ShowInbox();}catch(Exception ex){await new ContentDialog { XamlRoot=Root.XamlRoot,Title="Nie udało się usunąć powiadomienia",Content=ex.Message,CloseButtonText="Zamknij" }.ShowAsync();}};
+            rowActions.Children.Add(remove);item.Children.Add(rowActions);
+            list.Children.Add(new Border { Background=Brush(isRead?"FFFFFF":"F1F6FC"),BorderBrush=Brush(Line),
+                BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(10),Padding=new Thickness(12),Child=item });
+        }
+        dialog=new ContentDialog { XamlRoot=Root.XamlRoot,Title="Powiadomienia",CloseButtonText="Zamknij",
+            Content=new ScrollViewer { Content=list,MaxHeight=560,VerticalScrollBarVisibility=ScrollBarVisibility.Auto } };
+        markAll.Click+=async (_,_)=>{dialog.Hide();try{await client.Rpc("mes2_inbox_action",new { p_action="read_all",p_id=(string?)null });await RefreshInboxCount();await ShowInbox();}catch(Exception ex){await new ContentDialog { XamlRoot=Root.XamlRoot,Title="Nie udało się oznaczyć powiadomień",Content=ex.Message,CloseButtonText="Zamknij" }.ShowAsync();}};
+        await dialog.ShowAsync();
+    }
     private async void LogoutClick(object sender,RoutedEventArgs e) { await client.SignOut(); Login(); }
     private void NavButton(string name,string glyph)
     {

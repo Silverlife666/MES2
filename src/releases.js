@@ -1,5 +1,5 @@
 import {sharedSession} from './shared-session.js?v=login-1';
-const CURRENT='2.0.31';
+const CURRENT='2.0.33';
 export function installReleaseNotice(){
   const base=new URL('../',import.meta.url);
   let busy=false,shown='',nativeShown=false;
