@@ -163,19 +163,40 @@ public sealed partial class MainWindow : Window
         box.Children.Add(Text("DOSTĘP DO SYSTEMU",11,true,Blue));
         box.Children.Add(Text("Logowanie",32,true));
         box.Children.Add(Text("Użyj swojego konta firmowego.",15,false,Muted));
-        var email=new ComboBox { Header="E-mail",PlaceholderText="adres@firma.pl",IsEditable=true,
-            HorizontalAlignment=HorizontalAlignment.Stretch,CornerRadius=new CornerRadius(8) };
+        var email=new TextBox { PlaceholderText="adres@firma.pl",HorizontalAlignment=HorizontalAlignment.Stretch,
+            CornerRadius=new CornerRadius(8,0,0,8),MinHeight=36 };
         string directoryFile=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Emburn","MES3","login-emails.json");
+        var addresses=new List<string>();
         try {
             if(File.Exists(directoryFile))
-                foreach(string address in System.Text.Json.JsonSerializer.Deserialize<string[]>(File.ReadAllText(directoryFile))??Array.Empty<string>())
-                    email.Items.Add(address);
+                addresses.AddRange((System.Text.Json.JsonSerializer.Deserialize<string[]>(File.ReadAllText(directoryFile))??Array.Empty<string>())
+                    .Where(s=>!string.IsNullOrWhiteSpace(s)).Distinct(StringComparer.OrdinalIgnoreCase));
         } catch { }
+        var accountPicker=new StackPanel { Spacing=5 };
+        accountPicker.Children.Add(Text("E-mail",13,false,Muted));
+        var emailRow=new Grid();
+        emailRow.ColumnDefinitions.Add(new ColumnDefinition { Width=new GridLength(1,GridUnitType.Star) });
+        emailRow.ColumnDefinitions.Add(new ColumnDefinition { Width=GridLength.Auto });
+        emailRow.Children.Add(email);
+        var chooseAccount=new Button { Content=Icon("\uE70D",Muted,16),MinWidth=42,MinHeight=36,
+            CornerRadius=new CornerRadius(0,8,8,0) };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(chooseAccount,"Wybierz konto");
+        var accountList=new ListView { ItemsSource=addresses,IsItemClickEnabled=true,SelectionMode=ListViewSelectionMode.None,
+            MaxHeight=300,Width=340 };
+        var pickerContent=new StackPanel { Spacing=8,Padding=new Thickness(10) };
+        pickerContent.Children.Add(Text("Wybierz konto",14,true));
+        pickerContent.Children.Add(addresses.Count>0 ? accountList : Text("Brak zapisanych kont. Wpisz e-mail ręcznie.",13,false,Muted));
+        var accountFlyout=new Flyout { Content=pickerContent };
+        accountList.ItemClick+=(_,e)=> {
+            if(e.ClickedItem is string address) { email.Text=address;accountFlyout.Hide(); }
+        };
+        chooseAccount.Flyout=accountFlyout;
+        Grid.SetColumn(chooseAccount,1);emailRow.Children.Add(chooseAccount);accountPicker.Children.Add(emailRow);
         var pass=new PasswordBox { Header="Hasło",PlaceholderText="Wpisz hasło",CornerRadius=new CornerRadius(8) };
         var button=new Button { Content="Zaloguj się",HorizontalAlignment=HorizontalAlignment.Stretch,MinHeight=40,
             Style=(Style)Application.Current.Resources["AccentButtonStyle"],CornerRadius=new CornerRadius(8) };
         var status=Text("",13,false,"AD3030");
-        box.Children.Add(email); box.Children.Add(pass); box.Children.Add(button); box.Children.Add(status);
+        box.Children.Add(accountPicker); box.Children.Add(pass); box.Children.Add(button); box.Children.Add(status);
         var right=new Border { Background=Brush(Surface),CornerRadius=new CornerRadius(0,18,18,0),
             Padding=new Thickness(32),Child=box };
         Grid.SetColumn(right,1); panel.Children.Add(right);
@@ -187,14 +208,17 @@ public sealed partial class MainWindow : Window
                 await client.SignIn(email.Text,pass.Password);
                 // Tylko administrator może odczytać pełną listę kont.
                 try {
+                    var savedAddresses=new List<string>(addresses) { client.Email };
                     if(client.Role=="admin") {
                         var directory=await client.Rpc("mes2_admin_permissions") as System.Text.Json.Nodes.JsonObject;
-                        var addresses=(directory?["users"] as System.Text.Json.Nodes.JsonArray ?? new())
+                        var directoryAddresses=(directory?["users"] as System.Text.Json.Nodes.JsonArray ?? new())
                             .OfType<System.Text.Json.Nodes.JsonObject>().Select(u=>u["email"]?.ToString())
                             .Where(s=>!string.IsNullOrWhiteSpace(s)).Distinct().OrderBy(s=>s).ToArray();
-                        Directory.CreateDirectory(Path.GetDirectoryName(directoryFile)!);
-                        File.WriteAllText(directoryFile,System.Text.Json.JsonSerializer.Serialize(addresses));
+                        savedAddresses.AddRange(directoryAddresses!);
                     }
+                    Directory.CreateDirectory(Path.GetDirectoryName(directoryFile)!);
+                    File.WriteAllText(directoryFile,System.Text.Json.JsonSerializer.Serialize(
+                        savedAddresses.Where(s=>!string.IsNullOrWhiteSpace(s)).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(s=>s)));
                 } catch { }
                 Sidebar.Visibility=Visibility.Visible; Body.Children[0].Visibility=Visibility.Visible;
                 Root.ColumnDefinitions[0].Width=new GridLength(252);
