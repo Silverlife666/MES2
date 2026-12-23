@@ -6,7 +6,7 @@ import { mountOnlineReports } from './bobina-online-reports.js?v=firmowe-2026122
 import { mountOnlineStock, partitionTestStock } from './bobina-online-stock.js?v=firmowe-20261223-18';
 import { shiftBounds } from './bobina-shifts.js?v=firmowe-20261223-18';
 import { mountOnlineShifts } from './bobina-online-shifts.js?v=shifts-2';
-import { sharedSession } from './shared-session.js?v=firmowe-20261223-18';
+import { sharedSession } from './shared-session.js?v=login-1';
 import { mountBobinaSettingsJson } from './bobina-settings-json.js';
 import { confirmAdminAction } from './admin-online.js?v=firmowe-20261223-18';
 import { createProductionAuth } from './auth-production.js?v=firmowe-20261223-120';

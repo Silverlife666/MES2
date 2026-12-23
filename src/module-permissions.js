@@ -1,4 +1,4 @@
-import { sharedSession } from './shared-session.js?v=firmowe-20261223-18';
+import { sharedSession } from './shared-session.js?v=login-1';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const names={admin:'Administrator',owner:'Właściciel',operator:'Operator'};
 export async function mountModulePermissions(root,moduleKey,moduleName){

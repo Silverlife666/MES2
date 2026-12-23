@@ -1,4 +1,4 @@
-import {sharedSession} from './shared-session.js?v=firmowe-20261223-18';
+import {sharedSession} from './shared-session.js?v=login-1';
 import {core,thickness,meters,initialCalibrations,emptyData,summarize,importWorkspace,importOrderArchive} from './workspace-model.js';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=v=>new Intl.NumberFormat('pl-PL',{maximumFractionDigits:1}).format(v||0);

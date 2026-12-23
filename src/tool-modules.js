@@ -1,4 +1,4 @@
-import {sharedSession} from './shared-session.js?v=firmowe-20261223-18';
+import {sharedSession} from './shared-session.js?v=login-1';
 const names={'e-order':'E-Order','box-paleta':'Box Paleta'};
 const stores=new Map();
 globalThis.__mesToolStores??={};

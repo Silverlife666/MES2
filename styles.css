@@ -335,3 +335,4 @@
 }
 .tool-frame{display:block;width:100%;height:78vh;min-height:480px;border:1px solid #cbd9e7;border-radius:10px;background:#f4f7fb}
 @media(max-width:760px){.tool-frame{height:75vh;min-height:420px}}
+.session-login [data-login-accounts]{width:100%;min-height:42px;border:1px solid #b9cde0;border-radius:8px;background:#fff;color:#173b60;padding:8px 12px;font:inherit;cursor:pointer}

@@ -1,7 +1,7 @@
 {
-  "version": "2.0.27",
+  "version": "2.0.28",
   "notes": [
-    "Nowe moduły E-Order i Box Paleta ze wspólnym zapisem w MES."
+    "Widoczna lista kont na ekranie logowania."
   ],
   "androidVersionCode": 23,
   "windowsVersion": "2.0.24",
