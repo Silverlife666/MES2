@@ -1,7 +1,7 @@
 {
-  "version": "2.0.26",
+  "version": "2.0.27",
   "notes": [
-    "Szersze etapy produkcji, widok mobilny i kolejność formularzy."
+    "Nowe moduły E-Order i Box Paleta ze wspólnym zapisem w MES."
   ],
   "androidVersionCode": 23,
   "windowsVersion": "2.0.24",

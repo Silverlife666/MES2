@@ -1,9 +1,10 @@
+import {mountTool} from './tool-modules.js?v=tools-1';
 import {installProductionResponsive} from './production-responsive.js?v=production-layout-1';
 import {installInbox} from './parity-tools.js?v=firmowe-20261223-2';
 import { installPushSettings } from './push-settings.js?v=2.0.12';
-import { installReleaseNotice } from './releases.js?v=2.0.26';
+import { installReleaseNotice } from './releases.js?v=2.0.27';
 import { sharedSession } from './shared-session.js?v=firmowe-20261223-18';
-import { modules } from './modules.js';
+import { modules } from './modules.js?v=tools-1';
 import { mountWorkspace } from './workspace-modules.js';
 
 import { mountOnlineBobina } from './bobina-online.js?v=production-layout-1';
@@ -12,7 +13,7 @@ import { mountPakowanie } from './pakowanie.js?v=firmowe-20261223-18';
 import { mountKlejenie } from './klejenie.js?v=firmowe-20261223-18';
 import { mountKarta } from './karta.js?v=firmowe-20261223-18';
 import { mountAtm } from './atm.js?v=firmowe-20261223-18';
-import { mountPackingList } from './packing-list.js?v=firmowe-20261223-18';
+import { mountPackingList } from './packing-list.js?v=tools-1';
 import { mountHarmonogram } from './harmonogram.js?v=firmowe-20261223-18';
 import { mountDostawy } from './dostawy.js?v=firmowe-20261223-11';
 import { mountZamowienia } from './zamowienia.js?v=firmowe-20261223-18';
@@ -43,6 +44,7 @@ function renderHome() {
 }
 function renderModule(module) {
   if(!moduleAllowed(module.id)){content.innerHTML=`<section class="panel empty-panel"><div class="eyebrow">DOSTĘP</div><h1>Brak dostępu do modułu</h1><p>Rola ${getDemoRole()==='owner'?'Właściciel':'Operator'} nie ma włączonego dostępu do ${escapeHtml(moduleName(module))} w ustawieniach testowych.</p><a class="button" href="#/">Wróć do panelu</a></section>`;return}
+  if (['e-order','box-paleta'].includes(module.id)) { void mountTool(module.id,content); return; }
   if (['calc-swm','zapotrzebowanie'].includes(module.id)) {
     content.innerHTML='<div class="workspace-host"></div>';
     mountWorkspace(module.id,content.firstElementChild);
@@ -106,7 +108,7 @@ function render() {
   }
   const route = location.hash.replace(/^#\/?/, '').replace(/\/$/, '');
   if(rolePreview)rolePreview.value=sharedSession.member.role;
-  content.classList.toggle('document-wide', ['modul/packing-list','modul/zamowienia','modul/tds','modul/bobina','modul/pakowanie','modul/klejenie','bobina-online'].includes(route));
+  content.classList.toggle('document-wide', ['modul/e-order','modul/box-paleta','modul/packing-list','modul/zamowienia','modul/tds','modul/bobina','modul/pakowanie','modul/klejenie','bobina-online'].includes(route));
   content.classList.toggle('production-wide', ['modul/bobina','modul/pakowanie','modul/klejenie','bobina-online'].includes(route));
   if (route !== 'modul/ppwr') {
     content.style.maxWidth = '';

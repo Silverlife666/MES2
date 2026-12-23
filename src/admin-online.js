@@ -2,7 +2,7 @@ import {mountBackupPanel} from './parity-tools.js?v=firmowe-20261223-18';
 import { sharedSession } from './shared-session.js?v=firmowe-20261223-18';
 import { createProductionAuth } from './auth-production.js?v=firmowe-20261223-18';
 import { productionProject } from './production-project.js';
-import { modules } from './modules.js';
+import { modules } from './modules.js?v=tools-1';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const roleNames = { operator:'Operator', owner:'Właściciel', admin:'Administrator' };
@@ -34,7 +34,7 @@ function promptAccountPassword(email) {
 }
 const permissionPanels = [
   {id:'stages',title:'Produkcja · etapy 1–4',description:'Wspólne konta i szczegółowe prawa dla Bobiny, Pakowania, Klejenia oraz Karty pracy.',modules:['bobina','pakowanie','klejenie','karta']},
-  {id:'access',title:'Dostęp do modułów',description:'Dla tych modułów ustawiasz wyłącznie dostęp: tak albo nie. Logowanie własne PPWR pozostaje niezależne.',modules:['hala','packing-list','zamowienia','tds','ppwr']},
+  {id:'access',title:'Dostęp do modułów',description:'Dla tych modułów ustawiasz wyłącznie dostęp: tak albo nie. Logowanie własne PPWR pozostaje niezależne.',modules:['hala','packing-list','zamowienia','tds','ppwr','e-order','box-paleta']},
   {id:'atm',title:'ATM · osobna strefa',description:'Oddzielny zestaw praw Operatora, Właściciela i Administratora, zgodny z modułem ATM 1.0.',modules:['atm']},
   {id:'planning',title:'Plan produkcji i Harmonogram – Biuro',description:'Konta i uprawnienia zarządzane centralnie. W modułach pozostają funkcje planowania i danych.',modules:['harmonogram','dostawy']},
   {id:'system',title:'Administracja systemu',description:'Dostęp do centralnego zarządzania kontami i prawami.',modules:['system']}

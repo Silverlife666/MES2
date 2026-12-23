@@ -11,6 +11,8 @@ export const modules = [
   { id: 'zamowienia', name: 'Zamówienia do drukarni', description: 'Przygotowywanie zamówień do drukarni', group: 'Dokumenty', icon: '▣' },
   { id: 'tds', name: 'TDS', description: 'Generator kart technicznych', group: 'Dokumenty', icon: '▧' },
   { id: 'ppwr', name: 'PPWR', description: 'Dokumentacja i deklaracje', group: 'Dokumenty', icon: '▱' },
+  { id: 'e-order', name: 'E-Order', description: 'Elektroniczne potwierdzenia zamówień', group: 'Dokumenty', icon: '▧' },
+  { id: 'box-paleta', name: 'Box Paleta', description: 'Generator kartonów i układu paletowego', group: 'Narzędzia', icon: '▦' },
   { id: 'calc-swm', name: 'Calc SWM', description: 'Kalkulator długości i inwentaryzacja bobin', group: 'Narzędzia', icon: '∑' },
   { id: 'zapotrzebowanie', name: 'Zapotrzebowanie', description: 'Stany, zamówienia i wyliczanie braków', group: 'Planowanie', icon: '▤' },
 ];

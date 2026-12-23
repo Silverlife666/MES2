@@ -29,7 +29,7 @@ public sealed partial class MainWindow : Window
         ("harmonogram","Plan produkcji","mes2_schedule_snapshot"), ("dostawy","Harmonogram - Biuro","mes2_office_snapshot"),
         ("packing-list","Packing List","mes2_packing_list_snapshot"), ("zamowienia","Zamówienia do drukarni","mes2_document_snapshot"),
         ("tds","TDS","mes2_document_snapshot"), ("ppwr","PPWR","mes2_ppwr_snapshot"),
-        ("calc-swm","Calc SWM","mes2_workspace_snapshot"), ("zapotrzebowanie","Zapotrzebowanie","mes2_workspace_snapshot")
+        ("calc-swm","Calc SWM","mes2_workspace_snapshot"), ("zapotrzebowanie","Zapotrzebowanie","mes2_workspace_snapshot"), ("e-order","E-Order","mes2_tool_snapshot"), ("box-paleta","Box Paleta","mes2_tool_snapshot")
     };
     private static readonly Dictionary<string,string> Labels = new() {
         ["name"]="Nazwa", ["id"]="Id", ["target"]="Cel", ["paper"]="Papier", ["capacity"]="Pojemność [m]",
@@ -224,7 +224,7 @@ public sealed partial class MainWindow : Window
     {
         Navigation.Children.Clear(); NavButton("Panel główny","\uE80F");
         string[] groups={"PRODUKCJA","PLANOWANIE","DOKUMENTY","NARZĘDZIA"};
-        int[][] indexes={new[]{0,1,2,3,4,5},new[]{6,7,13},new[]{8,9,10,11},new[]{12}};
+        int[][] indexes={new[]{0,1,2,3,4,5},new[]{6,7,13},new[]{8,9,10,11,14},new[]{12,15}};
         for(int g=0;g<groups.Length;g++) {
             var visible=indexes[g].Select(i=>modules[i]).Where(m=>client.Permissions.Contains("module."+m.Id+".access")).ToList();
             if(visible.Count==0) continue;
@@ -289,7 +289,7 @@ public sealed partial class MainWindow : Window
         Page.Children.Add(heading);
         if(m2.Id=="calc-swm") { await ShowWorkspace(m2.Id,name); return; }
         if(m2.Id is "bobina" or "pakowanie" or "klejenie" or "hala" or "karta" or "atm" or
-            "harmonogram" or "dostawy" or "packing-list" or "zamowienia" or "tds" or "ppwr" or "zapotrzebowanie") {
+            "harmonogram" or "dostawy" or "packing-list" or "zamowienia" or "tds" or "ppwr" or "zapotrzebowanie" or "e-order" or "box-paleta") {
             await ShowWebModule(m2.Id,name); return;
         }
         var bar=new StackPanel { Orientation=Orientation.Horizontal, Spacing=10 };

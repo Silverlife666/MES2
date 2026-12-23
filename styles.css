@@ -333,3 +333,5 @@
  .production-wide table .history-actions{flex-wrap:wrap}
  .production-wide .online-entry-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+.tool-frame{display:block;width:100%;height:78vh;min-height:480px;border:1px solid #cbd9e7;border-radius:10px;background:#f4f7fb}
+@media(max-width:760px){.tool-frame{height:75vh;min-height:420px}}
