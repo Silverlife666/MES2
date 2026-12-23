@@ -1,6 +1,6 @@
 import {installInbox} from './parity-tools.js?v=firmowe-20261223-2';
 import { installPushSettings } from './push-settings.js?v=2.0.12';
-import { installReleaseNotice } from './releases.js?v=2.0.12';
+import { installReleaseNotice } from './releases.js?v=2.0.13';
 import { sharedSession } from './shared-session.js?v=firmowe-20261223-12';
 import { modules } from './modules.js';
 
@@ -16,7 +16,7 @@ import { mountDostawy } from './dostawy.js?v=firmowe-20261223-11';
 import { mountZamowienia } from './zamowienia.js?v=firmowe-20261223-1';
 import { mountTds } from './tds.js?v=firmowe-20261223-1';
 import { mountPpwr } from './ppwr.js?v=firmowe-20261223-1';
-import { mountHala } from './hala.js?v=firmowe-20261223-1';
+import { mountHala } from './hala.js?v=firmowe-20261223-13';
 import { DEMO_ROLE_KEY, getDemoRole, setDemoRole } from './demo-role.js';
 
 const content = document.querySelector('#content');
