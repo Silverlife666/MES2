@@ -219,3 +219,8 @@
 @media(max-width:390px){.bobina-edit-dialog{padding:16px}.bobina-edit-grid{grid-template-columns:1fr}}
 
 .bobina-edit-error{color:#a52d2d;font-size:13px;margin:12px 0 0}.bobina-edit-error[hidden]{display:none}
+.bobina-remnant-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.bobina-remnant-stats>div{display:grid;gap:4px;padding:10px 12px;border:1px solid #cbd9e8;border-radius:8px;background:#f4f7fb}
+.bobina-remnant-stats span{font-size:11px;color:#49627e}.bobina-remnant-stats strong{font-size:18px;color:#173f6c}
+.bobina-remnants .table-wrap{overflow-x:auto}.bobina-remnants table{width:100%;border-collapse:collapse}.bobina-remnants th{background:#173f6c;color:white;text-align:left;white-space:nowrap}.bobina-remnants td,.bobina-remnants th{padding:9px 10px;border:1px solid #cbd9e8}.bobina-remnants tbody tr:nth-child(odd){background:#f1f5f9}.bobina-remnants .remnant-old{color:#b73939;font-weight:700}
+.bobina-remnants .remnant-close{background:#b73939;color:white;border:0;border-radius:6px;padding:6px 10px;cursor:pointer;font-weight:700}.bobina-remnants .remnant-close:hover{filter:brightness(.9)}
