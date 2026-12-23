@@ -1,4 +1,4 @@
-import {installInbox} from './parity-tools.js?v=firmowe-20261223-1';
+import {installInbox} from './parity-tools.js?v=firmowe-20261223-2';
 import { sharedSession } from './shared-session.js?v=firmowe-20261223-1';
 import { modules } from './modules.js';
 

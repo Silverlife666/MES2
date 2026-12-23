@@ -9,7 +9,10 @@ export function installInbox(){
  try{const rows=await rpc('mes2_inbox',{p_read:read});box.hidden=false;box.querySelector('summary').textContent='Powiadomienia ('+rows.filter(x=>!x.read_at).length+')';box.querySelector('[data-inbox-list]').innerHTML=rows.map(x=>'<p>'+esc(x.message)+'<br><small>'+esc(new Date(x.created_at).toLocaleString('pl-PL'))+'</small></p>').join('')||'<p>Brak powiadomień.</p>'}
  catch{box.hidden=true}finally{busy=false}};
  box.querySelector('[data-inbox-read]').onclick=()=>refresh(true);
- window.addEventListener('mes2-session-ended',()=>{box.hidden=true});
+ document.addEventListener('click',event=>{if(box.open&&!box.contains(event.target))box.open=false;});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&box.open){box.open=false;box.querySelector('summary').focus();}});
+
+ window.addEventListener('mes2-session-ended',()=>{box.hidden=true;box.open=false});
  window.addEventListener('hashchange',()=>refresh());
  setInterval(()=>{if(!document.hidden)refresh()},60000);refresh();
  return refresh;
