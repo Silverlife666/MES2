@@ -27,7 +27,7 @@ jobs:
           manager=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)
           test -x "$manager"
           "$manager" 'platforms;android-36' 'build-tools;36.0.0'
-      - name: Compile Android release
+      - name: Validate Android compilation
         working-directory: platform/android
-        run: bash ./gradlew assembleRelease --no-daemon
+        run: bash ./gradlew assembleDebug --no-daemon
 # Podpisane wydania są dystrybuowane przez firmowy NAS.
