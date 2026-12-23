@@ -275,3 +275,29 @@
 .workspace-module [data-work-status]:not(:empty){padding:.6rem;background:#edf5ff;border-radius:8px}
 .workspace-module button:disabled{opacity:.55;cursor:not-allowed}
 @media print{.workspace-tabs,.workspace-module form,.workspace-module button,.workspace-module [data-work-status]{display:none!important}.workspace-table{overflow:visible}}
+.bobina-shifts-view .shift-range{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:18px 0 14px}
+.bobina-shifts-view .shift-range label{display:grid;gap:5px;flex:1 1 160px;color:#294a70;font-size:12px;font-weight:700}
+.bobina-shifts-view .shift-range input,.shift-dialog input{width:100%;min-height:38px;padding:8px 10px;border:1px solid #bdcfe1;border-radius:7px;background:#fff;color:#173b63;font:inherit}
+.bobina-shifts-view .bobina-shifts-table{border:1px solid #c5d5e5;border-radius:8px;overflow-x:auto}
+.bobina-shifts-view .bobina-shifts-table table{width:100%;border-collapse:collapse;font-size:13px;color:#183b60}
+.bobina-shifts-view .bobina-shifts-table th,.bobina-shifts-view .bobina-shifts-table td{padding:10px 9px;border:1px solid #cbd9e7;text-align:left;white-space:nowrap}
+.bobina-shifts-view .bobina-shifts-table th{background:#173f6c;color:#fff;font-size:12px;font-weight:700}
+.bobina-shifts-view .bobina-shifts-table tbody tr:nth-child(odd){background:#eef3f8}
+.bobina-shifts-view .bobina-shifts-table tbody tr:nth-child(even){background:#fff}
+.bobina-shifts-view .shift-number{font-variant-numeric:tabular-nums;font-weight:600}
+.shift-status{display:inline-block;padding:4px 8px;border-radius:6px;font-size:11px;font-weight:700}
+.shift-status--neutral{background:#e2ebf4;color:#315573}
+.shift-status--info{background:#dce9ff;color:#214e9d}
+.shift-status--success{background:#d7f0e5;color:#176443}
+.shift-status--warning{background:#ffedc7;color:#854b00}
+.shift-actions{display:flex;gap:6px;align-items:center}
+.shift-actions button,.shift-clear{border:0;border-radius:7px;padding:7px 11px;font:inherit;font-weight:700;cursor:pointer}
+.shift-actions .shift-edit{background:#173f6c;color:white}
+.shift-actions .shift-confirm{background:#147b56;color:white}
+.shift-clear{background:#e1e9f2;color:#234667}
+.shift-actions button:hover,.shift-clear:hover{filter:brightness(.92)}
+.shift-dialog{width:min(420px,calc(100% - 32px));border:1px solid #c5d5e5;border-radius:12px;padding:22px;color:#183b60;background:#fff}
+.shift-dialog::backdrop{background:#10284080}
+.shift-dialog form,.shift-dialog label{display:grid;gap:10px}
+.shift-dialog .shift-actions{justify-content:flex-end;margin-top:8px}
+.bobina-shifts-view tr[hidden],.shift-empty[hidden]{display:none}

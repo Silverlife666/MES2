@@ -1,24 +1,24 @@
 {
-  "version": "2.0.22",
+  "version": "2.0.23",
   "notes": [
-    "Dodano Calc SWM i Zapotrzebowanie."
+    "Czytelna tabela zmian Bobiny, pracownicy, statusy i edycja czasu pracy."
   ],
-  "androidVersionCode": 19,
-  "windowsVersion": "2.0.20",
+  "androidVersionCode": 20,
+  "windowsVersion": "2.0.21",
   "androidDownload": "",
   "windowsDownload": "",
   "pushPublicKey": "BBZ1NOJ91e3jhprnEr0gDW_mgOqt8s2fwSsZqjO0nh3hvIduoD2cj3mdPCNVGGKB1Fq3kVjI7KOHBKohCjcHvaw",
   "androidPackage": {
-    "version": "2.0.23",
-    "versionCode": 19,
-    "path": "android/19/Emburn-MES2-Android.apk",
-    "sha256": "e0fc31ae66709b613c40e51f3042ac9726c308c4ddad81f367852dab110c99f0",
-    "size": 2166576
+    "version": "2.0.24",
+    "versionCode": 20,
+    "path": "android/20/Emburn-MES2-Android.apk",
+    "sha256": "3821b5375a980d2783446c1411105edf50488c05a22ea838ba362d781fa0c120",
+    "size": 2166488
   },
   "windowsPackage": {
-    "version": "2.0.20",
-    "path": "windows/2.0.20/Emburn-MES2-Desktop-Setup.exe",
-    "sha256": "06dee6acefd02ef00305ff813bd87a5f2329b7d8696c2a8ef03ed4b2f11d38f1",
-    "size": 2441216
+    "version": "2.0.21",
+    "path": "windows/2.0.21/Emburn-MES2-Desktop-Setup.exe",
+    "sha256": "65b106704ea62fa988f17535d2457825a12e4374626fad6afefb4652f0a66f9b",
+    "size": 2443264
   }
 }

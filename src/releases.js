@@ -1,5 +1,5 @@
 import {sharedSession} from './shared-session.js?v=firmowe-20261223-18';
-const CURRENT='2.0.22';
+const CURRENT='2.0.23';
 export function installReleaseNotice(){
   const base=new URL('../',import.meta.url);
   let busy=false,shown='',nativeShown=false;
