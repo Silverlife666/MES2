@@ -13,6 +13,38 @@ import { onlineState, onlineStock, detectOpenBobbins } from './bobina-online-cal
 import { totalForOrder } from './bobina-reports.js';
 import { exportReport } from './bobina-export.js';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+function editBobinaOrder(order,{papers=[],capacities=[],lengths=[],made=null,saveChange}={}){
+ return new Promise(resolve=>{
+  const d=document.createElement('dialog');d.className='bobina-edit-dialog';
+  const options=(values,current)=>[...new Set([...(Array.isArray(values)?values:[]),current].map(Number).filter(x=>Number.isFinite(x)&&x>0))].sort((a,b)=>a-b).map(n=>`<option value="${n}" ${Number(current)===n?'selected':''}>${n} m</option>`).join('');
+  const paperList=[...new Set([...(Array.isArray(papers)?papers:[]),order.paper].map(x=>String(x||'').trim()).filter(Boolean))];
+  d.innerHTML=`<form class="bobina-edit-form">
+   <h2>Edytuj zlecenie</h2>
+   <p class="bobina-edit-progress">${made===null?'Cel: '+esc(order.target)+' szt.':'Wykonano: <strong>'+esc(made)+'</strong> z '+esc(order.target)+' szt.'} · ${order.closed?'zamknięte':'otwarte'}</p>
+   <div class="bobina-edit-grid">
+    <label class="wide">Nazwa / numer zlecenia<input name="name" required maxlength="100" value="${esc(order.name)}"></label>
+    <label>Ilość docelowa [szt.]<input name="target" type="number" min="1" step="1" required value="${esc(order.target)}"></label>
+    <label>Termin<input name="due" type="date" value="${esc(order.due||'')}"></label>
+    <label class="wide check"><input name="undecided" type="checkbox" ${order.due?'':'checked'}> Termin do ustalenia</label>
+    <label class="wide">Rodzaj zlecenia<select name="kind"><option value="client" ${order.kind!=='stock'?'selected':''}>Pod klienta</option><option value="stock" ${order.kind==='stock'?'selected':''}>Stock</option></select></label>
+    <label class="wide">Typ papieru<select name="paper"><option value="">Nie ustawiono</option>${paperList.map(x=>`<option value="${esc(x)}" ${x===order.paper?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
+    <label>Pojemność bobiny<select name="capacity"><option value="0" ${!Number(order.capacity)?'selected':''}>Nie ustawiono</option>${options(capacities,order.capacity)}<option value="custom">Inna wartość…</option></select><input name="capacityCustom" type="number" min="0" step="any" hidden></label>
+    <label>Długość rolki<select name="length"><option value="0" ${!Number(order.roll_length)?'selected':''}>Nie ustawiono</option>${options(lengths,order.roll_length)}<option value="custom">Inna wartość…</option></select><input name="lengthCustom" type="number" min="0" step="any" hidden></label>
+    <label class="wide">Powód zmiany<input name="reason" required maxlength="500" placeholder="Wpisz powód zmiany"></label>
+   </div>
+   <p class="bobina-edit-error" role="status" hidden></p><div class="bobina-edit-actions"><button type="button" data-cancel>Anuluj</button><button type="submit">Zapisz</button></div>
+  </form>`;
+  document.body.append(d);const f=d.querySelector('form'),el=n=>f.elements.namedItem(n);
+  const dueSync=()=>{el('due').disabled=el('undecided').checked;if(el('undecided').checked)el('due').value='';};
+  el('undecided').onchange=dueSync;dueSync();
+  for(const name of ['capacity','length']){const sync=()=>{const custom=el(name).value==='custom';el(name+'Custom').hidden=!custom;el(name+'Custom').required=custom;};el(name).onchange=sync;sync();}
+  let saved=false,saving=false;f.onsubmit=async e=>{e.preventDefault();if(saving)return;const data=Object.fromEntries(new FormData(f));for(const n of ['capacity','length'])data[n]=Number(data[n]==='custom'?data[n+'Custom']:data[n]);data.due=el('undecided').checked?'':data.due;
+   const error=f.querySelector('.bobina-edit-error'),buttons=[...f.querySelectorAll('button')];error.hidden=true;saving=true;buttons.forEach(b=>b.disabled=true);
+   try{await saveChange(data);saved=true;d.close()}catch(err){error.textContent=err.message||'Nie udało się zapisać zmian.';error.hidden=false}finally{saving=false;buttons.forEach(b=>b.disabled=false)}
+  };
+  f.querySelector('[data-cancel]').onclick=()=>d.close();d.addEventListener('cancel',e=>{if(saving)e.preventDefault()});d.addEventListener('close',()=>{d.remove();resolve(saved)},{once:true});d.showModal();el('name').focus();
+ });
+}
 function editBobinaFields(title, fields) {
  return new Promise(resolve=>{
   const d=document.createElement('dialog'),f=document.createElement('form');d.className='panel';d.style.cssText='width:min(480px,92vw);border:1px solid #c5d5e5;border-radius:12px;padding:22px';f.className='demo-form';
@@ -65,7 +97,6 @@ export function mountOnlineBobina(container){
  tabDefs.sort(([a],[b])=>tabOrder.indexOf(a)-tabOrder.indexOf(b));
  if(!tabDefs.some(([id])=>id===activeTab))activeTab=tabDefs[0][0];
  const priorEntryView=Object.fromEntries(['entry-search','online-entry-from','online-entry-to','online-entry-order','online-entry-employee','online-entry-machine','online-entry-shift','online-entry-sort'].map(id=>[id,container.querySelector('#'+id)?.value]).filter(([,v])=>v!==undefined));
- const kindOptions=[['client','Klient'],['stock','Stock']];
  const orderGroups=()=>[['client','Zlecenia pod klienta'],['stock','Zlecenia Stock']].map(([kind,label])=>{
   const group=ordersLatest.filter(o=>(o.kind||'client')===kind);
   const rows=group.map(o=>{
@@ -183,7 +214,7 @@ ${canSeeSummary?`<section class="panel online-panel" data-online-panel="summary"
  const newDue=container.querySelector('#new-order-due'),newUndecided=container.querySelector('#new-order-undecided');
  if(newDue&&newUndecided){newUndecided.onchange=()=>{newDue.disabled=newUndecided.checked;if(newUndecided.checked)newDue.value=''};newUndecided.onchange()}
  bind('#online-order','rpc/mes2_create_order',f=>({p_kind:String(f.get('kind')),p_name:String(f.get('name')).trim(),p_target:Number(f.get('target')),p_due:String(f.get('due')||'')||null,p_paper:String(f.get('paper')).trim(),p_capacity:Number(f.get('capacity')),p_roll_length:Number(f.get('length'))}));
- container.querySelectorAll('[data-update-order]').forEach(button=>button.addEventListener('click',async()=>{const order=orders.find(o=>o.id===button.dataset.updateOrder);if(!order||!can('bobina.order.manage'))return;const v=await editBobinaFields('Edytuj zlecenie',[{name:'name',label:'Nazwa',value:order.name,required:true},{name:'kind',label:'Rodzaj zlecenia',value:order.kind||'client',options:kindOptions},{name:'target',label:'Ilość docelowa',type:'number',value:order.target,required:true},{name:'due',label:'Termin',type:'date',value:order.due,undecided:!order.due},{name:'reason',label:'Powód zmiany',required:true}]);if(!v)return;const {name,target,due,reason}=v,closed=order.closed;try{await client.request('rpc/mes2_update_order',{method:'POST',body:{p_id:order.id,p_name:name,p_target:Number(target),p_due:due||null,p_closed:closed,p_reason:reason,p_kind:v.kind}});await draw('Zapisano zmiany zlecenia i audyt.')}catch(err){container.querySelector('#online-status').textContent=err.message}}));
+ container.querySelectorAll('[data-update-order]').forEach(button=>button.addEventListener('click',async()=>{const order=orders.find(o=>o.id===button.dataset.updateOrder);if(!order||!can('bobina.order.manage'))return;const saved=await editBobinaOrder(order,{papers:prefs.papers,capacities:prefs.capacities,lengths:prefs.lengths,made:canSeeSummary?totalForOrder(state,order.id):null,saveChange:v=>client.request('rpc/mes2_update_order',{method:'POST',body:{p_id:order.id,p_name:v.name,p_target:Number(v.target),p_due:v.due||null,p_closed:order.closed,p_reason:v.reason,p_kind:v.kind,p_paper:v.paper,p_capacity:v.capacity,p_length:v.length}})});if(saved)await draw('Zapisano zmiany zlecenia i audyt.');}));
  container.querySelectorAll('[data-toggle-order],[data-delete-order]').forEach(button=>button.addEventListener('click',async()=>{
   const deleting=!!button.dataset.deleteOrder,order=orders.find(o=>o.id===(button.dataset.deleteOrder||button.dataset.toggleOrder));if(!order||!can('bobina.order.manage'))return;
   const action=deleting?'Usuń zlecenie (historia zostanie zachowana)':order.closed?'Otwórz zlecenie':'Zamknij zlecenie';
