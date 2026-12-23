@@ -10,6 +10,13 @@ namespace Emburn.Mes.Desktop;
 
 public sealed partial class MainWindow
 {
+    private Button WorkspaceButton(string label,bool primary=false,bool danger=false) => new() {
+        Content=label, CornerRadius=new CornerRadius(8), Padding=new Thickness(15,9,15,9),
+        Background=Brush(danger?"B43C42":primary?Blue:"E7EFFA"),
+        Foreground=Brush(primary||danger?Surface:"234E80"),
+        BorderBrush=Brush(danger?"B43C42":primary?Blue:"C8D9EE"),
+        FontWeight=Microsoft.UI.Text.FontWeights.SemiBold
+    };
     private static double SwmMeters(double diameter,double thickness) =>
         diameter>130 && thickness>0 ? Math.PI*(diameter*diameter-130*130)/4/thickness/1000 : 0;
     private static JsonObject SwmDefaults()
@@ -197,21 +204,35 @@ public sealed partial class MainWindow
                 var choices=swm?new[]{("calc","Kalkulator"),("records","Inwentaryzacja"),("cal","Kalibracje"),("summary","Podsumowanie")}:
                     new[]{("stock","Stan magazynowy"),("orders","Zamówienie"),("summary","Zestawienie"),("archive","Archiwum")};
                 foreach(var (key,label) in choices) {
-                    var b=new Button { Content=label,IsEnabled=key!=tab };
+                    var b=WorkspaceButton(label,key==tab);
+                    b.IsEnabled=key!=tab;
                     b.Click+=(_,_)=>{tab=key;Render();}; tabs.Children.Add(b);
                 }
                 void Action(string label,Func<Task> run,bool enabled=true) {
-                    var b=new Button { Content=label,IsEnabled=enabled };
+                    var b=WorkspaceButton(label,true); b.IsEnabled=enabled;
                     b.Click+=async (_,_)=>{try{await run();}catch(Exception ex){status.Text=ex.Message;}};
                     content.Children.Add(b);
                 }
                 if(tab=="calc") {
                     var d=new TextBox { Header="Średnica zewnętrzna [mm]",Text="365" };
-                    var result=Text("");
+                    var result=new StackPanel { Spacing=0 };
                     void Calculate() {
                         double.TryParse(d.Text.Replace(',','.'),NumberStyles.Float,CultureInfo.InvariantCulture,out var diameter);
                         var cal=data["calibrations"] as JsonObject ?? SwmDefaults();
-                        result.Text=string.Join("\n",cal.Select(p=>$"{p.Key}  ·  {SwmMeters(diameter,Number(p.Value?["thickness"])):N0} m"));
+                        result.Children.Clear();
+                        result.Children.Add(Card(Text("PAPIER                                      DŁUGOŚĆ [M]                         KALIBRACJA",12,true,Muted),"E5EDF6",12));
+                        foreach(var p in cal.OrderBy(p=>p.Key)) {
+                            var row=new Grid { ColumnSpacing=12 };
+                            row.ColumnDefinitions.Add(new ColumnDefinition { Width=new GridLength(2,GridUnitType.Star) });
+                            row.ColumnDefinitions.Add(new ColumnDefinition { Width=new GridLength(1,GridUnitType.Star) });
+                            row.ColumnDefinitions.Add(new ColumnDefinition { Width=new GridLength(2,GridUnitType.Star) });
+                            var name=Text(p.Key,14,true);row.Children.Add(name);
+                            var length=Text($"{SwmMeters(diameter,Number(p.Value?["thickness"])):N1} m",15,true,Blue);
+                            Grid.SetColumn(length,1);row.Children.Add(length);
+                            var reference=Text(p.Value?["reference"]?.ToString()??"—",13,false,Muted);
+                            Grid.SetColumn(reference,2);row.Children.Add(reference);
+                            result.Children.Add(Card(row,"F8FAFD",10));
+                        }
                     }
                     d.TextChanged+=(_,_)=>Calculate();content.Children.Add(Text("Tuleja wewnętrzna: 130 mm"));content.Children.Add(d);content.Children.Add(result);Calculate();
                 } else if(tab=="cal") {

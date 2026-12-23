@@ -11,7 +11,7 @@ namespace Emburn.Mes.Desktop;
 public sealed partial class MainWindow
 {
     private bool checkingDesktopUpdate;
-    private const string DesktopVersion="3.0.4";
+    private const string DesktopVersion="3.0.5";
     private static readonly Uri UpdateBase=new("https://silverlife666.github.io/MES2/");
     private async Task CheckDesktopUpdate(bool quiet)
     {
