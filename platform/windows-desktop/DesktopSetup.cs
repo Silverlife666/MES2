@@ -31,7 +31,7 @@ internal static class DesktopSetup {
             dynamic shell=Activator.CreateInstance(t);
             foreach(string folder in new[]{Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),Environment.GetFolderPath(Environment.SpecialFolder.Programs)}) {
                 dynamic link=shell.CreateShortcut(Path.Combine(folder,"Emburn MES 2.0 Desktop.lnk"));
-                link.TargetPath=Path.Combine(dir,"Emburn-MES2-Desktop.exe"); link.WorkingDirectory=dir; link.Save();
+                link.TargetPath=Path.Combine(dir,"Emburn-MES2-Desktop.exe"); link.IconLocation=Path.Combine(dir,"Emburn-MES2-Desktop.exe")+",0"; link.WorkingDirectory=dir; link.Save();
             }
             MessageBox.Show("Instalacja zakończona. Uruchom aplikację ze skrótu Emburn MES 2.0 Desktop.", "Emburn MES");
         } catch(Exception ex) {

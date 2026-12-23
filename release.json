@@ -1,24 +1,24 @@
 {
   "version": "2.0.18",
   "notes": [
-    "Android automatycznie sprawdza i pobiera aktualizacje. Instalację potwierdza użytkownik."
+    "Aplikacja Windows z ikoną Emburn i aktualizacjami Desktop."
   ],
   "androidVersionCode": 14,
-  "windowsVersion": "2.0.16",
+  "windowsVersion": "2.0.19",
   "androidDownload": "",
   "windowsDownload": "",
   "pushPublicKey": "BBZ1NOJ91e3jhprnEr0gDW_mgOqt8s2fwSsZqjO0nh3hvIduoD2cj3mdPCNVGGKB1Fq3kVjI7KOHBKohCjcHvaw",
-  "windowsPackage": {
-    "version": "2.0.16",
-    "path": "windows/2.0.16/Emburn-MES2-Desktop-Setup.exe",
-    "sha256": "0897ae3121059f144572876df02ee9b2d63495bcc2f772383406a1f0c6fb0b34",
-    "size": 2251264
-  },
   "androidPackage": {
     "version": "2.0.18",
     "versionCode": 14,
     "path": "android/14/Emburn-MES2-Android.apk",
     "sha256": "33bb6c1f32a824c5e2da45c8c62c03f3764a92a174e1cd5a84214736f3659c1c",
     "size": 151760
+  },
+  "windowsPackage": {
+    "version": "2.0.19",
+    "path": "windows/2.0.19/Emburn-MES2-Desktop-Setup.exe",
+    "sha256": "80e923550e91e8b5aea24adeacc7e1ef6dc72cd780d86b5fe3c37999bc320974",
+    "size": 2431488
   }
 }

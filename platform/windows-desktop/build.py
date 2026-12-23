@@ -42,7 +42,7 @@ for name in ["Microsoft.Web.WebView2.Core.dll", "Microsoft.Web.WebView2.WinForms
 shutil.copy2(sdk / "runtimes/win-x64/native/WebView2Loader.dll", payload / "WebView2Loader.dll")
 def compile(args):
     subprocess.run([str(compiler), "/nologo", "/target:winexe", "/platform:x64", *map(str,args)], check=True)
-compile(["/reference:System.Windows.Forms.dll", "/reference:System.Drawing.dll",
+compile(["/win32icon:"+str(here / "emburn.ico"), "/reference:System.Windows.Forms.dll", "/reference:System.Drawing.dll",
          "/reference:System.Net.Http.dll", "/reference:System.Web.Extensions.dll",
          "/reference:"+str(payload / "Microsoft.Web.WebView2.Core.dll"),
          "/reference:"+str(payload / "Microsoft.Web.WebView2.WinForms.dll"),
@@ -52,7 +52,7 @@ with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
     for path in payload.rglob("*"):
         if path.is_file():
             z.write(path, path.relative_to(payload).as_posix())
-compile(["/reference:System.Windows.Forms.dll", "/reference:System.IO.Compression.dll",
+compile(["/win32icon:"+str(here / "emburn.ico"), "/reference:System.Windows.Forms.dll", "/reference:System.IO.Compression.dll",
          "/reference:Microsoft.CSharp.dll", "/resource:"+str(archive)+",payload.zip",
          "/out:"+str(output / "Emburn-MES2-Desktop-Setup.exe"), here / "DesktopSetup.cs"])
 print(output / "Emburn-MES2-Desktop-Setup.exe")

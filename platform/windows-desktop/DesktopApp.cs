@@ -22,6 +22,7 @@ internal sealed class MesWindow : Form {
         smoke = smokeTest;
         if (smoke) { Opacity = 0; ShowInTaskbar = false; }
         Text = "Emburn MES 2.0";
+        Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         Width = 1360; Height = 880; MinimumSize = new System.Drawing.Size(850, 600);
         StartPosition = FormStartPosition.CenterScreen;
         view.Dock = DockStyle.Fill; Controls.Add(view);
