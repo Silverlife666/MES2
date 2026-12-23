@@ -25,7 +25,7 @@ public class MainActivity extends Activity {
         web = new WebView(this);
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
-        settings.setUserAgentString(settings.getUserAgentString() + " EmburnMES2-Android/12");
+        settings.setUserAgentString(settings.getUserAgentString() + " EmburnMES2-Android/13");
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(true);
