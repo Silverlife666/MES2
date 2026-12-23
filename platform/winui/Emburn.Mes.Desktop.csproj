@@ -15,7 +15,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationIcon>emburn.ico</ApplicationIcon>
-    <Version>3.0.6</Version>
+    <Version>3.0.7</Version>
   </PropertyGroup>
   <ItemGroup>
     <Page Remove="MainWindow.xaml" />
