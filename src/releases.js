@@ -1,4 +1,5 @@
-const CURRENT='2.0.17';
+import {sharedSession} from './shared-session.js?v=firmowe-20261223-18';
+const CURRENT='2.0.18';
 export function installReleaseNotice(){
   const base=new URL('../',import.meta.url);
   let busy=false,shown='',nativeShown=false;
@@ -14,8 +15,9 @@ export function installReleaseNotice(){
       const windows=params.get('mesClient')==='windows'?params.get('shellVersion'):null;
       const versionParts=v=>String(v||'').split('.').map(Number);
       const newer=(a,b)=>{const x=versionParts(a),y=versionParts(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false};
+      if(android&&globalThis.MesUpdates&&sharedSession.member)void sharedSession.client.checkAndroidUpdate().catch(()=>{});
       const native=android&&Number(release.androidVersionCode)>Number(android[1])?'android':windows&&newer(release.windowsVersion,windows)?'windows':'';
-      if(native&&!nativeShown){
+      if(native&&!nativeShown&&!(android&&globalThis.MesUpdates)){
         nativeShown=true;
         const box=document.createElement('section');box.className='release-notice';box.setAttribute('role','status');
         const title=document.createElement('strong');title.textContent='Dostępna aktualizacja aplikacji '+(native==='android'?'Android':'Windows');box.append(title);
@@ -42,6 +44,7 @@ export function installReleaseNotice(){
     }catch{/* Kolejna próba po odzyskaniu połączenia. */}finally{busy=false}
   }
   if('serviceWorker' in navigator)navigator.serviceWorker.register(new URL('sw.js',base),{scope:base.pathname}).catch(()=>{});
+  addEventListener('mes2-session-started',check);
   addEventListener('online',check);document.addEventListener('visibilitychange',()=>{if(!document.hidden)void check()});
   setInterval(check,300000);void check();
 }

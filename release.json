@@ -1,9 +1,9 @@
 {
-  "version": "2.0.17",
+  "version": "2.0.18",
   "notes": [
-    "Uproszczono nagłówek na telefonach. Powiadomienia i push są dostępne w menu. Poprawiono widok zaległych zadań."
+    "Android automatycznie sprawdza i pobiera aktualizacje. Instalację potwierdza użytkownik."
   ],
-  "androidVersionCode": 12,
+  "androidVersionCode": 14,
   "windowsVersion": "2.0.16",
   "androidDownload": "",
   "windowsDownload": "",
@@ -13,5 +13,12 @@
     "path": "windows/2.0.16/Emburn-MES2-Desktop-Setup.exe",
     "sha256": "0897ae3121059f144572876df02ee9b2d63495bcc2f772383406a1f0c6fb0b34",
     "size": 2251264
+  },
+  "androidPackage": {
+    "version": "2.0.18",
+    "versionCode": 14,
+    "path": "android/14/Emburn-MES2-Android.apk",
+    "sha256": "33bb6c1f32a824c5e2da45c8c62c03f3764a92a174e1cd5a84214736f3659c1c",
+    "size": 151760
   }
 }

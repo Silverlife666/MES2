@@ -1,4 +1,4 @@
-import {shiftGroups,shiftBounds} from './bobina-shifts.js?v=firmowe-20261223-17';
+import {shiftGroups,shiftBounds} from './bobina-shifts.js?v=firmowe-20261223-18';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const key=(d,s,m)=>JSON.stringify([d,String(s),m]);
 const defaults=['06:00-14:00','14:00-22:00','22:00-06:00'];

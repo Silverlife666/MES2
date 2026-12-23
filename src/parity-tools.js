@@ -1,4 +1,4 @@
-import {sharedSession} from './shared-session.js?v=firmowe-20261223-17';
+import {sharedSession} from './shared-session.js?v=firmowe-20261223-18';
 const rpc=(name,body={})=>sharedSession.client.request('rpc/'+name,{method:'POST',body});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function download(name,data){const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}

@@ -18,14 +18,17 @@ import java.io.OutputStream;
 public class MainActivity extends Activity {
     private static final String HOME = "https://silverlife666.github.io/MES2/";
     private WebView web;
+    private MesUpdater updater;
     private ValueCallback<Uri[]> chooser;
     private byte[] pendingFile;
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        updater=new MesUpdater(this);
         web = new WebView(this);
+        web.addJavascriptInterface(updater,"MesUpdates");
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
-        settings.setUserAgentString(settings.getUserAgentString() + " EmburnMES2-Android/13");
+        settings.setUserAgentString(settings.getUserAgentString() + " EmburnMES2-Android/14");
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(true);
@@ -88,5 +91,7 @@ public class MainActivity extends Activity {
     }
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
     @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
-    @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
+    @Override protected void onResume(){super.onResume();if(updater!=null)updater.resume();}
+    @Override protected void onPause(){if(updater!=null)updater.pause();super.onPause();}
+    @Override protected void onDestroy(){if(updater!=null)updater.destroy();if(web!=null)web.destroy();super.onDestroy();}
 }
