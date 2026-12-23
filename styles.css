@@ -225,3 +225,8 @@
 .bobina-remnants .table-wrap{overflow-x:auto}.bobina-remnants table{width:100%;border-collapse:collapse}.bobina-remnants th{background:#173f6c;color:white;text-align:left;white-space:nowrap}.bobina-remnants td,.bobina-remnants th{padding:9px 10px;border:1px solid #cbd9e8}.bobina-remnants tbody tr:nth-child(odd){background:#f1f5f9}.bobina-remnants .remnant-old{color:#b73939;font-weight:700}
 .bobina-remnants .remnant-close{background:#b73939;color:white;border:0;border-radius:6px;padding:6px 10px;cursor:pointer;font-weight:700}.bobina-remnants .remnant-close:hover{filter:brightness(.9)}
 .bobina-hours-note{grid-column:1/-1;margin:0 0 4px;font-size:12px;color:#526b86}
+
+.summary-metrics,.summary-order-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:12px 0}
+.summary-metrics>span,.summary-order-stats>span{display:grid;gap:7px;background:#e8eef5;border:1px solid #c5d5e5;border-radius:9px;padding:13px 14px;min-width:0}
+.summary-metrics>span,.summary-order-stats>span{font-size:11px;font-weight:700;color:#476483}.summary-metrics strong,.summary-order-stats strong{font-size:21px;color:#143e6c}
+.summary-section{margin-top:20px}.summary-order-list{display:grid;gap:12px}.summary-order-card{border:1px solid #cbd9e8;border-radius:10px;padding:18px;background:#fbfcfe}.summary-order-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.summary-order-head h3{margin:0}.summary-order-head strong{color:#14785a}.summary-order-line{margin:12px 0}.summary-order-card .online-progress{height:12px;background:#dce7f1;border-radius:10px;overflow:hidden;margin-top:10px}.summary-order-card .online-progress i{display:block;height:100%;background:#148260}
