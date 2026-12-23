@@ -3,7 +3,13 @@ package pl.emburn.mes2;
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
+import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
+import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowManager;
+import android.widget.FrameLayout;
 import android.webkit.CookieManager;
 import android.webkit.WebChromeClient;
 import android.webkit.ValueCallback;
@@ -25,6 +31,28 @@ public class MainActivity extends Activity {
     private byte[] pendingFile;
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        // Keep web controls clear of the status bar, display cutout and navigation bar.
+        final int barColor = Color.rgb(18, 38, 58);
+        getWindow().setStatusBarColor(barColor);
+        getWindow().setNavigationBarColor(barColor);
+        getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        if (Build.VERSION.SDK_INT >= 29) {
+            getWindow().setNavigationBarContrastEnforced(false);
+        }
+        FrameLayout content = new FrameLayout(this);
+        content.setBackgroundColor(barColor);
+        getWindow().getDecorView().setSystemUiVisibility(0);
+        if (Build.VERSION.SDK_INT >= 30) {
+            getWindow().setDecorFitsSystemWindows(false);
+            getWindow().setStatusBarColor(Color.TRANSPARENT);
+            getWindow().setNavigationBarColor(Color.TRANSPARENT);
+            content.setOnApplyWindowInsetsListener((view, insets) -> {
+                android.graphics.Insets safe = insets.getInsets(
+                    WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                view.setPadding(safe.left, safe.top, safe.right, safe.bottom);
+                return WindowInsets.CONSUMED;
+            });
+        }
         updater=new MesUpdater(this);
         push=new MesPush(this);
         openInbox=opensInbox(getIntent());
@@ -33,7 +61,7 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(push,"MesPush");
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
-        settings.setUserAgentString(settings.getUserAgentString() + " EmburnMES2-Android/14");
+        settings.setUserAgentString(settings.getUserAgentString() + " EmburnMES2-Android/19");
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(true);
@@ -87,7 +115,10 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        setContentView(web);
+        content.addView(web, new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        setContentView(content);
+        content.requestApplyInsets();
         if (state == null || web.restoreState(state) == null) web.loadUrl(HOME);
     }
     void syncPush(String token,String key) { if(push!=null)push.attach(token,key); }
