@@ -4,7 +4,7 @@
     "Dodano Calc SWM i Zapotrzebowanie."
   ],
   "androidVersionCode": 19,
-  "windowsVersion": "2.0.19",
+  "windowsVersion": "2.0.20",
   "androidDownload": "",
   "windowsDownload": "",
   "pushPublicKey": "BBZ1NOJ91e3jhprnEr0gDW_mgOqt8s2fwSsZqjO0nh3hvIduoD2cj3mdPCNVGGKB1Fq3kVjI7KOHBKohCjcHvaw",
@@ -16,9 +16,9 @@
     "size": 2166576
   },
   "windowsPackage": {
-    "version": "2.0.19",
-    "path": "windows/2.0.19/Emburn-MES2-Desktop-Setup.exe",
-    "sha256": "80e923550e91e8b5aea24adeacc7e1ef6dc72cd780d86b5fe3c37999bc320974",
-    "size": 2431488
+    "version": "2.0.20",
+    "path": "windows/2.0.20/Emburn-MES2-Desktop-Setup.exe",
+    "sha256": "06dee6acefd02ef00305ff813bd87a5f2329b7d8696c2a8ef03ed4b2f11d38f1",
+    "size": 2441216
   }
 }

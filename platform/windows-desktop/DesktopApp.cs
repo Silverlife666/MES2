@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Diagnostics;
+using System.Drawing;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.WinForms;
@@ -16,6 +17,9 @@ internal static class DesktopApp {
 internal sealed class MesWindow : Form {
     readonly WebView2 view = new WebView2();
     readonly Button install = new Button();
+    readonly Button checkUpdates = new Button();
+    CoreWebView2 coreView;
+    bool checkingUpdates;
     DesktopUpdater updater;
     readonly bool smoke;
     internal MesWindow(bool smokeTest) {
@@ -27,6 +31,22 @@ internal sealed class MesWindow : Form {
         StartPosition = FormStartPosition.CenterScreen;
         view.Dock = DockStyle.Fill; Controls.Add(view);
         install.Dock=DockStyle.Bottom; install.Height=38; install.Visible=false; Controls.Add(install);
+        var header=new Panel { Dock=DockStyle.Top, Height=48, BackColor=Color.FromArgb(18,38,61), Padding=new Padding(12,6,12,6) };
+        var title=new Label { Text="EMBURN MES  /  2.0", ForeColor=Color.White, Dock=DockStyle.Fill, TextAlign=ContentAlignment.MiddleLeft };
+        checkUpdates.Text="Sprawdź aktualizacje";
+        checkUpdates.Dock=DockStyle.Right; checkUpdates.Width=175;
+        checkUpdates.BackColor=Color.FromArgb(43,91,178); checkUpdates.ForeColor=Color.White;
+        checkUpdates.FlatStyle=FlatStyle.Flat; checkUpdates.FlatAppearance.BorderColor=Color.FromArgb(110,151,210);
+        header.Controls.Add(title); header.Controls.Add(checkUpdates); Controls.Add(header);
+        checkUpdates.Click += async (s,e) => {
+            if(coreView==null || updater==null) return;
+            try {
+                string result=await coreView.ExecuteScriptAsync("JSON.parse(sessionStorage.getItem('mes2-auth-hjadatjvyrjexgmicggi.supabase.co')||'null')?.accessToken||null");
+                string token=new JavaScriptSerializer().Deserialize<string>(result);
+                if(String.IsNullOrEmpty(token)) { MessageBox.Show("Zaloguj się do MES, aby sprawdzić aktualizacje.",Text); return; }
+                await CheckUpdate(token,true);
+            } catch(Exception ex) { MessageBox.Show("Nie udało się sprawdzić aktualizacji.\n"+ex.Message,Text); }
+        };
         install.Click += (s,e) => {
             try {
                 if(updater==null || DesktopUpdater.Hash(updater.ReadyFile)!=updater.ReadyHash)
@@ -43,6 +63,7 @@ internal sealed class MesWindow : Form {
                 var environment = await CoreWebView2Environment.CreateAsync(null, profile);
                 await view.EnsureCoreWebView2Async(environment);
                 var core = view.CoreWebView2;
+                coreView=core;
                 updater=new DesktopUpdater(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"desktop-config.json"));
                 core.WebMessageReceived += async (o,a) => {
                     Uri source;
@@ -50,10 +71,7 @@ internal sealed class MesWindow : Form {
                     try {
                         var message=new JavaScriptSerializer().Deserialize<System.Collections.Generic.Dictionary<string,object>>(a.WebMessageAsJson);
                         if(message==null || !message.ContainsKey("type") || (string)message["type"]!="mes2-update-check" || !message.ContainsKey("token")) return;
-                        if(await updater.CheckAsync(message["token"] as string)) {
-                            install.Text="Pobrano aktualizację "+updater.ReadyVersion+" · Zainstaluj";
-                            install.Visible=true;
-                        }
+                        await CheckUpdate(message["token"] as string,false);
                     } catch { /* Następna kontrola ponowi próbę. */ }
                 };
                 core.Settings.AreDevToolsEnabled = false;
@@ -83,5 +101,18 @@ internal sealed class MesWindow : Form {
                 Close();
             }
         };
+    }
+
+    async System.Threading.Tasks.Task CheckUpdate(string token,bool interactive) {
+        if(checkingUpdates) return;
+        checkingUpdates=true; checkUpdates.Enabled=false;
+        try {
+            if(await updater.CheckAsync(token)) {
+                install.Text="Pobrano aktualizację "+updater.ReadyVersion+" · Zainstaluj";
+                install.Visible=true;
+            } else if(interactive) MessageBox.Show("Masz aktualną wersję MES 2.0.",Text);
+        } catch(Exception ex) {
+            if(interactive) MessageBox.Show("Nie udało się sprawdzić aktualizacji.\n"+ex.Message,Text);
+        } finally { checkingUpdates=false; checkUpdates.Enabled=true; }
     }
 }
