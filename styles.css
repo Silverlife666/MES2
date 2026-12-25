@@ -454,3 +454,10 @@
   .inventory-table td:first-child{grid-column:1/-1}
   .inventory-preview-summary{flex-wrap:wrap}
 }
+/* Czytelna tabela statusu wydań w panelu administracji. */
+.channel-status-table { width: 100%; min-width: 720px; border-collapse: collapse; }
+.channel-status-table th { background: #e8eff7; color: #173f70; text-align: left; font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; }
+.channel-status-table th, .channel-status-table td { padding: 10px 12px; border-bottom: 1px solid #dce5f0; }
+.channel-status-table .status { display: inline-block; margin: 0; padding: 4px 8px; border-radius: 999px; background: #fff3d8; color: #795615; font-weight: 700; }
+.channel-status-table .status.on { background: #e8f5ee; color: #176343; }
+.channel-status-panel .panel-note { margin-bottom: 0; }

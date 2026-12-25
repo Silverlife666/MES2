@@ -1,9 +1,10 @@
-import { warnOptional } from './error-feedback.js?v=mes2-41';
-import { mountBackupPanel } from './parity-tools.js?v=mes2-41';
-import { sharedSession } from './shared-session.js?v=mes2-41';
-import { createProductionAuth } from './auth-production.js?v=mes2-41';
-import { productionProject } from './production-project.js?v=mes2-41';
-import { modules } from './modules.js?v=mes2-41';
+import { warnOptional } from './error-feedback.js?v=mes2-42';
+import { mountBackupPanel } from './parity-tools.js?v=mes2-42';
+import { sharedSession } from './shared-session.js?v=mes2-42';
+import { createProductionAuth } from './auth-production.js?v=mes2-42';
+import { productionProject } from './production-project.js?v=mes2-42';
+import { modules } from './modules.js?v=mes2-42';
+import { mountChannelStatus } from './channel-status.js?v=mes2-42';
 
 const esc = (value) =>
   String(value ?? '').replace(
@@ -230,10 +231,12 @@ export function mountGlobalAdmin(root) {
       .join('');
     root.innerHTML = `<div class="page-heading"><div><div class="eyebrow">ZARZĄDZANIE · USTAWIENIA GLOBALNE</div><h1>Użytkownicy i uprawnienia</h1><p>Role określają dostęp domyślny. Administrator może nadpisać pojedyncze prawa pracownika w wybranym module.</p></div><button class="button" id="admin-logout">Wyloguj</button></div>
       <div class="warning"><strong>Projekt testowy:</strong> zmiany są zapisywane w odizolowanym Supabase testowym. Nie zmieniają dostępu do obecnego systemu produkcyjnego.</div>${newAdminCatalogReady ? '' : '<div class="warning"><strong>Brakuje katalogu paneli ATM/Karta/Harmonogram – Biuro.</strong> Zastosuj <code>backend/015-admin-panels-test.sql</code> wyłącznie w odizolowanym projekcie testowym, aby zobaczyć ich prawa.</div>'}
+      <section class="panel channel-status-panel"><div class="panel-heading"><div><h2>Wersje kanałów</h2><p>Stan wersji zapisanych w manifestach wydań. Dla paczek prywatnych manifest nie potwierdza jeszcze, że plik można pobrać.</p></div><button class="button" type="button" data-channel-refresh>Sprawdź ponownie</button></div><div class="table-wrap"><table class="channel-status-table"><thead><tr><th>Kanał</th><th>Wersja</th><th>Sposób aktualizacji</th><th>Status publikacji</th></tr></thead><tbody data-channel-status><tr><td colspan="4">Sprawdzam manifesty kanałów…</td></tr></tbody></table></div><p class="panel-note" data-channel-checked></p></section>
       <section class="panel"><div class="panel-heading"><div><h2>Domyślne uprawnienia ról</h2><p>Zmiana domyślnych praw wpływa na użytkowników bez indywidualnego nadpisania. Administrator ma zawsze pełny dostęp.</p></div></div><section class="role-preview"><label for="permission-preview-role">Sprawdź uprawnienia dla roli<select id="permission-preview-role"><option value="operator" ${previewRole === 'operator' ? 'selected' : ''}>Operator</option><option value="owner" ${previewRole === 'owner' ? 'selected' : ''}>Właściciel</option><option value="admin" ${previewRole === 'admin' ? 'selected' : ''}>Administrator</option></select></label><p>Podgląd praw domyślnych. Zmiana roli tutaj niczego nie zapisuje.</p><div class="role-preview-groups">${previewHtml}</div></section>${roleDefaultsHtml}<p class="panel-note">Role są ustawiane centralnie. Dostęp do PPWR nie zastępuje jego dotychczasowego logowania.</p></section>
       <section class="panel"><div class="panel-heading"><div><h2>Użytkownicy i role</h2><p>Zmiana roli przywraca domyślne prawa tej roli. Zaznacz konta, aby zmienić im rolę grupowo lub usunąć konta.</p></div><span>${(data.users || []).length} kont</span></div><p id="admin-status" class="admin-users-status" role="status" aria-live="polite"></p><div class="card-form-actions admin-bulk-actions"><label>Rola dla zaznaczonych<select id="bulk-user-role"><option value="operator">Operator</option><option value="owner">Właściciel</option><option value="admin">Administrator</option></select></label><button class="button" id="apply-bulk-role" disabled>Zmień rolę zaznaczonych</button><button class="button danger" id="delete-selected-users" disabled>Usuń zaznaczone</button><span id="selected-user-count">Nie zaznaczono kont</span></div><div class="table-wrap"><table class="admin-users"><thead><tr><th><input type="checkbox" id="select-all-users" aria-label="Zaznacz wszystkie konta"></th><th>Użytkownik</th><th>Rola</th><th>Status</th><th>Operacje</th></tr></thead><tbody>${userRows || '<tr><td colspan="5">Brak członków środowiska testowego.</td></tr>'}</tbody></table></div><p class="panel-note">Usunięcie konta zachowuje identyfikatory w historii. Przywrócenie roli domyślnej czyści indywidualne nadpisania uprawnień.</p></section>
       <section class="panel"><div class="panel-heading"><div><h2>Dodaj użytkownika</h2><p>Wybierz zaproszenie e-mail lub utworzenie konta z hasłem.</p></div></div><form id="invite-user" class="demo-form"><label>E-mail użytkownika<input type="email" name="email" required autocomplete="off"></label><label>Rola<select name="role"><option value="operator">Operator</option><option value="owner">Właściciel</option><option value="admin">Administrator</option></select></label><label>Sposób dodania<select name="mode"><option value="invite">Wyślij zaproszenie</option><option value="create">Utwórz bez e-maila</option></select></label><label data-password-field hidden style="display:none">Hasło początkowe (minimum 9 znaków)<input type="password" name="password" minlength="9" autocomplete="new-password" disabled></label><button class="button" data-create-submit>Wyślij zaproszenie</button></form><p class="panel-note">Zapraszanie wymaga wdrożenia funkcji serwerowej <code>mes2-admin-user</code> w projekcie testowym; klucz service_role pozostaje wyłącznie po stronie serwera.</p></section>`;
     mountBackupPanel(root, confirmAdminAction);
+    mountChannelStatus(root);
     root.querySelector('#admin-logout').onclick = async () => {
       await sharedSession.signOut();
       actor = null;

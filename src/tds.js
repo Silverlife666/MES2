@@ -1,7 +1,7 @@
-import { warnOptional } from './error-feedback.js?v=mes2-41';
-import { sharedSession } from './shared-session.js?v=mes2-41';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-41';
-import { openDocumentStore, documentRecoveryMarkup } from './shared-document-store.js?v=mes2-41';
+import { warnOptional } from './error-feedback.js?v=mes2-42';
+import { sharedSession } from './shared-session.js?v=mes2-42';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-42';
+import { openDocumentStore, documentRecoveryMarkup } from './shared-document-store.js?v=mes2-42';
 const STORE = 'mes2_tds_document_v1';
 const NAVY = '#1f3f6e',
   BLUE = '#2f6db5',
