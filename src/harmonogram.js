@@ -1,7 +1,8 @@
-import { warnOptional } from './error-feedback.js?v=mes2-36';
-import { sharedSession } from './shared-session.js?v=mes2-36';
+import { warnOptional } from './error-feedback.js?v=mes2-37';
+import { sharedSession } from './shared-session.js?v=mes2-37';
+import { displayEmployeeName } from './member-label.js?v=mes2-37';
 // Plan produkcji współdzielony w projekcie testowym Supabase.
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-36';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-37';
 
 const esc = (v) =>
   String(v ?? '').replace(
@@ -133,7 +134,8 @@ export async function mountHarmonogram(root) {
     xs
       .map((x) => {
         const value = x && typeof x === 'object' ? (x.value ?? x.id ?? x.name ?? '') : x,
-          label = x && typeof x === 'object' ? (x.label ?? x.name ?? value) : x;
+          label =
+            x && typeof x === 'object' ? (x.label ?? x.name ?? value) : displayEmployeeName(x);
         return `<option value="${esc(value)}" ${String(value) === String(v) ? 'selected' : ''}>${esc(label)}</option>`;
       })
       .join('');
@@ -149,7 +151,7 @@ export async function mountHarmonogram(root) {
      active()
        .map(
          (p, i) =>
-           `<span>${esc(p)} ${people() && edit() ? `<button title="Zmień nazwę" data-employee-edit="${i}">✎</button><button title="Usuń pracownika" data-employee-remove="${i}">×</button>` : ''} </span>`,
+           `<span>${esc(displayEmployeeName(p))} ${people() && edit() ? `<button title="Zmień e-mail konta i adres powiadomień" data-employee-edit="${i}">✎</button><button title="Usuń pracownika" data-employee-remove="${i}">×</button>` : ''} </span>`,
        )
        .join('') || '<small>Dodaj pracownika.</small>'
    }</div>
@@ -167,7 +169,7 @@ export async function mountHarmonogram(root) {
        : ''
    }
    <p class="schedule-status" id="schedule-status" aria-live="polite">${esc(notice || 'Ostatnia zmiana: ' + state.lastModified)}</p></aside>
-   <section class="panel schedule-board">${legacy && edit() && people() && legacy.assignments.some((a) => !state.assignments.some((b) => b.id === a.id)) ? '<p><button class="button" data-action="import-legacy">Przenieś brakujące przypisania z lokalnego planu</button></p>' : ''}<div class="schedule-board-head"><div><h2>Harmonogram tygodniowy</h2><p>${dateLabel(week)} – ${dateLabel(datePlus(week, days().length - 1))}</p><small>Ostatnia zmiana: ${esc(state.lastModified)} · ${esc(state.lastModifiedBy)}</small></div><div class="schedule-toolbar"><label>Zakres PDF<select id="schedule-pdf-scope"><option value="week">Cały tydzień</option><option value="day">Jeden dzień</option></select></label><label id="schedule-pdf-day-wrap" hidden>Dzień do PDF<select id="schedule-pdf-day">${days()
+   <section class="panel schedule-board">${legacy && edit() && people() && legacy.assignments.some((a) => !state.assignments.some((b) => b.id === a.id)) ? '<p><button class="button" data-action="import-legacy">Przenieś brakujące przypisania z lokalnego planu</button></p>' : ''}<div class="schedule-board-head"><div><h2>Harmonogram tygodniowy</h2><p>${dateLabel(week)} – ${dateLabel(datePlus(week, days().length - 1))}</p><small>Ostatnia zmiana: ${esc(state.lastModified)} · ${esc(displayEmployeeName(state.lastModifiedBy))}</small></div><div class="schedule-toolbar"><label>Zakres PDF<select id="schedule-pdf-scope"><option value="week">Cały tydzień</option><option value="day">Jeden dzień</option></select></label><label id="schedule-pdf-day-wrap" hidden>Dzień do PDF<select id="schedule-pdf-day">${days()
      .map(
        (d) =>
          `<option value="${d}" ${selectedDay === d ? 'selected' : ''}>${dayNames[(new Date(`${d}T12:00:00`).getDay() + 6) % 7]} · ${dateLabel(d)}</option>`,
@@ -186,7 +188,7 @@ export async function mountHarmonogram(root) {
                  (!orderFilter ||
                    `${a.order} ${a.task}`.toLowerCase().includes(orderFilter.toLowerCase())),
              );
-             return `<div class="schedule-cell" data-drop-date="${d}" data-drop-shift="${s.id}">${list.length ? list.map((a) => `<article class="schedule-task" draggable="${edit()}" data-drag-id="${a.id}">${edit() ? '<span class="schedule-grip" title="Przeciągnij, aby zmienić dzień/zmianę">⠿</span>' : ''}<strong>${esc(a.employee)}${a.order ? ` · ${esc(a.order)}` : ''}</strong><span>${esc(a.task)}</span>${a.notes ? `<small>${esc(a.notes)}</small>` : ''}${edit() ? `<div><button data-task-edit="${esc(a.id)}">Edytuj</button><button data-task-delete="${esc(a.id)}">Usuń</button></div>` : ''}</article>`).join('') : '<small class="schedule-empty">Brak zadań</small>'}</div>`;
+             return `<div class="schedule-cell" data-drop-date="${d}" data-drop-shift="${s.id}">${list.length ? list.map((a) => `<article class="schedule-task" draggable="${edit()}" data-drag-id="${a.id}">${edit() ? '<span class="schedule-grip" title="Przeciągnij, aby zmienić dzień/zmianę">⠿</span>' : ''}<strong>${esc(displayEmployeeName(a.employee))}${a.order ? ` · ${esc(a.order)}` : ''}</strong><span>${esc(a.task)}</span>${a.notes ? `<small>${esc(a.notes)}</small>` : ''}${edit() ? `<div><button data-task-edit="${esc(a.id)}">Edytuj</button><button data-task-delete="${esc(a.id)}">Usuń</button></div>` : ''}</article>`).join('') : '<small class="schedule-empty">Brak zadań</small>'}</div>`;
            })
            .join('')}</div>`,
      )
@@ -283,7 +285,7 @@ export async function mountHarmonogram(root) {
       (b) =>
         (b.onclick = () => {
           const i = +b.dataset.employeeEdit,
-            next = prompt('Nowa nazwa pracownika', state.employees[i]);
+            next = prompt('Nowy e-mail konta / adres powiadomień', state.employees[i]);
           if (next?.trim()) {
             const old = state.employees[i];
             state.employees[i] = next.trim();
@@ -448,7 +450,10 @@ export async function mountHarmonogram(root) {
     const block = (rows, width) => {
       if (!rows.length) return [{ main: ['-'], detail: [] }];
       return rows.map((a) => ({
-        main: pdf.splitTextToSize(`${a.employee || '—'} - ${a.task || ''}`, width - 10),
+        main: pdf.splitTextToSize(
+          `${displayEmployeeName(a.employee || '—')} - ${a.task || ''}`,
+          width - 10,
+        ),
         detail: pdf.splitTextToSize(
           `${a.order || 'bez zlecenia'}${a.notes ? ` / ${a.notes}` : ''}`,
           width - 10,

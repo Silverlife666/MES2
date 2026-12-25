@@ -1,4 +1,4 @@
-import { shiftGroups } from './bobina-shifts.js?v=mes2-36';
+import { shiftGroups } from './bobina-shifts.js?v=mes2-37';
 export const reportLayouts = {
   orderId: 'Według zleceń',
   all: 'Zbiorczy',

@@ -1,7 +1,7 @@
 {
-  "version": "2.0.34",
+  "version": "2.0.35",
   "notes": [
-    "Wyświetlanie nazw operatorów zamiast adresów e-mail. Poprawki stabilności, komunikatów i wersjonowania modułów."
+    "Nazwy pracowników w Planie produkcji i Harmonogramie Biuro. E-maile przypisań i powiadomień pozostają bez zmian."
   ],
   "androidVersionCode": 24,
   "windowsVersion": "2.0.33",

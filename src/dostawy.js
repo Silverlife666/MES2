@@ -1,7 +1,8 @@
-import { warnOptional } from './error-feedback.js?v=mes2-36';
-import { refreshFailed, refreshRecovered } from './error-feedback.js?v=mes2-36';
-import { sharedSession } from './shared-session.js?v=mes2-36';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-36';
+import { warnOptional } from './error-feedback.js?v=mes2-37';
+import { refreshFailed, refreshRecovered } from './error-feedback.js?v=mes2-37';
+import { sharedSession } from './shared-session.js?v=mes2-37';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-37';
+import { displayEmployeeName } from './member-label.js?v=mes2-37';
 const KEY = 'emburn-mes-2-demo-harmonogram-biuro-v1';
 const esc = (v) =>
   String(v ?? '').replace(
@@ -175,7 +176,7 @@ export async function mountDostawy(root) {
    ${rows
      .map((a) => {
        const n = age(a.date);
-       return `<tr><td class="office-overdue-date" data-label="Termin">${esc(label(a.date))}<small>${a.isFlex ? 'Bez godziny' : esc(a.time || 'Bez godziny')}</small></td><td data-label="Zadanie / dostawa"><strong>${esc(a.task)}</strong>${a.order ? `<small>Zlecenie: ${esc(a.order)}</small>` : ''}</td><td data-label="Osoba / firma">${esc(a.employee || '—')}</td><td data-label="Opóźnienie"><span class="office-delay ${n >= 3 ? 'critical' : ''}">${n} ${n === 1 ? 'dzień' : n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14) ? 'dni' : 'dni'}</span></td><td data-label="Akcje"><div class="office-overdue-actions">${edit() ? `<button type="button" data-edit="${esc(a.id)}">Edytuj</button><button type="button" data-complete-task="${esc(a.id)}">Wykonane</button>` : '—'}</div></td></tr>`;
+       return `<tr><td class="office-overdue-date" data-label="Termin">${esc(label(a.date))}<small>${a.isFlex ? 'Bez godziny' : esc(a.time || 'Bez godziny')}</small></td><td data-label="Zadanie / dostawa"><strong>${esc(a.task)}</strong>${a.order ? `<small>Zlecenie: ${esc(a.order)}</small>` : ''}</td><td data-label="Osoba / firma">${esc(displayEmployeeName(a.employee || '—'))}</td><td data-label="Opóźnienie"><span class="office-delay ${n >= 3 ? 'critical' : ''}">${n} ${n === 1 ? 'dzień' : n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14) ? 'dni' : 'dni'}</span></td><td data-label="Akcje"><div class="office-overdue-actions">${edit() ? `<button type="button" data-edit="${esc(a.id)}">Edytuj</button><button type="button" data-complete-task="${esc(a.id)}">Wykonane</button>` : '—'}</div></td></tr>`;
      })
      .join('')}
    </tbody></table></div></section>`;
@@ -197,7 +198,7 @@ export async function mountDostawy(root) {
     const formItem = state.assignments.find((a) => a.id === editing) || {};
     root.innerHTML = `${moduleHeading('Harmonogram - Biuro', null, 'Zadania, dostawy i terminy · widok dzienny, tygodniowy i miesięczny', 'PLANOWANIE · OBSZAR BIUROWY')}${overduePanel(overdue)}
   <div class="office-layout"><aside class="panel office-side"><h2>Dane harmonogramu</h2><label>Data od<input id="office-week" type="date" value="${week}"></label><label class="schedule-check"><input id="office-sat" type="checkbox" ${edit() ? '' : 'disabled'} ${state.workSaturday ? 'checked' : ''}> Pracująca sobota</label>
-    <h3>Osoba / firma</h3>${manage() ? `<div class="office-add-person"><input id="office-person-new" placeholder="Nazwa firmy lub imię"><button class="button" data-action="person-add">Dodaj</button></div>` : ''}<div class="schedule-chips">${people.map((p, i) => `<span>${esc(p)} ${manage() && edit() ? `<button type="button" title="Zmień nazwę" data-person-edit="${i}">✎</button><button type="button" title="Usuń" data-person-delete="${i}">×</button>` : ''} </span>`).join('') || '<small>Brak osób i firm.</small>'}</div>
+    <h3>Osoba / firma</h3>${manage() ? `<div class="office-add-person"><input id="office-person-new" placeholder="Nazwa firmy lub imię"><button class="button" data-action="person-add">Dodaj</button></div>` : ''}<div class="schedule-chips">${people.map((p, i) => `<span>${esc(displayEmployeeName(p))} ${manage() && edit() ? `<button type="button" title="Edytuj osobę / firmę" data-person-edit="${i}">✎</button><button type="button" title="Usuń" data-person-delete="${i}">×</button>` : ''} </span>`).join('') || '<small>Brak osób i firm.</small>'}</div>
     ${
       edit()
         ? `<form id="office-form"><h3>${editing ? 'Edytuj pozycję' : 'Nowe zadanie / dostawa'}</h3><label>Dzień<select name="date">${days()
@@ -206,14 +207,14 @@ export async function mountDostawy(root) {
                 `<option value="${d}" ${d === (formItem.date || sub) ? 'selected' : ''}>${weekdays[(new Date(`${d}T12:00:00`).getDay() + 6) % 7]} · ${label(d)}</option>`,
             )
             .join('')}</select></label>
-    <div class="schedule-two"><label>Godzina<input name="time" type="time" value="${esc(formItem.time || '08:00')}" ${formItem.isFlex ? 'disabled' : ''}></label><label>Osoba / firma<select name="employee">${people.map((p) => `<option ${p === (formItem.employee || people[0]) ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></label></div>
+    <div class="schedule-two"><label>Godzina<input name="time" type="time" value="${esc(formItem.time || '08:00')}" ${formItem.isFlex ? 'disabled' : ''}></label><label>Osoba / firma<select name="employee">${people.map((p) => `<option value="${esc(p)}" ${p === (formItem.employee || people[0]) ? 'selected' : ''}>${esc(displayEmployeeName(p))}</option>`).join('')}</select></label></div>
     <label class="schedule-check"><input name="isFlex" type="checkbox" ${formItem.isFlex ? 'checked' : ''}> Zadanie elastyczne (bez godziny)</label><label>Opis zadania / dostawy<input name="task" required maxlength="180" placeholder="np. Dostawa filtrów / wysyłka" value="${esc(formItem.task || '')}"></label><label>Numer zlecenia / ID<input name="order" maxlength="120" placeholder="np. ORD-001" value="${esc(formItem.order || '')}"></label><label>Uwagi<textarea name="notes" rows="3">${esc(formItem.notes || '')}</textarea></label><div class="schedule-actions"><button class="button" type="submit">${editing ? 'Zapisz zmiany' : 'Zapisz pozycję'}</button>${editing ? '<button type="button" data-action="cancel">Anuluj</button>' : '<button type="reset">Wyczyść formularz</button>'}</div></form>
 `
         : ''
     }
     ${edit() && manage() ? `<hr><h3>Połączenia i przenoszenie danych</h3><div class="schedule-actions vertical">${legacy && (legacy.assignments.some((a) => a.id && !state.assignments.some((b) => b.id === a.id)) || legacy.employees.some((n) => typeof n === 'string' && !state.employees.includes(n))) ? '<button data-action="legacy-import">Przenieś brakujące dane z lokalnego harmonogramu</button>' : ''}<button class="button" data-action="shared-packing-import">Pobierz dostawy z bazy Packing List</button><label class="button file-button">Dostawy z archiwum Packing List<input id="office-packing-import" type="file" accept="application/json"></label><button data-action="export-json">Eksportuj JSON</button><label class="button file-button">Importuj JSON<input id="office-import" type="file" accept="application/json"></label><button class="danger" data-action="clear">Wyczyść plan</button></div>` : ''}
     <p class="schedule-status" aria-live="polite">${esc(notice || 'Ostatnia zmiana: ' + state.lastModified)}</p></aside>
-    <section class="panel office-board"><div class="schedule-board-head"><div><h2>Widok harmonogramu</h2><p>${ds.length ? `${label(ds[0])}${ds.length > 1 ? ` – ${label(ds.at(-1))}` : ''}` : '—'}</p><small>Ostatnia zmiana: ${esc(state.lastModified)} · ${esc(state.lastModifiedBy)}</small></div><div class="schedule-toolbar"><label>Wyświetl zakres<select id="office-scope"><option value="day" ${scope === 'day' ? 'selected' : ''}>1 dzień</option><option value="week" ${scope === 'week' ? 'selected' : ''}>Cały tydzień</option><option value="month" ${scope === 'month' ? 'selected' : ''}>Miesiąc</option></select></label><label>Wybór dnia / miesiąca<select id="office-sub"><option value="">${scope === 'month' ? 'Bieżący miesiąc' : 'Pierwszy dzień'}</option>${
+    <section class="panel office-board"><div class="schedule-board-head"><div><h2>Widok harmonogramu</h2><p>${ds.length ? `${label(ds[0])}${ds.length > 1 ? ` – ${label(ds.at(-1))}` : ''}` : '—'}</p><small>Ostatnia zmiana: ${esc(state.lastModified)} · ${esc(displayEmployeeName(state.lastModifiedBy))}</small></div><div class="schedule-toolbar"><label>Wyświetl zakres<select id="office-scope"><option value="day" ${scope === 'day' ? 'selected' : ''}>1 dzień</option><option value="week" ${scope === 'week' ? 'selected' : ''}>Cały tydzień</option><option value="month" ${scope === 'month' ? 'selected' : ''}>Miesiąc</option></select></label><label>Wybór dnia / miesiąca<select id="office-sub"><option value="">${scope === 'month' ? 'Bieżący miesiąc' : 'Pierwszy dzień'}</option>${
       scope === 'month'
         ? Array.from(
             { length: 12 },
@@ -226,7 +227,7 @@ export async function mountDostawy(root) {
                 `<option value="${d}" ${sub === d ? 'selected' : ''}>${weekdays[(new Date(`${d}T12:00:00`).getDay() + 6) % 7]} · ${label(d)}</option>`,
             )
             .join('')
-    }</select></label><label>Osoba / firma<select id="office-filter-person"><option value="">Wszystkie</option>${people.map((p) => `<option ${personFilter === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></label><label>Szukaj / filtr<input id="office-filter" value="${esc(filter)}" placeholder="Zadanie, ID, uwagi..."></label>${pdfAllowed() ? '<button class="button" data-action="pdf">↓ Pobierz PDF</button>' : ''}</div></div>
+    }</select></label><label>Osoba / firma<select id="office-filter-person"><option value="">Wszystkie</option>${people.map((p) => `<option value="${esc(p)}" ${personFilter === p ? 'selected' : ''}>${esc(displayEmployeeName(p))}</option>`).join('')}</select></label><label>Szukaj / filtr<input id="office-filter" value="${esc(filter)}" placeholder="Zadanie, ID, uwagi..."></label>${pdfAllowed() ? '<button class="button" data-action="pdf">↓ Pobierz PDF</button>' : ''}</div></div>
     <div class="schedule-metrics"><div><small>OKRES</small><b>${ds.length ? `${label(ds[0])}${ds.length > 1 ? ` – ${label(ds.at(-1))}` : ''}` : '—'}</b></div><div><small>ZAPLANOWANE POZYCJE</small><b>${items.length}</b></div><div><small>OSOBY / FIRMY</small><b>${new Set(items.map((a) => a.employee)).size}</b></div><div><small>WYKONANE</small><b>${items.filter((a) => a.completed).length}</b></div></div>
     <div class="office-grid"><div class="office-grid-head"><span>DZIEŃ</span><span>HARMONOGRAM ZADAŃ I DOSTAW</span></div>${ds
       .map((d) => {
@@ -241,7 +242,7 @@ export async function mountDostawy(root) {
             ? row
                 .map((a) => {
                   const [stateClass, stateLabel] = taskStatus(a);
-                  return `<div class="office-task ${stateClass}"><div class="office-task-main"><span class="office-time">${a.isFlex ? 'FLEX' : esc(a.time || '—')}</span><strong>${esc(a.employee)}</strong><span>— ${esc(a.task)}</span><small>${esc(a.order || 'bez numeru')}${a.notes ? ` · ${esc(a.notes)}` : ''}</small></div><div class="office-task-actions"><span class="office-state">${stateLabel}</span><label title="Oznacz jako wykonane"><input type="checkbox" data-complete="${esc(a.id)}" ${edit() ? '' : 'disabled'} ${a.completed ? 'checked' : ''}> Gotowe</label>${edit() ? `<button data-edit="${esc(a.id)}">Edytuj</button><button data-delete="${esc(a.id)}">Usuń</button>` : ''}</div></div>`;
+                  return `<div class="office-task ${stateClass}"><div class="office-task-main"><span class="office-time">${a.isFlex ? 'FLEX' : esc(a.time || '—')}</span><strong>${esc(displayEmployeeName(a.employee))}</strong><span>— ${esc(a.task)}</span><small>${esc(a.order || 'bez numeru')}${a.notes ? ` · ${esc(a.notes)}` : ''}</small></div><div class="office-task-actions"><span class="office-state">${stateLabel}</span><label title="Oznacz jako wykonane"><input type="checkbox" data-complete="${esc(a.id)}" ${edit() ? '' : 'disabled'} ${a.completed ? 'checked' : ''}> Gotowe</label>${edit() ? `<button data-edit="${esc(a.id)}">Edytuj</button><button data-delete="${esc(a.id)}">Usuń</button>` : ''}</div></div>`;
                 })
                 .join('')
             : '<span class="schedule-empty">Brak zaplanowanych zadań</span>'
@@ -710,7 +711,7 @@ export async function mountDostawy(root) {
         ? row.map((a) => [
             `${weekdays[(new Date(`${d}T12:00:00`).getDay() + 6) % 7]}\n${label(d)}`,
             a.isFlex ? 'FLEX' : a.time || '—',
-            a.employee,
+            displayEmployeeName(a.employee),
             a.task,
             a.order || '—',
             `${a.notes || ''}${a.completed ? (a.notes ? '\n' : '') + 'WYKONANE' : 'W TOKU'}`,

@@ -1,6 +1,6 @@
-import { warnOptional } from './error-feedback.js?v=mes2-36';
-import { sharedSession } from './shared-session.js?v=mes2-36';
-const CURRENT = '2.0.34';
+import { warnOptional } from './error-feedback.js?v=mes2-37';
+import { sharedSession } from './shared-session.js?v=mes2-37';
+const CURRENT = '2.0.35';
 export function installReleaseNotice() {
   const base = new URL('../', import.meta.url);
   let busy = false,

@@ -1,7 +1,7 @@
-import { warnOptional } from './error-feedback.js?v=mes2-36';
-import { refreshLoginAccounts } from './login-accounts.js?v=mes2-36';
-import { createProductionAuth } from './auth-production.js?v=mes2-36';
-import { productionProject } from './production-project.js?v=mes2-36';
+import { warnOptional } from './error-feedback.js?v=mes2-37';
+import { refreshLoginAccounts } from './login-accounts.js?v=mes2-37';
+import { createProductionAuth } from './auth-production.js?v=mes2-37';
+import { productionProject } from './production-project.js?v=mes2-37';
 const client = createProductionAuth({
   ...productionProject,
   confirmedProduction: true,

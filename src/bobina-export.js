@@ -5,9 +5,9 @@ import {
   isoWeek,
   orderProgress,
   reportMetrics,
-} from './bobina-report-layouts.js?v=mes2-36';
-import { shiftGroups } from './bobina-shifts.js?v=mes2-36';
-import { onlineRemnants, onlineBobbinId } from './bobina-stock.js?v=mes2-36';
+} from './bobina-report-layouts.js?v=mes2-37';
+import { shiftGroups } from './bobina-shifts.js?v=mes2-37';
+import { onlineRemnants, onlineBobbinId } from './bobina-stock.js?v=mes2-37';
 const xml = (v) =>
   String(v ?? '')
     .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '')
