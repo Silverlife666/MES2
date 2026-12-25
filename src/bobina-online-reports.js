@@ -1,5 +1,5 @@
-import { reportPeriod, reportGroups } from './bobina-report-layouts.js?v=mes2-39';
-import { exportReport } from './bobina-export.js?v=mes2-39';
+import { reportPeriod, reportGroups } from './bobina-report-layouts.js?v=mes2-40';
+import { exportReport } from './bobina-export.js?v=mes2-40';
 const esc = (v) =>
   String(v ?? '').replace(
     /[&<>"']/g,

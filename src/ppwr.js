@@ -1,6 +1,6 @@
-import { warnOptional } from './error-feedback.js?v=mes2-39';
-import { sharedSession } from './shared-session.js?v=mes2-39';
-import { createPpwrStore } from './ppwr-store.js?v=mes2-39';
+import { warnOptional } from './error-feedback.js?v=mes2-40';
+import { sharedSession } from './shared-session.js?v=mes2-40';
+import { createPpwrStore } from './ppwr-store.js?v=mes2-40';
 const scriptFiles = [
   '../vendor/ppwr/ppwr-legacy.js',
   '../vendor/ppwr/ppwr-storage-ui.js',

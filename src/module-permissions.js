@@ -1,5 +1,5 @@
-import { warnOptional } from './error-feedback.js?v=mes2-39';
-import { sharedSession } from './shared-session.js?v=mes2-39';
+import { warnOptional } from './error-feedback.js?v=mes2-40';
+import { sharedSession } from './shared-session.js?v=mes2-40';
 const esc = (v) =>
   String(v ?? '').replace(
     /[&<>"']/g,

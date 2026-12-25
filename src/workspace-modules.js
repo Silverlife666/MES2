@@ -1,4 +1,4 @@
-import { sharedSession } from './shared-session.js?v=mes2-39';
+import { sharedSession } from './shared-session.js?v=mes2-40';
 import {
   core,
   thickness,
@@ -8,7 +8,7 @@ import {
   summarize,
   importWorkspace,
   importOrderArchive,
-} from './workspace-model.js?v=mes2-39';
+} from './workspace-model.js?v=mes2-40';
 const esc = (v) =>
   String(v ?? '').replace(
     /[&<>"']/g,
@@ -20,7 +20,7 @@ const clone = (x) => JSON.parse(JSON.stringify(x));
 const field = (label, name, value = '', type = 'text', extra = '') =>
   `<label>${label}<input name="${name}" type="${type}" value="${esc(value)}" ${extra}></label>`;
 function table(head, rows) {
-  return `<div class="workspace-table"><table><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.length ? rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${head.length}">Brak danych.</td></tr>`}</tbody></table></div>`;
+  return `<div class="workspace-table"><table><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.length ? rows.map((r) => `<tr>${r.map((c, i) => `<td data-label="${esc(head[i] ?? '')}">${c}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${head.length}">Brak danych.</td></tr>`}</tbody></table></div>`;
 }
 export async function mountWorkspace(module, root) {
   const api = sharedSession.client,
