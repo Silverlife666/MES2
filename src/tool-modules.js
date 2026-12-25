@@ -1,5 +1,5 @@
-import { downloadToolAnchor } from './tool-views/download.js?v=mes2-34';
-import { sharedSession } from './shared-session.js?v=mes2-34';
+import { downloadToolAnchor } from './tool-views/download.js?v=mes2-35';
+import { sharedSession } from './shared-session.js?v=mes2-35';
 const names = { 'e-order': 'E-Order', 'box-paleta': 'Box Paleta' };
 const stores = new Map();
 globalThis.mesToolSend = (payload) => {
@@ -138,8 +138,8 @@ export async function mountTool(module, root) {
       status = root.querySelector('[data-tool-status]');
     const view =
       module === 'e-order'
-        ? await import('./tool-views/e-order.js?v=mes2-34')
-        : await import('./tool-views/box-paleta.js?v=mes2-34');
+        ? await import('./tool-views/e-order.js?v=mes2-35')
+        : await import('./tool-views/box-paleta.js?v=mes2-35');
     if (!current()) return;
     const render = () => view.mountView(shadow, store.storage, globalThis.mesToolSend, render);
     render();
