@@ -1,28 +1,29 @@
-import { bindLoginAccounts } from './login-accounts.js?v=mes2-40';
-import { mountTool } from './tool-modules.js?v=mes2-40';
-import { installProductionResponsive } from './production-responsive.js?v=mes2-40';
-import { installInbox } from './parity-tools.js?v=mes2-40';
-import { installPushSettings } from './push-settings.js?v=mes2-40';
-import { installReleaseNotice } from './releases.js?v=mes2-40';
-import { installChannelVersion } from './channel-version.js?v=mes2-40';
-import { sharedSession } from './shared-session.js?v=mes2-40';
-import { modules } from './modules.js?v=mes2-40';
-import { mountWorkspace } from './workspace-modules.js?v=mes2-40';
+import { bindLoginAccounts } from './login-accounts.js?v=mes2-41';
+import { mountTool } from './tool-modules.js?v=mes2-41';
+import { installProductionResponsive } from './production-responsive.js?v=mes2-41';
+import { installInbox } from './parity-tools.js?v=mes2-41';
+import { installPushSettings } from './push-settings.js?v=mes2-41';
+import { installReleaseNotice } from './releases.js?v=mes2-41';
+import { installChannelVersion } from './channel-version.js?v=mes2-41';
+import { sharedSession } from './shared-session.js?v=mes2-41';
+import { modules } from './modules.js?v=mes2-41';
+import { mountWorkspace } from './workspace-modules.js?v=mes2-41';
+import { mountInventory } from './inventory.js?v=mes2-41';
 
-import { mountOnlineBobina } from './bobina-online.js?v=mes2-40';
-import { mountGlobalAdmin } from './admin-online.js?v=mes2-40';
-import { mountPakowanie } from './pakowanie.js?v=mes2-40';
-import { mountKlejenie } from './klejenie.js?v=mes2-40';
-import { mountKarta } from './karta.js?v=mes2-40';
-import { mountAtm } from './atm.js?v=mes2-40';
-import { mountPackingList } from './packing-list.js?v=mes2-40';
-import { mountHarmonogram } from './harmonogram.js?v=mes2-40';
-import { mountDostawy } from './dostawy.js?v=mes2-40';
-import { mountZamowienia } from './zamowienia.js?v=mes2-40';
-import { mountTds } from './tds.js?v=mes2-40';
-import { mountPpwr } from './ppwr.js?v=mes2-40';
-import { mountHala } from './hala.js?v=mes2-40';
-import { displayEmployeeName } from './member-label.js?v=mes2-40';
+import { mountOnlineBobina } from './bobina-online.js?v=mes2-41';
+import { mountGlobalAdmin } from './admin-online.js?v=mes2-41';
+import { mountPakowanie } from './pakowanie.js?v=mes2-41';
+import { mountKlejenie } from './klejenie.js?v=mes2-41';
+import { mountKarta } from './karta.js?v=mes2-41';
+import { mountAtm } from './atm.js?v=mes2-41';
+import { mountPackingList } from './packing-list.js?v=mes2-41';
+import { mountHarmonogram } from './harmonogram.js?v=mes2-41';
+import { mountDostawy } from './dostawy.js?v=mes2-41';
+import { mountZamowienia } from './zamowienia.js?v=mes2-41';
+import { mountTds } from './tds.js?v=mes2-41';
+import { mountPpwr } from './ppwr.js?v=mes2-41';
+import { mountHala } from './hala.js?v=mes2-41';
+import { displayEmployeeName } from './member-label.js?v=mes2-41';
 
 const content = document.querySelector('#content');
 installChannelVersion();
@@ -38,7 +39,10 @@ const moduleName = (m) => (m.id === 'dostawy' ? 'Harmonogram - Biuro' : m.name);
 const navLink = (href, icon, label, active) =>
   `<a class="nav-link ${active ? 'active' : ''}" href="${href}"><span class="nav-icon">${icon}</span>${escapeHtml(label)}</a>`;
 function moduleAllowed(id) {
-  return !!sharedSession.member && sharedSession.permissions.has('module.' + id + '.access');
+  return (
+    !!sharedSession.member &&
+    (id === 'magazyn' || sharedSession.permissions.has('module.' + id + '.access'))
+  );
 }
 function renderNav(route) {
   const role = sharedSession.member?.role,
@@ -86,6 +90,10 @@ function renderModule(module) {
   if (['calc-swm', 'zapotrzebowanie'].includes(module.id)) {
     content.innerHTML = '<div class="workspace-host"></div>';
     mountWorkspace(module.id, content.firstElementChild);
+    return;
+  }
+  if (module.id === 'magazyn') {
+    mountInventory(content);
     return;
   }
   if (module.id === 'harmonogram') {

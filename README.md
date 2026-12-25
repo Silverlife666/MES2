@@ -4,7 +4,7 @@ Wewnętrzny system zarządzania produkcją. Interfejs działa w przeglądarce i 
 
 ## Moduły
 
-Bobina, Pakowanie, Klejenie, Hala, Karta pracy, ATM, Plan produkcji, Harmonogram Biuro, Packing List, Zamówienia, TDS i PPWR.
+Bobina, Pakowanie, Klejenie, Hala, Magazyn (W budowie), Karta pracy, ATM, Plan produkcji, Harmonogram Biuro, Packing List, Zamówienia, TDS i PPWR.
 
 ## Uruchomienie lokalne
 

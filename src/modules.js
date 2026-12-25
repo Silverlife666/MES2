@@ -28,6 +28,13 @@ export const modules = [
     icon: '▦',
   },
   {
+    id: 'magazyn',
+    name: 'Magazyn',
+    description: 'Wspólne stany towarów i bobin dla modułów MES',
+    group: 'Magazyn',
+    icon: '▤',
+  },
+  {
     id: 'karta',
     name: 'Karta pracy',
     description: 'Oddzielna strefa kart i rozliczeń pracy',

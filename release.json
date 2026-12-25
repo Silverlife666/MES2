@@ -1,7 +1,7 @@
 {
-  "version": "2.0.38",
+  "version": "2.0.39",
   "notes": [
-    "Web 2.0.38: dopasowanie Box Paleta, Calc SWM i Zapotrzebowanie do wąskiego ekranu telefonu."
+    "Web 2.0.39: dodano moduł Magazyn MES. Podgląd importu JSON/CSV działa; wspólny zapis i integracja z modułami są w budowie."
   ],
   "androidVersionCode": 25,
   "windowsVersion": "2.0.37",

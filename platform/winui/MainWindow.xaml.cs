@@ -30,7 +30,7 @@ public sealed partial class MainWindow : Window
         ("harmonogram","Plan produkcji","mes2_schedule_snapshot"), ("dostawy","Harmonogram - Biuro","mes2_office_snapshot"),
         ("packing-list","Packing List","mes2_packing_list_snapshot"), ("zamowienia","Zamówienia do drukarni","mes2_document_snapshot"),
         ("tds","TDS","mes2_document_snapshot"), ("ppwr","PPWR","mes2_ppwr_snapshot"),
-        ("calc-swm","Calc SWM","mes2_workspace_snapshot"), ("zapotrzebowanie","Zapotrzebowanie","mes2_workspace_snapshot"), ("e-order","E-Order","mes2_tool_snapshot"), ("box-paleta","Box Paleta","mes2_tool_snapshot")
+        ("calc-swm","Calc SWM","mes2_workspace_snapshot"), ("zapotrzebowanie","Zapotrzebowanie","mes2_workspace_snapshot"), ("e-order","E-Order","mes2_tool_snapshot"), ("box-paleta","Box Paleta","mes2_tool_snapshot"), ("magazyn","Magazyn","")
     };
     private static readonly Dictionary<string,string> Labels = new() {
         ["name"]="Nazwa", ["id"]="Id", ["target"]="Cel", ["paper"]="Papier", ["capacity"]="Pojemność [m]",
@@ -67,7 +67,7 @@ public sealed partial class MainWindow : Window
         "harmonogram"=>"Tygodniowy plan zadań", "dostawy"=>"Zadania, dostawy i terminy",
         "packing-list"=>"Dokumenty i etykiety wysyłkowe", "zamowienia"=>"Formularze i archiwum zamówień",
         "tds"=>"Karty techniczne produktów", "ppwr"=>"Dokumentacja opakowań",
-        "calc-swm"=>"Kalkulator długości i inwentaryzacja bobin", "zapotrzebowanie"=>"Stany, zamówienia i wyliczanie braków", _=>""
+        "calc-swm"=>"Kalkulator długości i inwentaryzacja bobin", "zapotrzebowanie"=>"Stany, zamówienia i wyliczanie braków", "magazyn"=>"Wspólne stany towarów i bobin dla modułów MES", _=>""
     };
     public MainWindow()
     {
@@ -301,9 +301,9 @@ public sealed partial class MainWindow : Window
     {
         Navigation.Children.Clear(); NavButton("Panel główny","\uE80F");
         string[] groups={"PRODUKCJA","PLANOWANIE","DOKUMENTY","NARZĘDZIA"};
-        int[][] indexes={new[]{0,1,2,3,4,5},new[]{6,7,13},new[]{8,9,10,11,14},new[]{12,15}};
+        int[][] indexes={new[]{0,1,2,3,4,5},new[]{6,7,13},new[]{8,9,10,11,14},new[]{12,15,16}};
         for(int g=0;g<groups.Length;g++) {
-            var visible=indexes[g].Select(i=>modules[i]).Where(m=>client.Permissions.Contains("module."+m.Id+".access")).ToList();
+            var visible=indexes[g].Select(i=>modules[i]).Where(m=>m.Id=="magazyn" || client.Permissions.Contains("module."+m.Id+".access")).ToList();
             if(visible.Count==0) continue;
             Navigation.Children.Add(new TextBlock { Text=groups[g],FontSize=10,FontWeight=FontWeights.SemiBold,
                 Foreground=Brush("A8C0D8"),Margin=new Thickness(12,18,0,5) });
@@ -326,7 +326,7 @@ public sealed partial class MainWindow : Window
         Page.Children.Add(hero);
         Page.Children.Add(Text("Obszary pracy",24,true));
         Page.Children.Add(Text("Wybierz moduł, do którego masz dostęp.",14,false,Muted));
-        var visible=modules.Where(m=>client.Permissions.Contains("module."+m.Id+".access")).ToList();
+        var visible=modules.Where(m=>m.Id=="magazyn" || client.Permissions.Contains("module."+m.Id+".access")).ToList();
         var grid=new Grid { ColumnSpacing=14,RowSpacing=14 };
         int columns=Root.ActualWidth>=1200?3:2;
         for(int i=0;i<columns;i++) grid.ColumnDefinitions.Add(new ColumnDefinition { Width=new GridLength(1,GridUnitType.Star) });
@@ -366,7 +366,7 @@ public sealed partial class MainWindow : Window
         Page.Children.Add(heading);
         if(m2.Id=="calc-swm") { await ShowWorkspace(m2.Id,name); return; }
         if(m2.Id is "bobina" or "pakowanie" or "klejenie" or "hala" or "karta" or "atm" or
-            "harmonogram" or "dostawy" or "packing-list" or "zamowienia" or "tds" or "ppwr" or "zapotrzebowanie" or "e-order" or "box-paleta") {
+            "harmonogram" or "dostawy" or "packing-list" or "zamowienia" or "tds" or "ppwr" or "zapotrzebowanie" or "e-order" or "box-paleta" or "magazyn") {
             await ShowWebModule(m2.Id,name); return;
         }
         var bar=new StackPanel { Orientation=Orientation.Horizontal, Spacing=10 };
