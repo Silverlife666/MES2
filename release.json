@@ -1,18 +1,18 @@
 {
   "version": "2.0.37",
   "notes": [
-    "Czytelne przyciski i mobilne układy Karty pracy oraz ATM; automatyczna dystrybucja paczek PC 2.0 i Androida."
+    "Android 2.0.29: zmiana klucza podpisu; pierwsze przejście wymaga odinstalowania starej aplikacji i instalacji nowej."
   ],
-  "androidVersionCode": 24,
+  "androidVersionCode": 25,
   "windowsVersion": "2.0.37",
   "androidDownload": "",
   "windowsDownload": "",
   "pushPublicKey": "BBZ1NOJ91e3jhprnEr0gDW_mgOqt8s2fwSsZqjO0nh3hvIduoD2cj3mdPCNVGGKB1Fq3kVjI7KOHBKohCjcHvaw",
   "androidPackage": {
-    "version": "2.0.28",
-    "versionCode": 24,
-    "path": "android/24/Emburn-MES2-Android.apk",
-    "sha256": "f68c07a0a4b7a13afc5645de7991126832e98f418c1f4ee678b142353e42ec3a",
+    "version": "2.0.29",
+    "versionCode": 25,
+    "path": "android/25/Emburn-MES2-Android.apk",
+    "sha256": "aefb3edac12f51c1835331346a27def4f32b2c578a492c09588f288b42bc8c42",
     "size": 2166528
   },
   "windowsPackage": {
