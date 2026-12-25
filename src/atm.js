@@ -1,8 +1,8 @@
-import { warnOptional } from './error-feedback.js?v=mes2-38';
-import { refreshFailed, refreshRecovered } from './error-feedback.js?v=mes2-38';
-import { sharedSession } from './shared-session.js?v=mes2-38';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-38';
-import { displayEmployeeName } from './member-label.js?v=mes2-38';
+import { warnOptional } from './error-feedback.js?v=mes2-39';
+import { refreshFailed, refreshRecovered } from './error-feedback.js?v=mes2-39';
+import { sharedSession } from './shared-session.js?v=mes2-39';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-39';
+import { displayEmployeeName } from './member-label.js?v=mes2-39';
 // ATM · Cięcie stosów — lokalny moduł demonstracyjny z importem archiwum 1.0.
 const KEY = 'emburn-mes-2-demo-atm-v1';
 const FORMAT = 'system-zarzadzania-produkcja/work-settlement-archive';
@@ -219,6 +219,14 @@ export async function mountAtm(root) {
     if (!tabs.some((x) => x[0] === tab)) tab = tabs[0]?.[0] || 'entries';
     root.innerHTML = `${moduleHeading('ATM · Cięcie stosów', null, 'Rejestruj cięcie, odpady i przezbrojenia.')}
  <section class="panel"><label>Aktywne zlecenie (opcjonalnie)<input id="atm-active-order" value="${escapeHtml(activeOrder)}" placeholder="Numer lub nazwa"></label></section><nav class="card-tabs">${tabs.map(([id, n]) => `<button data-atm-tab="${id}" class="${tab === id ? 'active' : ''}">${n}</button>`).join('')}</nav><div class="atm-main">${tab === 'entries' ? entriesView(filtered) : tab === 'changeovers' ? changeoversView() : tab === 'reports' ? reportsView(filtered) : tab === 'data' ? dataView() : tab === 'calc' ? calcView() : tab === 'config' ? configView() : logView()}</div><p id="atm-status" class="packing-status" aria-live="polite"></p>`;
+    root.querySelectorAll('.atm-main .packing-table-wrap table').forEach((table) => {
+      const labels = [...table.querySelectorAll('thead th')].map((cell) => cell.textContent.trim());
+      table.querySelectorAll('tbody tr').forEach((row) => {
+        [...row.querySelectorAll(':scope > td')].forEach((cell, index) => {
+          if (!cell.hasAttribute('colspan') && labels[index]) cell.dataset.label = labels[index];
+        });
+      });
+    });
     bindModuleLogout(root);
     bind();
   }

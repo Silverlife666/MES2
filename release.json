@@ -1,10 +1,10 @@
 {
-  "version": "2.0.36",
+  "version": "2.0.37",
   "notes": [
-    "Etykieta pokazująca wersję kanału w Web, PWA i Androidzie."
+    "Czytelne przyciski i mobilne układy Karty pracy oraz ATM; automatyczna dystrybucja paczek PC 2.0 i Androida."
   ],
   "androidVersionCode": 24,
-  "windowsVersion": "2.0.33",
+  "windowsVersion": "2.0.37",
   "androidDownload": "",
   "windowsDownload": "",
   "pushPublicKey": "BBZ1NOJ91e3jhprnEr0gDW_mgOqt8s2fwSsZqjO0nh3hvIduoD2cj3mdPCNVGGKB1Fq3kVjI7KOHBKohCjcHvaw",
@@ -16,9 +16,9 @@
     "size": 2166528
   },
   "windowsPackage": {
-    "version": "2.0.33",
-    "path": "windows/2.0.33/Emburn-MES2-Desktop-Setup.exe",
-    "sha256": "9323d874991b107c7e78b15031acc37dbd9e672c2fb5f030f6f62ff43843490b",
-    "size": 2476544
+    "version": "2.0.37",
+    "path": "windows/2.0.37/Emburn-MES2-Desktop-Setup.exe",
+    "sha256": "9e61937fc37ee873cd117e28d1a9c47c934a5f9417e4906727f9f0e8883e3079",
+    "size": 2505728
   }
 }

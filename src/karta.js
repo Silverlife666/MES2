@@ -1,6 +1,6 @@
-import { warnOptional } from './error-feedback.js?v=mes2-38';
-import { sharedSession } from './shared-session.js?v=mes2-38';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-38';
+import { warnOptional } from './error-feedback.js?v=mes2-39';
+import { sharedSession } from './shared-session.js?v=mes2-39';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-39';
 // Karta pracy 2.0 — zintegrowany moduł demonstracyjny, zapis wyłącznie lokalny.
 
 const esc = (v) =>
@@ -300,6 +300,14 @@ export async function mountKarta(root) {
     root.innerHTML =
       header() +
       `<div class="card-content">${tab === 'card' ? cardMarkup() : tab === 'calendar' ? calendarMarkup() : tab === 'stats' ? statsMarkup() : tab === 'log' ? logMarkup() : configMarkup()}</div><p id="card-status" class="packing-status" aria-live="polite"></p>`;
+    root.querySelectorAll('.card-content .packing-table-wrap table').forEach((table) => {
+      const labels = [...table.querySelectorAll('thead th')].map((cell) => cell.textContent.trim());
+      table.querySelectorAll('tbody tr').forEach((row) => {
+        [...row.querySelectorAll(':scope > td')].forEach((cell, index) => {
+          if (!cell.hasAttribute('colspan') && labels[index]) cell.dataset.label = labels[index];
+        });
+      });
+    });
     bindModuleLogout(root);
     bind();
   }

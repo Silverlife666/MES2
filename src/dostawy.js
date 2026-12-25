@@ -1,8 +1,8 @@
-import { warnOptional } from './error-feedback.js?v=mes2-38';
-import { refreshFailed, refreshRecovered } from './error-feedback.js?v=mes2-38';
-import { sharedSession } from './shared-session.js?v=mes2-38';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-38';
-import { displayEmployeeName } from './member-label.js?v=mes2-38';
+import { warnOptional } from './error-feedback.js?v=mes2-39';
+import { refreshFailed, refreshRecovered } from './error-feedback.js?v=mes2-39';
+import { sharedSession } from './shared-session.js?v=mes2-39';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-39';
+import { displayEmployeeName } from './member-label.js?v=mes2-39';
 const KEY = 'emburn-mes-2-demo-harmonogram-biuro-v1';
 const esc = (v) =>
   String(v ?? '').replace(

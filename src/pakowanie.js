@@ -1,6 +1,6 @@
-import { installProductionRefresh } from './auto-refresh.js?v=mes2-38';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-38';
-import { sharedSession } from './shared-session.js?v=mes2-38';
+import { installProductionRefresh } from './auto-refresh.js?v=mes2-39';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-39';
+import { sharedSession } from './shared-session.js?v=mes2-39';
 const esc = (v) =>
   String(v ?? '').replace(
     /[&<>"']/g,
