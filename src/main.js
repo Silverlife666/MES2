@@ -1,26 +1,27 @@
-import { bindLoginAccounts } from './login-accounts.js?v=mes2-35';
-import { mountTool } from './tool-modules.js?v=mes2-35';
-import { installProductionResponsive } from './production-responsive.js?v=mes2-35';
-import { installInbox } from './parity-tools.js?v=mes2-35';
-import { installPushSettings } from './push-settings.js?v=mes2-35';
-import { installReleaseNotice } from './releases.js?v=mes2-35';
-import { sharedSession } from './shared-session.js?v=mes2-35';
-import { modules } from './modules.js?v=mes2-35';
-import { mountWorkspace } from './workspace-modules.js?v=mes2-35';
+import { bindLoginAccounts } from './login-accounts.js?v=mes2-36';
+import { mountTool } from './tool-modules.js?v=mes2-36';
+import { installProductionResponsive } from './production-responsive.js?v=mes2-36';
+import { installInbox } from './parity-tools.js?v=mes2-36';
+import { installPushSettings } from './push-settings.js?v=mes2-36';
+import { installReleaseNotice } from './releases.js?v=mes2-36';
+import { sharedSession } from './shared-session.js?v=mes2-36';
+import { modules } from './modules.js?v=mes2-36';
+import { mountWorkspace } from './workspace-modules.js?v=mes2-36';
 
-import { mountOnlineBobina } from './bobina-online.js?v=mes2-35';
-import { mountGlobalAdmin } from './admin-online.js?v=mes2-35';
-import { mountPakowanie } from './pakowanie.js?v=mes2-35';
-import { mountKlejenie } from './klejenie.js?v=mes2-35';
-import { mountKarta } from './karta.js?v=mes2-35';
-import { mountAtm } from './atm.js?v=mes2-35';
-import { mountPackingList } from './packing-list.js?v=mes2-35';
-import { mountHarmonogram } from './harmonogram.js?v=mes2-35';
-import { mountDostawy } from './dostawy.js?v=mes2-35';
-import { mountZamowienia } from './zamowienia.js?v=mes2-35';
-import { mountTds } from './tds.js?v=mes2-35';
-import { mountPpwr } from './ppwr.js?v=mes2-35';
-import { mountHala } from './hala.js?v=mes2-35';
+import { mountOnlineBobina } from './bobina-online.js?v=mes2-36';
+import { mountGlobalAdmin } from './admin-online.js?v=mes2-36';
+import { mountPakowanie } from './pakowanie.js?v=mes2-36';
+import { mountKlejenie } from './klejenie.js?v=mes2-36';
+import { mountKarta } from './karta.js?v=mes2-36';
+import { mountAtm } from './atm.js?v=mes2-36';
+import { mountPackingList } from './packing-list.js?v=mes2-36';
+import { mountHarmonogram } from './harmonogram.js?v=mes2-36';
+import { mountDostawy } from './dostawy.js?v=mes2-36';
+import { mountZamowienia } from './zamowienia.js?v=mes2-36';
+import { mountTds } from './tds.js?v=mes2-36';
+import { mountPpwr } from './ppwr.js?v=mes2-36';
+import { mountHala } from './hala.js?v=mes2-36';
+import { displayEmployeeName } from './member-label.js?v=mes2-36';
 
 const content = document.querySelector('#content');
 installProductionResponsive(content);
@@ -163,8 +164,9 @@ function render() {
   const account = document.querySelector('#session-account');
   if (account) {
     account.hidden = !sharedSession.member;
-    account.querySelector('span').textContent =
-      sharedSession.member?.email || sharedSession.member?.id || '';
+    account.querySelector('span').textContent = displayEmployeeName(
+      sharedSession.member?.email || sharedSession.member?.id || '',
+    );
   }
   if (!sharedSession.member) {
     navigation.innerHTML = '';

@@ -1,7 +1,7 @@
 {
-  "version": "2.0.33",
+  "version": "2.0.34",
   "notes": [
-    "Powiadomienia: zatrzymywanie pushy po przeczytaniu, ograniczenie duplikatów, skrzynka z usuwaniem."
+    "Wyświetlanie nazw operatorów zamiast adresów e-mail. Poprawki stabilności, komunikatów i wersjonowania modułów."
   ],
   "androidVersionCode": 24,
   "windowsVersion": "2.0.33",

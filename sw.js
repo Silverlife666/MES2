@@ -1,5 +1,5 @@
-const IMPORT_VERSION = 'mes2-35';
-const CACHE = 'emburn-mes-shell-mes2-35';
+const IMPORT_VERSION = 'mes2-36';
+const CACHE = 'emburn-mes-shell-mes2-36';
 const BASE = new URL('./', self.location.href);
 const SHELL = [
   './',
@@ -60,6 +60,7 @@ const SHELL = [
 ];
 SHELL.push(
   'src/login-accounts.js',
+  'src/member-label.js',
   'src/tool-modules.js',
   'src/tool-views/e-order.js',
   'src/tool-views/e-order.css',

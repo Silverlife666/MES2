@@ -34,7 +34,7 @@ session_version=re.search(r"shared-session\.js\?v=([^'\"]+)",main_text).group(1)
 desktop_js=desktop_js.replace("firmowe-20261223-14",session_version)
 (assets / "src/releases.js").write_text(desktop_js,encoding="utf-8")
 project=(source/"src/production-project.js").read_text(encoding="utf-8-sig")
-key=re.search(r'"publicKey"\s*:\s*"([^"]+)"',project).group(1)
+key=re.search(r"""publicKey\s*:\s*['\"]([^'\"]+)['\"]""",project).group(1)
 (payload/"desktop-config.json").write_text(json.dumps({"version":version,"publicKey":key}),encoding="utf-8")
 lib = sdk / "lib/net462"
 for name in ["Microsoft.Web.WebView2.Core.dll", "Microsoft.Web.WebView2.WinForms.dll"]:

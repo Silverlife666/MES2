@@ -1,7 +1,8 @@
-import { warnOptional } from './error-feedback.js?v=mes2-35';
-import { refreshFailed, refreshRecovered } from './error-feedback.js?v=mes2-35';
-import { sharedSession } from './shared-session.js?v=mes2-35';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-35';
+import { warnOptional } from './error-feedback.js?v=mes2-36';
+import { refreshFailed, refreshRecovered } from './error-feedback.js?v=mes2-36';
+import { sharedSession } from './shared-session.js?v=mes2-36';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-36';
+import { displayEmployeeName } from './member-label.js?v=mes2-36';
 // ATM · Cięcie stosów — lokalny moduł demonstracyjny z importem archiwum 1.0.
 const KEY = 'emburn-mes-2-demo-atm-v1';
 const FORMAT = 'system-zarzadzania-produkcja/work-settlement-archive';
@@ -151,7 +152,7 @@ export async function mountAtm(root) {
     xs
       .map(
         (x) =>
-          `<option value="${escapeHtml(x)}" ${String(v) === String(x) ? 'selected' : ''}>${escapeHtml(x)}</option>`,
+          `<option value="${escapeHtml(x)}" ${String(v) === String(x) ? 'selected' : ''}>${escapeHtml(displayEmployeeName(x))}</option>`,
       )
       .join('');
   const values = (obj) => Object.fromEntries(new FormData(obj).entries());
@@ -237,7 +238,7 @@ export async function mountAtm(root) {
     return `<section class="panel"><div class="online-section-head"><div><span class="eyebrow">ARCHIWUM PRODUKCJI</span><h2>Filtry i sortowanie</h2><p>Widok można grupować według miesiąca i papieru, jak w raporcie wersji 1.0.</p></div></div><div class="atm-filter-grid"><label>Szukaj<input id="atm-search" value="${escapeHtml(filters.q)}" placeholder="pracownik, papier, uwagi…"></label><label>Pracownik<select id="atm-emp-filter"><option value="">Wszyscy</option>${optionList([...new Set(state.entries.map((x) => x.employee).filter(Boolean))].sort(), filters.emp)}</select></label><label>Papier<select id="atm-paper-filter"><option value="">Wszystkie</option>${optionList([...new Set(state.entries.map((x) => x.paper_name).filter(Boolean))].sort(), filters.paper)}</select></label><label>Czynność<select id="atm-act-filter"><option value="">Wszystkie</option>${optionList([...new Set(state.entries.map((x) => x.activity).filter(Boolean))].sort(), filters.act)}</select></label><label>Data od<input type="date" id="atm-from" value="${filters.from}"></label><label>Data do<input type="date" id="atm-to" value="${filters.to}"></label></div><div class="card-form-actions"><button data-atm-quick="month">Ten miesiąc</button><button data-atm-quick="prev">Poprzedni miesiąc</button><button data-atm-quick="30">Ostatnie 30 dni</button><button data-atm-action="clear-filter">Wyczyść filtry</button><button data-atm-action="csv">CSV wpisów (widok z filtrów)</button></div><p class="panel-note">Wyświetlono ${list.length} wpisów z ${state.entries.length}.</p></section><div class="atm-kpis">${stats.map(([a, b]) => `<div class="atm-kpi"><small>${a}</small><b>${b}</b></div>`).join('')}</div>${can('entry.add') ? entryForm(entry) : ''}<section class="panel"><div class="online-section-head"><div><h2>Wpisy archiwum</h2><p>Grupy: miesiąc → papier. Dane zachowują pola eksportu z wersji 1.0.</p></div><select id="atm-view"><option value="group" ${viewMode === 'group' ? 'selected' : ''}>Grupy: miesiąc → papier</option><option value="flat" ${viewMode === 'flat' ? 'selected' : ''}>Jedna lista</option></select></div>${list.length ? entryGroups(list) : '<p class="panel-note">Brak wpisów spełniających filtry.</p>'}</section>`;
   }
   function entryForm(e) {
-    return `<section class="panel"><h2>${e ? 'Edytuj wpis' : 'Dodaj wpis pracy'}</h2><form id="atm-entry-form"><div class="atm-form-grid"><label>Data<input name="date" type="date" value="${escapeHtml(e?.date || today())}" required></label><label>Pracownik<input name="employee" list="atm-employees" value="${escapeHtml(e?.employee || sharedSession.member?.email || '')}" readonly required><datalist id="atm-employees">${employees()
+    return `<section class="panel"><h2>${e ? 'Edytuj wpis' : 'Dodaj wpis pracy'}</h2><form id="atm-entry-form"><div class="atm-form-grid"><label>Data<input name="date" type="date" value="${escapeHtml(e?.date || today())}" required></label><label>Pracownik<input value="${escapeHtml(displayEmployeeName(e?.employee || sharedSession.member?.email || ''))}" readonly required><input type="hidden" name="employee" value="${escapeHtml(e?.employee || sharedSession.member?.email || '')}"><datalist id="atm-employees">${employees()
       .map((x) => `<option value="${escapeHtml(x)}">`)
       .join(
         '',
@@ -259,7 +260,7 @@ export async function mountAtm(root) {
                 .map((entry, i) => {
                   const x = Array.isArray(entry) ? entry[0] : entry,
                     index = Array.isArray(entry) ? entry[1] : state.entries.indexOf(x);
-                  return `<tr><td>${escapeHtml(x.date)}</td><td>${escapeHtml(x.employee)}</td><td>${escapeHtml(x.activity)}</td><td>${fmt(x.quantity)}</td><td>${fmt(x.waste_quantity)}</td><td>${escapeHtml(x.unit)}</td><td>${escapeHtml(x.shift)}</td><td>${fmt(x.duration_minutes)}</td><td>${escapeHtml(x.notes || '—')}</td><td>${can('entry.edit') ? `<button data-atm-edit-entry="${escapeHtml(x.id)}">Edytuj</button>` : ''} ${can('entry.delete') ? `<button class="danger" data-atm-delete-entry="${escapeHtml(x.id)}">Usuń</button>` : ''}</td></tr>`;
+                  return `<tr><td>${escapeHtml(x.date)}</td><td>${escapeHtml(displayEmployeeName(x.employee))}</td><td>${escapeHtml(x.activity)}</td><td>${fmt(x.quantity)}</td><td>${fmt(x.waste_quantity)}</td><td>${escapeHtml(x.unit)}</td><td>${escapeHtml(x.shift)}</td><td>${fmt(x.duration_minutes)}</td><td>${escapeHtml(x.notes || '—')}</td><td>${can('entry.edit') ? `<button data-atm-edit-entry="${escapeHtml(x.id)}">Edytuj</button>` : ''} ${can('entry.delete') ? `<button class="danger" data-atm-delete-entry="${escapeHtml(x.id)}">Usuń</button>` : ''}</td></tr>`;
                 })
                 .join('')}</tbody></table></div>`;
             })
@@ -271,13 +272,13 @@ export async function mountAtm(root) {
     const co = state.changeovers.find((x) => x.id === editingChange);
     return `${
       (co ? can('co.edit') : can('co.add'))
-        ? `<section class="panel"><span class="eyebrow">USTAWIENIE MASZYNY</span><h2>${co ? 'Edytuj przezbrojenie' : 'Przezbrojenia ATM'}</h2><form id="atm-co-form"><div class="atm-form-grid"><label>Data przezbrojenia<input name="date" type="date" value="${escapeHtml(co?.date || today())}" required></label><label>Pracownik<input name="employee" list="atm-employees" value="${escapeHtml(co?.employee || sharedSession.member?.email || '')}" readonly required><datalist id="atm-employees">${employees()
+        ? `<section class="panel"><span class="eyebrow">USTAWIENIE MASZYNY</span><h2>${co ? 'Edytuj przezbrojenie' : 'Przezbrojenia ATM'}</h2><form id="atm-co-form"><div class="atm-form-grid"><label>Data przezbrojenia<input name="date" type="date" value="${escapeHtml(co?.date || today())}" required></label><label>Pracownik<input value="${escapeHtml(displayEmployeeName(co?.employee || sharedSession.member?.email || ''))}" readonly required><input type="hidden" name="employee" value="${escapeHtml(co?.employee || sharedSession.member?.email || '')}"><datalist id="atm-employees">${employees()
             .map((x) => `<option value="${escapeHtml(x)}">`)
             .join(
               '',
             )}</datalist></label><label>Maszyna / stanowisko<input name="machine" value="${escapeHtml(co?.machine || 'ATM')}" required></label><label>Następne zlecenie<input name="next_order" value="${escapeHtml(co?.next_order || '')}" required></label><label>Czas przezbrojenia [min]<input name="duration_minutes" type="number" min="1" step="5" value="${number(co?.duration_minutes)}" required></label><label class="atm-check"><input name="link" type="checkbox" ${co?.order_id ? 'checked' : ''}>Przypisz do aktywnego zlecenia</label><label class="atm-wide">Uwagi do przezbrojenia<textarea name="notes" rows="3">${escapeHtml(co?.notes || '')}</textarea></label></div><div class="card-form-actions"><button class="button">${co ? 'Zapisz zmiany' : 'Dodaj przezbrojenie'}</button>${co ? '<button type="button" data-atm-action="cancel-co">Anuluj edycję</button>' : ''}</div></form></section>`
         : ''
-    }<section class="panel"><h2>Lista przezbrojeń</h2>${state.changeovers.length ? `<div class="packing-table-wrap"><table><thead><tr><th>Data</th><th>Pracownik</th><th>Maszyna</th><th>Następne zlecenie</th><th>Czas (min)</th><th>Uwagi</th><th>Zlecenie</th><th>Akcje</th></tr></thead><tbody>${state.changeovers.map((x) => `<tr><td>${escapeHtml(x.date)}</td><td>${escapeHtml(x.employee)}</td><td>${escapeHtml(x.machine)}</td><td>${escapeHtml(x.next_order)}</td><td>${fmt(x.duration_minutes)}</td><td>${escapeHtml(x.notes || '—')}</td><td>${escapeHtml(x.order_id || '—')}</td><td>${can('co.edit') ? `<button data-atm-edit-co="${escapeHtml(x.id)}">Edytuj</button>` : ''} ${can('co.delete') ? `<button class="danger" data-atm-delete-co="${escapeHtml(x.id)}">Usuń</button>` : ''}</td></tr>`).join('')}</tbody></table></div><p><b>Liczba przezbrojeń:</b> ${state.changeovers.length} · <b>Łączny czas:</b> ${minutes(state.changeovers.reduce((s, x) => s + number(x.duration_minutes), 0))}</p>` : '<p class="panel-note">Brak zapisanych przezbrojeń.</p>'}</section>`;
+    }<section class="panel"><h2>Lista przezbrojeń</h2>${state.changeovers.length ? `<div class="packing-table-wrap"><table><thead><tr><th>Data</th><th>Pracownik</th><th>Maszyna</th><th>Następne zlecenie</th><th>Czas (min)</th><th>Uwagi</th><th>Zlecenie</th><th>Akcje</th></tr></thead><tbody>${state.changeovers.map((x) => `<tr><td>${escapeHtml(x.date)}</td><td>${escapeHtml(displayEmployeeName(x.employee))}</td><td>${escapeHtml(x.machine)}</td><td>${escapeHtml(x.next_order)}</td><td>${fmt(x.duration_minutes)}</td><td>${escapeHtml(x.notes || '—')}</td><td>${escapeHtml(x.order_id || '—')}</td><td>${can('co.edit') ? `<button data-atm-edit-co="${escapeHtml(x.id)}">Edytuj</button>` : ''} ${can('co.delete') ? `<button class="danger" data-atm-delete-co="${escapeHtml(x.id)}">Usuń</button>` : ''}</td></tr>`).join('')}</tbody></table></div><p><b>Liczba przezbrojeń:</b> ${state.changeovers.length} · <b>Łączny czas:</b> ${minutes(state.changeovers.reduce((s, x) => s + number(x.duration_minutes), 0))}</p>` : '<p class="panel-note">Brak zapisanych przezbrojeń.</p>'}</section>`;
   }
   function paperSummary(list) {
     const m = new Map();

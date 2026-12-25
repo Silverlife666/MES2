@@ -1,8 +1,8 @@
-import { warnOptional } from './error-feedback.js?v=mes2-35';
-import { refreshFailed, refreshRecovered } from './error-feedback.js?v=mes2-35';
-import { myRabenHeaders, myRabenRow } from './packing-exports.js?v=mes2-35';
-import { sharedSession } from './shared-session.js?v=mes2-35';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-35';
+import { warnOptional } from './error-feedback.js?v=mes2-36';
+import { refreshFailed, refreshRecovered } from './error-feedback.js?v=mes2-36';
+import { myRabenHeaders, myRabenRow } from './packing-exports.js?v=mes2-36';
+import { sharedSession } from './shared-session.js?v=mes2-36';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-36';
 const recoveryByUser = new Map();
 const DEFAULT_SELLER = {
   name: 'Emburn tobacco s.c.',
