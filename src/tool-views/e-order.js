@@ -1,4 +1,4 @@
-import { downloadToolAnchor } from './download.js?v=mes2-34';
+import { downloadToolAnchor } from './download.js?v=mes2-35';
 // Widok przeniesiony z oryginalnego modułu narzędziowego.
 export function mountView(shadow, storage, send, reset) {
   const host = globalThis.document.createElement('div');
@@ -65,7 +65,8 @@ export function mountView(shadow, storage, send, reset) {
     delivery_address: 'Adres dostawy',
     confirmation_note: 'Uwagi do Pre-Orderu',
   };
-  let state = load(),
+  let loadFailed = false,
+    state = load(),
     editIndex = null;
   function uid() {
     return crypto.randomUUID
@@ -104,7 +105,9 @@ export function mountView(shadow, storage, send, reset) {
           x.currentId = x.preorders[0]?.id;
         return x;
       }
-    } catch (e) {}
+    } catch {
+      loadFailed = true;
+    }
     let p = blank();
     return { preorders: [p], currentId: p.id };
   }
@@ -1378,6 +1381,11 @@ export function mountView(shadow, storage, send, reset) {
     setTimeout(() => URL.revokeObjectURL(a.href), 500);
   }
   setup();
+  if (loadFailed)
+    message(
+      'Nie udało się odczytać wcześniejszych danych E-Order. Utworzono pusty formularz.',
+      'warn',
+    );
 
   const handlers = {
     saveHeader,
