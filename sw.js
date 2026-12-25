@@ -1,5 +1,5 @@
-const IMPORT_VERSION = 'mes2-37';
-const CACHE = 'emburn-mes-shell-mes2-37';
+const IMPORT_VERSION = 'mes2-38';
+const CACHE = 'emburn-mes-shell-mes2-38';
 const BASE = new URL('./', self.location.href);
 const SHELL = [
   './',
@@ -14,6 +14,7 @@ const SHELL = [
   'src/admin-online.js',
   'src/atm.js',
   'src/auth-production.js',
+  'src/channel-version.js',
   'src/auto-refresh.js',
   'src/bobina-entry-editor.js',
   'src/bobina-export.js',

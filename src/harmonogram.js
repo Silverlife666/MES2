@@ -1,8 +1,8 @@
-import { warnOptional } from './error-feedback.js?v=mes2-37';
-import { sharedSession } from './shared-session.js?v=mes2-37';
-import { displayEmployeeName } from './member-label.js?v=mes2-37';
+import { warnOptional } from './error-feedback.js?v=mes2-38';
+import { sharedSession } from './shared-session.js?v=mes2-38';
+import { displayEmployeeName } from './member-label.js?v=mes2-38';
 // Plan produkcji współdzielony w projekcie testowym Supabase.
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-37';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-38';
 
 const esc = (v) =>
   String(v ?? '').replace(

@@ -84,7 +84,7 @@ public sealed partial class MainWindow : Window
     }
     private void BuildLayout()
     {
-        Title="Emburn MES Desktop 3.0";
+        Title=$"Emburn MES Desktop {DesktopVersion}";
         Root.RequestedTheme=ElementTheme.Light;
         Root.Background=Brush(Back);
         Root.ColumnDefinitions.Add(new ColumnDefinition { Width=new GridLength(252) });
@@ -105,7 +105,7 @@ public sealed partial class MainWindow : Window
         var navScroll=new ScrollViewer { Content=Navigation, VerticalScrollBarVisibility=ScrollBarVisibility.Auto };
         Grid.SetRow(navScroll,1); Sidebar.Children.Add(navScroll);
         var foot=new StackPanel { Spacing=4, Margin=new Thickness(18,16,18,22) };
-        foot.Children.Add(Text("EMBURN MES  /  3.0",10,true,"A8C0D8"));
+        foot.Children.Add(Text($"EMBURN MES  /  PC {DesktopVersion}",10,true,"A8C0D8"));
         foot.Children.Add(Text("Aplikacja Windows",12,false,"C6D5E4"));
         var updates=new Button { Content="Sprawdź aktualizacje",HorizontalAlignment=HorizontalAlignment.Stretch };
         updates.Click+=async (_,_)=>await CheckDesktopUpdate(false);foot.Children.Add(updates);

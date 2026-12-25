@@ -17,7 +17,7 @@
   <script defer src="./vendor/pdfmake-0.2.7.min.js"></script>
   <script defer src="./vendor/pdfmake-vfs-0.2.7.js"></script>
   <script defer src="./vendor/xlsx-0.20.3.min.js"></script>
-  <script type="module" src="./src/main.js?v=mes2-37"></script>
+  <script type="module" src="./src/main.js?v=mes2-38"></script>
   <link rel="stylesheet" href="./mobile-shell.css?v=17">
 </head>
 <body>
@@ -34,7 +34,7 @@
     <main class="main">
       <header class="topbar">
         <button class="menu-toggle" id="menuToggle" type="button" aria-label="Otwórz menu" aria-expanded="false">☰</button>
-        <span class="top-label">System zarządzania produkcją</span>
+        <div class="top-label-group"><span class="top-label">System zarządzania produkcją</span><span id="channel-version" class="channel-version" aria-label="Wersja kanału">Wersja MES</span></div>
 
         <div id="desktop-shell-tools" class="desktop-shell-tools">
           <details id="schedule-inbox" hidden><summary>Powiadomienia</summary><div class="inbox-panel"><div class="inbox-panel-heading">Powiadomienia</div><div class="inbox-list" data-inbox-list></div><div class="inbox-panel-actions"><button type="button" class="button" data-inbox-read>Oznacz przeczytane</button><button type="button" class="button danger" data-inbox-delete-read>Usuń przeczytane</button></div></div></details>

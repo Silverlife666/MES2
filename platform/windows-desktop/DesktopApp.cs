@@ -65,6 +65,7 @@ internal sealed class MesWindow : Form {
                 var core = view.CoreWebView2;
                 coreView=core;
                 updater=new DesktopUpdater(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"desktop-config.json"));
+                title.Text="EMBURN MES  /  2.0  ·  v"+updater.CurrentVersion;
                 core.WebMessageReceived += async (o,a) => {
                     Uri source;
                     if(!Uri.TryCreate(a.Source,UriKind.Absolute,out source) || source.Scheme!="https" || source.Host!="mes2.appassets.example") return;
@@ -94,7 +95,7 @@ internal sealed class MesWindow : Form {
                     File.WriteAllText(Path.Combine(Path.GetTempPath(), "mes2-desktop-smoke.txt"), a.IsSuccess + " " + result);
                     Close();
                 };
-                core.Navigate("https://mes2.appassets.example/index.html");
+                core.Navigate("https://mes2.appassets.example/index.html?mesClient=windows&shellVersion=" + Uri.EscapeDataString(updater.CurrentVersion));
             } catch (Exception ex) {
                 if (smoke) { File.WriteAllText(Path.Combine(Path.GetTempPath(), "mes2-desktop-smoke.txt"), ex.ToString()); Close(); return; }
                 MessageBox.Show("Nie udało się uruchomić aplikacji. Sprawdź instalację Microsoft WebView2 Runtime.\n\n" + ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);

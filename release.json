@@ -1,7 +1,7 @@
 {
-  "version": "2.0.35",
+  "version": "2.0.36",
   "notes": [
-    "Nazwy pracowników w Planie produkcji i Harmonogramie Biuro. E-maile przypisań i powiadomień pozostają bez zmian."
+    "Etykieta pokazująca wersję kanału w Web, PWA i Androidzie."
   ],
   "androidVersionCode": 24,
   "windowsVersion": "2.0.33",

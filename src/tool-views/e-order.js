@@ -1,4 +1,4 @@
-import { downloadToolAnchor } from './download.js?v=mes2-37';
+import { downloadToolAnchor } from './download.js?v=mes2-38';
 // Widok przeniesiony z oryginalnego modułu narzędziowego.
 export function mountView(shadow, storage, send, reset) {
   const host = globalThis.document.createElement('div');

@@ -18,6 +18,7 @@ internal sealed class DesktopUpdater {
     internal string ReadyFile { get; private set; }
     internal string ReadyHash { get; private set; }
     internal string ReadyVersion { get; private set; }
+    internal string CurrentVersion { get { return version; } }
     internal DesktopUpdater(string configPath) {
         var config=json.Deserialize<System.Collections.Generic.Dictionary<string,object>>(File.ReadAllText(configPath));
         version=(string)config["version"]; publicKey=(string)config["publicKey"];
