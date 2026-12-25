@@ -24,11 +24,13 @@ async function update(path, transform) {
   if (write) await writeFile(path, next, 'utf8');
   else problems.push(relative(root, path));
 }
-const imports = /(\bfrom\s*|\bimport\s*(?:\(\s*)?)(['"])(\.{1,2}\/[^'"?#]+\.js)(?:\?[^'"#]*)?(['"])/g;
+const imports =
+  /(\bfrom\s*|\bimport\s*(?:\(\s*)?)(['"])(\.{1,2}\/[^'"?#]+\.js)(?:\?[^'"#]*)?(['"])/g;
 for (const path of await walk(join(root, 'src'))) {
   await update(path, (source) =>
-    source.replace(imports, (_, prefix, quote, target, end) =>
-      prefix + quote + target + '?v=' + version + end,
+    source.replace(
+      imports,
+      (_, prefix, quote, target, end) => prefix + quote + target + '?v=' + version + end,
     ),
   );
 }
@@ -36,7 +38,8 @@ await update(join(root, 'index.html'), (s) =>
   s.replace(/src="\.\/src\/main\.js(?:\?[^"]*)?"/g, 'src="./src/main.js?v=' + version + '"'),
 );
 await update(join(root, 'sw.js'), (s) =>
-  s.replace(/const IMPORT_VERSION = '[^']*';/, "const IMPORT_VERSION = '" + version + "';")
+  s
+    .replace(/const IMPORT_VERSION = '[^']*';/, "const IMPORT_VERSION = '" + version + "';")
     .replace(/const CACHE = '[^']*';/, "const CACHE = 'emburn-mes-shell-" + version + "';"),
 );
 if (problems.length) {
