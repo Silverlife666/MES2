@@ -1,4 +1,4 @@
-import { onlineBobbinId } from './bobina-stock.js?v=firmowe-20261223-18';
+import { onlineBobbinId } from './bobina-stock.js?v=mes2-34';
 
 // Identyfikator bobiny obejmuje zlecenie i materiał. Numer sam w sobie się powtarza.
 export function historyStatuses(entries) {

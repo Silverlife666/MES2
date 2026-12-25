@@ -7,6 +7,9 @@
   "scripts": {
     "format": "prettier --write \"src/**/*.js\" sw.js",
     "format:check": "prettier --check \"src/**/*.js\" sw.js",
-    "test": "node --test tests/*.test.js backend/checks/packing-exports.test.mjs"
-  }
+    "test": "node --test tests/*.test.js backend/checks/packing-exports.test.mjs",
+    "imports:write": "node scripts/version-imports.mjs --write",
+    "imports:check": "node scripts/version-imports.mjs --check"
+  },
+  "mesImportVersion": "mes2-34"
 }

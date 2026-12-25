@@ -1,9 +1,9 @@
-import { warnOptional } from './error-feedback.js';
-import { mountBackupPanel } from './parity-tools.js?v=firmowe-20261223-18';
-import { sharedSession } from './shared-session.js?v=login-1';
-import { createProductionAuth } from './auth-production.js?v=firmowe-20261223-18';
-import { productionProject } from './production-project.js';
-import { modules } from './modules.js?v=tools-1';
+import { warnOptional } from './error-feedback.js?v=mes2-34';
+import { mountBackupPanel } from './parity-tools.js?v=mes2-34';
+import { sharedSession } from './shared-session.js?v=mes2-34';
+import { createProductionAuth } from './auth-production.js?v=mes2-34';
+import { productionProject } from './production-project.js?v=mes2-34';
+import { modules } from './modules.js?v=mes2-34';
 
 const esc = (value) =>
   String(value ?? '').replace(

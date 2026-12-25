@@ -1,10 +1,7 @@
-import { warnOptional } from './error-feedback.js';
-import { sharedSession } from './shared-session.js?v=login-1';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=firmowe-20261223-18';
-import {
-  openDocumentStore,
-  documentRecoveryMarkup,
-} from './shared-document-store.js?v=firmowe-20261223-18';
+import { warnOptional } from './error-feedback.js?v=mes2-34';
+import { sharedSession } from './shared-session.js?v=mes2-34';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-34';
+import { openDocumentStore, documentRecoveryMarkup } from './shared-document-store.js?v=mes2-34';
 const STORE = 'mes2_tds_document_v1';
 const NAVY = '#1f3f6e',
   BLUE = '#2f6db5',

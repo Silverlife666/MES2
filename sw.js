@@ -1,4 +1,5 @@
-const CACHE = 'emburn-mes-shell-pc2-update-33';
+const IMPORT_VERSION = 'mes2-34';
+const CACHE = 'emburn-mes-shell-mes2-34';
 const BASE = new URL('./', self.location.href);
 const SHELL = [
   './',
@@ -66,10 +67,27 @@ SHELL.push(
   'src/tool-views/box-paleta.css',
   'src/tool-views/download.js',
 );
-SHELL.push('src/error-feedback.js', 'src/workspace-model.js', 'src/workspace-modules.js');
+SHELL.push(
+  'src/main.js',
+  'src/error-feedback.js',
+  'src/workspace-model.js',
+  'src/workspace-modules.js',
+);
 self.addEventListener('install', (event) =>
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(SHELL.map((p) => new URL(p, BASE).href))),
+    caches
+      .open(CACHE)
+      .then((cache) =>
+        cache.addAll(
+          SHELL.map(
+            (p) =>
+              new URL(
+                p.startsWith('src/') && p.endsWith('.js') ? p + '?v=' + IMPORT_VERSION : p,
+                BASE,
+              ).href,
+          ),
+        ),
+      ),
   ),
 );
 self.addEventListener('activate', (event) =>
