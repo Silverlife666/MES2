@@ -4,8 +4,10 @@ import {myRabenHeaders,myRabenRow} from '../../src/packing-exports.js';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 const exports={};const context={module:{exports},exports,Buffer,console,process};
-runInNewContext(readFileSync(new URL('../../vendor/xlsx-0.18.5.min.js',import.meta.url),'utf8'),context);
+runInNewContext(readFileSync(new URL('../../vendor/xlsx-0.20.3.min.js',import.meta.url),'utf8'),context);
 const XLSX=context.module.exports;
+
+test('wersja biblioteki arkuszy',()=>assert.equal(XLSX.version,'0.20.3'));
 test('myRaben zachowuje kolejność i masę brutto',()=>{
  const row=myRabenRow({number:'PL/1',recipient:'Klient',recipient_country:'de',items:[{Produkt:'Produkt'}]}, {pallets:2,cartons:8,grossCartons:12,tare:3});
  assert.equal(row.length,myRabenHeaders.length);

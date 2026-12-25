@@ -16,8 +16,8 @@
   <script defer src="./vendor/jspdf-3.0.3.min.js"></script>
   <script defer src="./vendor/pdfmake-0.2.7.min.js"></script>
   <script defer src="./vendor/pdfmake-vfs-0.2.7.js"></script>
-  <script defer src="./vendor/xlsx-0.18.5.min.js"></script>
-  <script type="module" src="./src/main.js?v=pc2-update-31"></script>
+  <script defer src="./vendor/xlsx-0.20.3.min.js"></script>
+  <script type="module" src="./src/main.js?v=pc2-update-32"></script>
   <link rel="stylesheet" href="./mobile-shell.css?v=17">
 </head>
 <body>
@@ -35,7 +35,7 @@
       <header class="topbar">
         <button class="menu-toggle" id="menuToggle" type="button" aria-label="Otwórz menu" aria-expanded="false">☰</button>
         <span class="top-label">System zarządzania produkcją</span>
-        <label class="global-role-preview" hidden><span>Podgląd demo</span><select id="globalRolePreview" aria-label="Podgląd aplikacji jako rola"><option value="admin">Administrator demo</option><option value="owner">Właściciel demo</option><option value="operator">Operator demo</option></select></label>
+
         <div id="desktop-shell-tools" class="desktop-shell-tools">
           <details id="schedule-inbox" hidden><summary>Powiadomienia</summary><div class="inbox-panel"><div class="inbox-panel-heading">Powiadomienia</div><div class="inbox-list" data-inbox-list></div><div class="inbox-panel-actions"><button type="button" class="button" data-inbox-read>Oznacz przeczytane</button><button type="button" class="button danger" data-inbox-delete-read>Usuń przeczytane</button></div></div></details>
           <details id="push-settings" hidden><summary>Push</summary><div class="inbox-panel"><button type="button" class="button">Włącz powiadomienia push</button><p role="status"></p></div></details>

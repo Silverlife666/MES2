@@ -12,7 +12,9 @@ export function refreshFailed(root, section) {
     notice.setAttribute('role', 'status');
     root.prepend(notice);
   }
-  notice.textContent = section + ': nie udało się odświeżyć danych. Sprawdź połączenie. Kolejna próba nastąpi automatycznie.';
+  notice.textContent =
+    section +
+    ': nie udało się odświeżyć danych. Sprawdź połączenie. Kolejna próba nastąpi automatycznie.';
 }
 
 export function refreshRecovered(root) {
