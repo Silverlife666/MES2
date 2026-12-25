@@ -4,7 +4,7 @@
     "Web 2.0.39: dodano moduł Magazyn MES. Podgląd importu JSON/CSV działa; wspólny zapis i integracja z modułami są w budowie."
   ],
   "androidVersionCode": 25,
-  "windowsVersion": "2.0.37",
+  "windowsVersion": "2.0.39",
   "androidDownload": "",
   "windowsDownload": "",
   "pushPublicKey": "BBZ1NOJ91e3jhprnEr0gDW_mgOqt8s2fwSsZqjO0nh3hvIduoD2cj3mdPCNVGGKB1Fq3kVjI7KOHBKohCjcHvaw",
@@ -16,9 +16,9 @@
     "size": 2166528
   },
   "windowsPackage": {
-    "version": "2.0.37",
-    "path": "windows/2.0.37/Emburn-MES2-Desktop-Setup.exe",
-    "sha256": "9e61937fc37ee873cd117e28d1a9c47c934a5f9417e4906727f9f0e8883e3079",
-    "size": 2505728
+    "version": "2.0.39",
+    "path": "windows/2.0.39/Emburn-MES2-Desktop-Setup.exe",
+    "sha256": "526ab2704fe3e6dadfb7a37b04f3037db021b05cf54d17b90c02ba68aacc4f43",
+    "size": 2511360
   }
 }
