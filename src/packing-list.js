@@ -1,3 +1,5 @@
+import { warnOptional } from './error-feedback.js';
+import { refreshFailed, refreshRecovered } from './error-feedback.js';
 import {myRabenHeaders,myRabenRow} from './packing-exports.js?v=firmowe-20261223-18';
 import { sharedSession } from './shared-session.js?v=login-1';
 import { moduleHeading, bindModuleLogout } from './module-heading.js?v=firmowe-20261223-18';
@@ -17,7 +19,7 @@ export async function mountPackingList(root) {
   const can=k=>rights.has('packinglist.'+k);
   let state,doc,tab='doc',editItem=null,editPallet=null,flash='',pdfFont='helvetica',invoiceImport=null;
   let legacyAvailable=false;
-  try{const x=JSON.parse(localStorage.getItem('emburn-mes-2-demo-packing-list-v1')||'null');legacyAvailable=!!(x&&(x.current?.number||x.docs?.length||x.dict?.length))}catch{}
+  try{const x=JSON.parse(localStorage.getItem('emburn-mes-2-demo-packing-list-v1')||'null');legacyAvailable=!!(x&&(x.current?.number||x.docs?.length||x.dict?.length))}catch{warnOptional('packing-list: opcjonalna operacja nie powiodła się.');}
   let sharedVersion=null,draftVersion=null,sharedSeller=null,baselineShared='',baselineDraft='',timer=null,busy=false,pending=false,blocked=false;
   const sharedData=()=>({docs:state.docs,dict:state.dict,seller:sharedSeller,cap:state.cap});
   function hydrate(x){
@@ -137,7 +139,7 @@ export async function mountPackingList(root) {
   function download(name,blob) { const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000); }
   const filename=prefix=>`${prefix}_${cleanName(doc.number)}.pdf`;
   const pdfReady=()=>{if(!window.jspdf?.jsPDF){flash='Nie załadował się lokalny generator PDF.';render();return false}if(!doc.recipient||!doc.items.length){flash='Uzupełnij odbiorcę i dodaj przynajmniej jedną pozycję.';render();return false}return true};
-  async function makePdf(title,orientation='p') { const {jsPDF}=window.jspdf, pdf=new jsPDF({orientation,unit:'mm',format:'a4'});pdfFont='helvetica';try{const response=await fetch('./vendor/bobina-font.ttf');if(response.ok){const bytes=new Uint8Array(await response.arrayBuffer());let binary='';for(const byte of bytes)binary+=String.fromCharCode(byte);pdf.addFileToVFS('packing.ttf',btoa(binary));pdf.addFont('packing.ttf','Packing','normal');pdf.addFont('packing.ttf','Packing','bold');pdfFont='Packing';pdf.setFont(pdfFont)}}catch{}return pdf; }
+  async function makePdf(title,orientation='p') { const {jsPDF}=window.jspdf, pdf=new jsPDF({orientation,unit:'mm',format:'a4'});pdfFont='helvetica';try{const response=await fetch('./vendor/bobina-font.ttf');if(response.ok){const bytes=new Uint8Array(await response.arrayBuffer());let binary='';for(const byte of bytes)binary+=String.fromCharCode(byte);pdf.addFileToVFS('packing.ttf',btoa(binary));pdf.addFont('packing.ttf','Packing','normal');pdf.addFont('packing.ttf','Packing','bold');pdfFont='Packing';pdf.setFont(pdfFont)}}catch{warnOptional('packing-list: opcjonalna operacja nie powiodła się.');}return pdf; }
   function setPdfFont(pdf,size=9,bold=false,color=[28,49,77]) { pdf.setFont(pdfFont,bold?'bold':'normal');pdf.setFontSize(size);pdf.setTextColor(...color); }
   function pdfHeader(pdf,title) { const w=pdf.internal.pageSize.getWidth();pdf.setFillColor(20,59,101);pdf.rect(0,0,w,29,'F');setPdfFont(pdf,9,true,[225,237,251]);pdf.text(String(doc.sender||'EMBURN').toUpperCase(),13,9);setPdfFont(pdf,19,true,[255,255,255]);pdf.text(title,13,20);return 36; }
   function pdfFooter(pdf) { const pages=pdf.getNumberOfPages(),w=pdf.internal.pageSize.getWidth(),h=pdf.internal.pageSize.getHeight();for(let i=1;i<=pages;i++){pdf.setPage(i);pdf.setDrawColor(202,216,231);pdf.line(13,h-13,w-13,h-13);setPdfFont(pdf,7,false,[95,119,145]);pdf.text(`Packing List ${doc.number} · ${doc.recipient||''}`,13,h-8);pdf.text(`Strona ${i} / ${pages}`,w-13,h-8,{align:'right'});}}
@@ -185,6 +187,6 @@ export async function mountPackingList(root) {
     refreshing=true;
     try{const x=await client.request('rpc/mes2_packing_list_snapshot',{method:'POST',body:{}});
       if(current()&&!pending&&!busy&&!blocked&&!root.contains(document.activeElement)&&(x.shared_version!==sharedVersion||x.draft_version!==draftVersion)){hydrate(x);render()}
-    }catch{}finally{refreshing=false}
+    refreshRecovered(root);}catch{refreshFailed(root,'Packing List')}finally{refreshing=false}
   },30000);
 }

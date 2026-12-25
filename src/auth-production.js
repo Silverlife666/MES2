@@ -1,3 +1,4 @@
+import { warnOptional } from './error-feedback.js';
 // Adapter dla oddzielnego projektu testowego; używany tylko przez widok Bobiny — test online.
 // Klucz publiczny publishable/anon nie jest poświadczeniem użytkownika.
 export function createProductionAuth({url, publicKey, confirmedProduction, fetchImpl=fetch, storage=null}) {
@@ -6,8 +7,8 @@ export function createProductionAuth({url, publicKey, confirmedProduction, fetch
   if(typeof publicKey!=='string'||!/^sb_publishable_[A-Za-z0-9_-]+$/.test(publicKey))throw new Error('Wymagany jest klucz sb_publishable_ projektu testowego.');
   const base=parsed.origin;let accessToken=null,refreshToken=null,expiresAt=0,refreshing=null,accountEmail="";
   const storageKey='mes2-auth-'+parsed.hostname;
-  const clear=()=>{accessToken=null;refreshToken=null;expiresAt=0;accountEmail="";try{storage?.removeItem(storageKey)}catch{}};
-  const save=data=>{if(!data.access_token||!data.refresh_token)throw new Error('Nieprawidłowa odpowiedź sesji.');accessToken=data.access_token;refreshToken=data.refresh_token;accountEmail=data.user?.email||accountEmail;expiresAt=Date.now()+Number(data.expires_in||3600)*1000;try{storage?.setItem(storageKey,JSON.stringify({accessToken,refreshToken,expiresAt,accountEmail}))}catch{}};
+  const clear=()=>{accessToken=null;refreshToken=null;expiresAt=0;accountEmail="";try{storage?.removeItem(storageKey)}catch{warnOptional('auth-production: opcjonalna operacja nie powiodła się.');}};
+  const save=data=>{if(!data.access_token||!data.refresh_token)throw new Error('Nieprawidłowa odpowiedź sesji.');accessToken=data.access_token;refreshToken=data.refresh_token;accountEmail=data.user?.email||accountEmail;expiresAt=Date.now()+Number(data.expires_in||3600)*1000;try{storage?.setItem(storageKey,JSON.stringify({accessToken,refreshToken,expiresAt,accountEmail}))}catch{warnOptional('auth-production: opcjonalna operacja nie powiodła się.');}};
   const ensure=async()=>{if(accessToken&&expiresAt>Date.now()+60000)return;if(!refreshToken)throw new Error('Zaloguj się ponownie w panelu głównym.');if(!refreshing)refreshing=(async()=>{const r=await fetchImpl(base+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:publicKey,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:refreshToken})});if(!r.ok){clear();throw new Error('Sesja wygasła. Zaloguj się w panelu głównym.')}save(await r.json())})().finally(()=>{refreshing=null});await refreshing};
 
   return {
@@ -33,7 +34,7 @@ export function createProductionAuth({url, publicKey, confirmedProduction, fetch
       const params=new URLSearchParams();if(method==='GET'&&Number.isInteger(limit)&&limit>0&&limit<=1000)params.set('limit',String(limit));if(method==='GET'&&Number.isInteger(offset)&&offset>=0)params.set('offset',String(offset));if(params.size)params.set('order','id.asc');
       const minimal=method==='POST'&&['mes2_entries','mes2_shifts','mes2_stock','mes2_corrections'].includes(resource);
       const response=await fetchImpl(`${base}/rest/v1/${resource}${params.size?'?'+params:''}`,{method,headers:{apikey:publicKey,Authorization:`Bearer ${accessToken}`,'Content-Type':'application/json',Prefer:minimal?'return=minimal':'return=representation'},...(body?{body:JSON.stringify(body)}:{})});
-      if(!response.ok){let detail='';try{const error=await response.json();detail=error.message||error.error||''}catch{}throw new Error(response.status===401?'Sesja wygasła lub jest nieprawidłowa.':response.status===403?'Brak uprawnień do tej operacji.':detail||`Operacja nie powiodła się (${response.status}).`)}
+      if(!response.ok){let detail='';try{const error=await response.json();detail=error.message||error.error||''}catch{warnOptional('auth-production: opcjonalna operacja nie powiodła się.');}throw new Error(response.status===401?'Sesja wygasła lub jest nieprawidłowa.':response.status===403?'Brak uprawnień do tej operacji.':detail||`Operacja nie powiodła się (${response.status}).`)}
       if(response.status===204)return null;const payload=await response.text();return payload.trim()?JSON.parse(payload):null;
     },
     async checkAndroidUpdate() {
@@ -67,7 +68,7 @@ export function createProductionAuth({url, publicKey, confirmedProduction, fetch
         if(accessToken===token)expiresAt=0;
         await ensure();
       }
-      if(!response.ok){let detail='';try{const failure=await response.json();detail=failure.error||failure.message||''}catch{}throw new Error(detail||`Operacja konta nie powiodła się (${response.status}).`)}
+      if(!response.ok){let detail='';try{const failure=await response.json();detail=failure.error||failure.message||''}catch{warnOptional('auth-production: opcjonalna operacja nie powiodła się.');}throw new Error(detail||`Operacja konta nie powiodła się (${response.status}).`)}
       return response.json();
     },
     async sendPasswordReset(email) {

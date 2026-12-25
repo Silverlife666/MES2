@@ -1,3 +1,4 @@
+import { warnOptional } from './error-feedback.js';
 import { mountBobinaSettingsJson } from './bobina-settings-json.js';
 import { getDemoRole, setDemoRole } from './demo-role.js';
 import { mountStock, remnants } from './bobina-stock.js';
@@ -39,7 +40,7 @@ export function mountBobina(container) {
   let demoEmployee = '';
   let activeTab='entry';
   let calculator={price:5,width:10,gsm:34,length:20,wastePct:3,wage:35,people:2,hours:8,rolls:4000,core:.05,pack:.10,energy:40,overhead:10,margin:20};
-  try { calculator={...calculator,...JSON.parse(localStorage.getItem(KEY+'-calculator')||'{}')}; } catch {}
+  try { calculator={...calculator,...JSON.parse(localStorage.getItem(KEY+'-calculator')||'{}')}; } catch {warnOptional('bobina: opcjonalna operacja nie powiodła się.');}
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
     if (saved && Array.isArray(saved.orders) && Array.isArray(saved.entries)) state = saved;
@@ -110,11 +111,11 @@ export function mountBobina(container) {
     container.querySelector('#cost-form')?.addEventListener('submit', event => {
       event.preventDefault(); const f = new FormData(event.currentTarget); const v = Object.fromEntries([...f].map(([key, value]) => [key, Number(value)])); const out = container.querySelector('#cost-result');
       if (Object.values(v).some(n => !Number.isFinite(n) || n < 0) || v.wastePct >= 100 || v.margin >= 100 || v.rolls <= 0) { out.textContent = 'Podaj wartości nieujemne, liczbę rolek większą od zera oraz odpad i marżę poniżej 100%.'; return; }
-      try { localStorage.setItem(KEY+'-calculator',JSON.stringify(v)); } catch {}
+      try { localStorage.setItem(KEY+'-calculator',JSON.stringify(v)); } catch {warnOptional('bobina: opcjonalna operacja nie powiodła się.');}
       const kg = v.length * v.width / 100 * v.gsm / 1000, paper = kg * v.price / (1 - v.wastePct / 100), labor = v.wage * v.people * v.hours / v.rolls, other = v.core + v.pack + v.energy * v.hours / v.rolls, subtotal = paper + labor + other, overhead = subtotal * v.overhead / 100, cost = subtotal + overhead, price = cost / (1 - v.margin / 100);
       const money = n => `${n.toFixed(2).replace('.', ',')} zł`; out.innerHTML = `<p>Masa papieru: ${(kg * 1000).toFixed(1).replace('.', ',')} g · Papier: ${money(paper)} · Robocizna: ${money(labor)} · Tuleja, opakowanie i energia: ${money(other)} · Koszty ogólne: ${money(overhead)}</p><p><strong>Koszt rolki: ${money(cost)}</strong> · Cena przy zadanej marży: ${money(price)} · Zysk: ${money(price - cost)}</p>`;
     });
-    container.querySelector('#cost-form')?.addEventListener('input',event=>{const form=event.currentTarget;try{localStorage.setItem(KEY+'-calculator',JSON.stringify(Object.fromEntries([...new FormData(form)].map(([key,value])=>[key,Number(value)]))))}catch{}});
+    container.querySelector('#cost-form')?.addEventListener('input',event=>{const form=event.currentTarget;try{localStorage.setItem(KEY+'-calculator',JSON.stringify(Object.fromEntries([...new FormData(form)].map(([key,value])=>[key,Number(value)]))))}catch{warnOptional('bobina: opcjonalna operacja nie powiodła się.');}});
     container.querySelector('#cost-use-actual')?.addEventListener('click',()=>{if(!state.entries.length){container.querySelector('#cost-result').textContent='Brak lokalnych wpisów produkcyjnych do obliczeń.';return}const produced=state.entries.reduce((n,e)=>n+(Number(e.produced)||0),0),waste=state.entries.reduce((n,e)=>n+(Number(e.waste)||0),0),groups=new Set(state.entries.map(e=>JSON.stringify([e.date,e.shift,e.machine]))),form=container.querySelector('#cost-form');if(produced+waste)form.elements.wastePct.value=(waste/(produced+waste)*100).toFixed(1);if(groups.size)form.elements.rolls.value=Math.round(produced/groups.size);form.dispatchEvent(new Event('input',{bubbles:true}));container.querySelector('#cost-result').textContent=`Podstawiono średnią z ${groups.size} zmian: ${produced} szt. i ${waste} szt. odpadu.`});
     container.querySelector('#order-form')?.addEventListener('submit', event => {
       event.preventDefault(); if (!privileged()) return; const f = new FormData(event.currentTarget), name = String(f.get('name')).trim(), target = Number(f.get('target')),due=String(f.get('due')),capacity=Number(f.get('capacity')),length=Number(f.get('length'));

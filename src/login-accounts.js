@@ -1,3 +1,4 @@
+import { warnOptional } from './error-feedback.js';
 const key='mes2-login-emails';
 export function savedLoginAccounts(){
  try{const x=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(x)?x.filter(v=>typeof v==='string'&&v.includes('@')):[]}catch{return []}
@@ -10,7 +11,7 @@ export async function refreshLoginAccounts(client,email){
   else if(email)accounts.push(email);
  }catch{if(email)accounts.push(email)}
  accounts=[...new Set(accounts)].sort((a,b)=>a.localeCompare(b,'pl'));
- try{localStorage.setItem(key,JSON.stringify(accounts))}catch{}
+ try{localStorage.setItem(key,JSON.stringify(accounts))}catch{warnOptional('login-accounts: opcjonalna operacja nie powiodła się.');}
  window.dispatchEvent(new Event('mes2-login-accounts-updated'));
 }
 export function bindLoginAccounts(form){

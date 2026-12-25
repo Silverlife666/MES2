@@ -1,3 +1,4 @@
+import { warnOptional } from './error-feedback.js';
 import {sharedSession} from './shared-session.js?v=login-1';
 const CURRENT='2.0.33';
 export function installReleaseNotice(){
@@ -15,7 +16,7 @@ export function installReleaseNotice(){
       const windows=params.get('mesClient')==='windows'?params.get('shellVersion'):null;
       const versionParts=v=>String(v||'').split('.').map(Number);
       const newer=(a,b)=>{const x=versionParts(a),y=versionParts(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false};
-      if(android&&globalThis.MesUpdates&&sharedSession.member)void sharedSession.client.checkAndroidUpdate().catch(()=>{});
+      if(android&&globalThis.MesUpdates&&sharedSession.member)void sharedSession.client.checkAndroidUpdate().catch(()=>warnOptional('Nie udało się zakończyć pomocniczej operacji.'));
       const native=android&&Number(release.androidVersionCode)>Number(android[1])?'android':windows&&newer(release.windowsVersion,windows)?'windows':'';
       if(native&&!nativeShown&&!(android&&globalThis.MesUpdates)){
         nativeShown=true;
@@ -43,7 +44,7 @@ export function installReleaseNotice(){
       box.append(title,notes,later,update);document.body.append(box);
     }catch{/* Kolejna próba po odzyskaniu połączenia. */}finally{busy=false}
   }
-  if(!document.documentElement.classList.contains('desktop-host')&&'serviceWorker' in navigator)navigator.serviceWorker.register(new URL('sw.js',base),{scope:base.pathname}).catch(()=>{});
+  if(!document.documentElement.classList.contains('desktop-host')&&'serviceWorker' in navigator)navigator.serviceWorker.register(new URL('sw.js',base),{scope:base.pathname}).catch(()=>warnOptional('Nie udało się zakończyć pomocniczej operacji.'));
   addEventListener('mes2-session-started',check);
   addEventListener('online',check);document.addEventListener('visibilitychange',()=>{if(!document.hidden)void check()});
   setInterval(check,300000);void check();

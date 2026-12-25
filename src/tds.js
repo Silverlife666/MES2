@@ -1,3 +1,4 @@
+import { warnOptional } from './error-feedback.js';
 import { sharedSession } from './shared-session.js?v=login-1';
 import { moduleHeading, bindModuleLogout } from './module-heading.js?v=firmowe-20261223-18';
 import { openDocumentStore, documentRecoveryMarkup } from './shared-document-store.js?v=firmowe-20261223-18';
@@ -58,7 +59,7 @@ export async function mountTds(root){
   shared=store.snapshot.shared;
   state=readState({...store.snapshot.draft,dict:shared.dict});
   dictBaseline=JSON.stringify(state.dict);
-  try{legacyAvailable=!!localStorage.getItem(STORE)}catch{}
+  try{legacyAvailable=!!localStorage.getItem(STORE)}catch{warnOptional('tds: opcjonalna operacja nie powiodła się.');}
  }catch(error){if(current()){root.innerHTML=`${moduleHeading('TDS — Generator kart technicznych',null,'Karty techniczne','DOKUMENTY · KARTA TECHNICZNA')}<section class="panel" role="alert">${esc(error.message)} <button class="button" id="tds-retry">Ponów</button></section>`;bindModuleLogout(root);root.querySelector('#tds-retry').onclick=()=>mountTds(root)}return}
  const save=()=>store.save();
  const saveNow=()=>store.saveNow();

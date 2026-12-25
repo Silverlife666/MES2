@@ -1,3 +1,4 @@
+import { warnOptional } from './error-feedback.js';
 import { sharedSession } from './shared-session.js?v=login-1';
 import { moduleHeading, bindModuleLogout } from './module-heading.js?v=firmowe-20261223-18';
 import { openDocumentStore, documentRecoveryMarkup } from './shared-document-store.js?v=firmowe-20261223-18';
@@ -37,7 +38,7 @@ export async function mountZamowienia(root) {
     store=await openDocumentStore('zamowienia',root,current,()=>({draft:can('document.edit')?doc:null,shared:{docs:state.docs,dict:state.dict}}),()=>mountZamowienia(root));
     if(!current())return;
     const x=store.snapshot;state={current:normalize(x.draft),docs:x.shared.docs,dict:x.shared.dict};doc=state.current;
-    try{const old=JSON.parse(localStorage.getItem(KEY)||'null');legacyAvailable=!!(old?.current||old?.docs?.length)}catch{}
+    try{const old=JSON.parse(localStorage.getItem(KEY)||'null');legacyAvailable=!!(old?.current||old?.docs?.length)}catch{warnOptional('zamowienia: opcjonalna operacja nie powiodła się.');}
   }catch(error){if(current()){root.innerHTML=`${moduleHeading('Zamówienia do drukarni',null,'Dokumenty dla drukarni','DOKUMENTY · PRODUKCJA')}<section class="panel" role="alert">${esc(error.message)} <button class="button" id="orders-retry">Ponów</button></section>`;bindModuleLogout(root);root.querySelector('#orders-retry').onclick=()=>mountZamowienia(root)}return}
   const save=()=>{state.current=doc;store.save()};
   const p=()=>doc.positions[posIndex]||doc.positions[0];

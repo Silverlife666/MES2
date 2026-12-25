@@ -1,3 +1,4 @@
+import { warnOptional } from './error-feedback.js';
 import { sharedSession } from './shared-session.js?v=login-1';
 // Plan produkcji współdzielony w projekcie testowym Supabase.
 import { moduleHeading, bindModuleLogout } from './module-heading.js?v=firmowe-20261223-18';
@@ -20,7 +21,7 @@ export async function mountHarmonogram(root){
  root.innerHTML='<section class="panel">Pobieranie planu produkcji…</section>';
  const current=()=>root.isConnected&&root.dataset.scheduleMount===mountToken&&location.hash.includes('/modul/harmonogram');
  let legacy=null;
- try{const x=JSON.parse(localStorage.getItem('emburn-mes-2-demo-harmonogram-v1')||'null');if(Array.isArray(x?.assignments)&&Array.isArray(x?.employees)&&x.assignments.length)legacy=x}catch{}
+ try{const x=JSON.parse(localStorage.getItem('emburn-mes-2-demo-harmonogram-v1')||'null');if(Array.isArray(x?.assignments)&&Array.isArray(x?.employees)&&x.assignments.length)legacy=x}catch{warnOptional('harmonogram: opcjonalna operacja nie powiodła się.');}
  const can=key=>permissions.has(key);
  const edit=()=>can('harmonogram.plan.edit'),people=()=>can('harmonogram.people.manage'),pdf=()=>can('harmonogram.export.pdf');
  function applySnapshot(result){
@@ -81,7 +82,7 @@ export async function mountHarmonogram(root){
   const printedDays=days().filter(d=>scope!=='day'||d===selectedDay),list=state.assignments.filter(a=>printedDays.includes(a.date)&&(!orderFilter||`${a.order||''} ${a.task||''}`.toLowerCase().includes(orderFilter.toLowerCase())));
   if(!window.jspdf?.jsPDF){notice='Generator PDF nie jest dostępny.';render();return}
   const {jsPDF}=window.jspdf,pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});let font='helvetica';
-  try{const r=await fetch('./vendor/bobina-font.ttf');if(r.ok){const bytes=new Uint8Array(await r.arrayBuffer());let binary='';for(const b of bytes)binary+=String.fromCharCode(b);pdf.addFileToVFS('ScheduleFont.ttf',btoa(binary));pdf.addFont('ScheduleFont.ttf','Schedule','normal');pdf.addFont('ScheduleFont.ttf','Schedule','bold');font='Schedule'}}catch{}
+  try{const r=await fetch('./vendor/bobina-font.ttf');if(r.ok){const bytes=new Uint8Array(await r.arrayBuffer());let binary='';for(const b of bytes)binary+=String.fromCharCode(b);pdf.addFileToVFS('ScheduleFont.ttf',btoa(binary));pdf.addFont('ScheduleFont.ttf','Schedule','normal');pdf.addFont('ScheduleFont.ttf','Schedule','bold');font='Schedule'}}catch{warnOptional('harmonogram: opcjonalna operacja nie powiodła się.');}
   const pageW=297,left=17.6,right=17.6,total=pageW-left-right,dayW=41,shiftW=(total-dayW)/2,tableTop=68,footerY=200,title=scope==='day'?'HARMONOGRAM PRODUKCJI - DZIEN':'HARMONOGRAM PRODUKCJI - TYDZIEN';
   const setFont=(size,bold=false,color=[20,38,61])=>{pdf.setFont(font,bold?'bold':'normal');pdf.setFontSize(size);pdf.setTextColor(...color)};
   const pageHeader=()=>{pdf.setFillColor(18,59,105);pdf.rect(left,10,total,29,'F');setFont(8,true,[207,221,238]);pdf.text('KALKULATOR PRODUKCJI',left+6,17);setFont(18,true,[255,255,255]);pdf.text(title,left+6,27);setFont(10,true,[255,255,255]);pdf.text('HARMONOGRAM',pageW-right-44,22);pdf.setFillColor(240,245,250);pdf.rect(left,43,total,17,'F');setFont(7,true,[97,115,137]);pdf.text('OKRES',left+5,49);setFont(10,true);const period=scope==='day'?dateLabel(selectedDay):`${dateLabel(printedDays[0])} - ${dateLabel(printedDays.at(-1))}`;pdf.text(period,left+5,56);return tableTop};

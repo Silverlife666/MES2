@@ -1,3 +1,4 @@
+import { warnOptional } from './error-feedback.js';
 import { sharedSession } from './shared-session.js?v=login-1';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const names={admin:'Administrator',owner:'Właściciel',operator:'Operator'};
@@ -17,7 +18,7 @@ export async function mountModulePermissions(root,moduleKey,moduleName){
    <button class="button">Zapisz uprawnienia</button></form>`:'<p>Brak kont.</p>';
   root.innerHTML=`<section class="panel online-panel"><div class="online-section-head"><div><span class="online-kicker">KONFIGURACJA</span><h2>Uprawnienia · ${esc(moduleName)}</h2></div><p>Wspólne ustawienia z Administracją.</p></div><p>Wybierz konto według adresu e-mail. Zmiany roli i statusu obowiązują w całym MES.</p><ul>${accountList||'<li>Brak kont.</li>'}</ul>${accountForm}<p class="panel-note">Szczegółowe prawa ról i kont ustawisz w Administracji.</p><p data-permission-status role="status">${esc(message)}</p><p><a href="#/administracja">Otwórz Administrację</a></p></section>`;
   const status=root.querySelector('[data-permission-status]');
-  const save=async(name,body)=>{try{await api.request('rpc/'+name,{method:'POST',body});await sharedSession.verify(sharedSession.member?.email).catch(()=>{});await render('Zapisano uprawnienia we wspólnej Administracji.')}catch(e){status.textContent=e.message;status.setAttribute('role','alert');try{await render('Nie zapisano zmiany: '+e.message)}catch{}}};
+  const save=async(name,body)=>{try{await api.request('rpc/'+name,{method:'POST',body});let message='Zapisano uprawnienia we wspólnej Administracji.';try{await sharedSession.verify(sharedSession.member?.email)}catch{message+=' Nie udało się odświeżyć sesji. Zaloguj się ponownie.'}await render(message)}catch(e){status.textContent=e.message;status.setAttribute('role','alert');try{await render('Nie zapisano zmiany: '+e.message)}catch{warnOptional('module-permissions: opcjonalna operacja nie powiodła się.');}}};
   const accountFormElement=root.querySelector('[data-account-form]');
   if(accountFormElement){
    const sync=()=>{const u=accounts.find(a=>a.user_id===accountFormElement.elements.user.value);if(u){accountFormElement.elements.role.value=u.role;accountFormElement.elements.active.value=String(u.active)}};

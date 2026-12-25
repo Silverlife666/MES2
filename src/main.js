@@ -144,7 +144,7 @@ rolePreview.addEventListener('change',()=>{setDemoRole(rolePreview.value);render
 window.addEventListener('mes2-demo-role-changed',event=>{if(rolePreview&&event.detail?.role)rolePreview.value=event.detail.role;const route=location.hash.replace(/^#\/?/,'').replace(/\/$/,'');renderNav(route)});
 window.addEventListener('hashchange', render);
 window.addEventListener('mes2-session-ended',()=>{setDemoRole('operator');location.hash='#/';render()});
-document.querySelector('#session-logout').onclick=()=>sharedSession.signOut().catch(()=>{});
+document.querySelector('#session-logout').onclick=()=>sharedSession.signOut().catch(()=>alert('Sesja lokalna została zakończona, ale serwer nie potwierdził wylogowania.'));
 content.innerHTML='<section class="panel">Sprawdzam sesję…</section>';
 sharedSession.initialize().then(m=>{if(m)setDemoRole(m.role);render()});
 

@@ -1,3 +1,4 @@
+import { warnOptional } from './error-feedback.js';
 import { sharedSession } from './shared-session.js?v=login-1';
 import { createPpwrStore } from './ppwr-store.js?v=firmowe-20261223-18';
 const scriptFiles = [
@@ -110,7 +111,7 @@ export async function mountPpwr(content) {
     window.PPWRRemountPackingListButton?.();
     window.PPWREnsureCollapseBar?.();
     let legacy=null;
-    try{legacy=JSON.parse(localStorage.getItem('module-10-ppwr-v2-local')||'null')}catch{}
+    try{legacy=JSON.parse(localStorage.getItem('module-10-ppwr-v2-local')||'null')}catch{warnOptional('ppwr: opcjonalna operacja nie powiodła się.');}
     if(legacy&&store.canEdit){
       const button=document.createElement('button');button.type='button';button.textContent='Przenieś dane lokalne PPWR';
       button.onclick=()=>{if(!confirm('Wczytać lokalny dokument i scalić archiwum z bazą? Bieżący dokument zostanie zastąpiony.'))return;
