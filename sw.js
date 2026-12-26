@@ -1,5 +1,5 @@
-const IMPORT_VERSION = 'mes2-42';
-const CACHE = 'emburn-mes-shell-mes2-42';
+const IMPORT_VERSION = 'mes2-43';
+const CACHE = 'emburn-mes-shell-mes2-43';
 const BASE = new URL('./', self.location.href);
 const SHELL = [
   './',

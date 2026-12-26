@@ -1,10 +1,10 @@
 {
-  "version": "2.0.41",
+  "version": "2.0.42",
   "notes": [
-    "Web 2.0.41: statusy Inwentaryzacja i Resztka po zamknięciu zlecenia dla wpisów Bobiny."
+    "Web 2.0.42: Inwentaryzacja nie blokuje zamknięcia zlecenia, a komunikat wymienia bobiny wymagające decyzji."
   ],
   "androidVersionCode": 25,
-  "windowsVersion": "2.0.41",
+  "windowsVersion": "2.0.42",
   "androidDownload": "",
   "windowsDownload": "",
   "pushPublicKey": "BBZ1NOJ91e3jhprnEr0gDW_mgOqt8s2fwSsZqjO0nh3hvIduoD2cj3mdPCNVGGKB1Fq3kVjI7KOHBKohCjcHvaw",
@@ -16,9 +16,9 @@
     "size": 2166528
   },
   "windowsPackage": {
-    "version": "2.0.41",
-    "path": "windows/2.0.41/Emburn-MES2-Desktop-Setup.exe",
-    "sha256": "6d993870ab839d4553674793f1b7e75ac3ead4465c6babcc709cfeb6c580c9fb",
+    "version": "2.0.42",
+    "path": "windows/2.0.42/Emburn-MES2-Desktop-Setup.exe",
+    "sha256": "55341988eddc6d4dcb460768f5c27c649642b0e10a579052301ec7fc8c5f8111",
     "size": 2514432
   }
 }
