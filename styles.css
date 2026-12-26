@@ -463,3 +463,4 @@
 .channel-status-table .status { display: inline-block; margin: 0; padding: 4px 8px; border-radius: 999px; background: #fff3d8; color: #795615; font-weight: 700; }
 .channel-status-table .status.on { background: #e8f5ee; color: #176343; }
 .channel-status-panel .panel-note { margin-bottom: 0; }
+.online-top #online-status { white-space: pre-line; }
