@@ -1,10 +1,10 @@
 {
-  "version": "2.0.40",
+  "version": "2.0.41",
   "notes": [
-    "Web 2.0.40: panel statusu wersji kanałów oraz rozszerzenia widoku Hala."
+    "Web 2.0.41: statusy Inwentaryzacja i Resztka po zamknięciu zlecenia dla wpisów Bobiny."
   ],
   "androidVersionCode": 25,
-  "windowsVersion": "2.0.40",
+  "windowsVersion": "2.0.41",
   "androidDownload": "",
   "windowsDownload": "",
   "pushPublicKey": "BBZ1NOJ91e3jhprnEr0gDW_mgOqt8s2fwSsZqjO0nh3hvIduoD2cj3mdPCNVGGKB1Fq3kVjI7KOHBKohCjcHvaw",
@@ -16,9 +16,9 @@
     "size": 2166528
   },
   "windowsPackage": {
-    "version": "2.0.40",
-    "path": "windows/2.0.40/Emburn-MES2-Desktop-Setup.exe",
-    "sha256": "b73facb562c53f5de4d53a25b195a5a2a08f308ee9baad459c9042e35860e4ab",
-    "size": 2513920
+    "version": "2.0.41",
+    "path": "windows/2.0.41/Emburn-MES2-Desktop-Setup.exe",
+    "sha256": "6d993870ab839d4553674793f1b7e75ac3ead4465c6babcc709cfeb6c580c9fb",
+    "size": 2514432
   }
 }

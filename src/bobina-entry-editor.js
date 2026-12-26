@@ -5,7 +5,7 @@ const esc = (v) =>
   );
 export function mountBobinaEntryEditor(
   root,
-  { entries, orders, employeeNames, config, client, refresh },
+  { entries, orders, employeeNames, config, client, refresh, canSetStatus = false },
 ) {
   const panel = root.querySelector('#bobina-entry-editor');
   if (!panel) return;
@@ -46,6 +46,7 @@ export function mountBobinaEntryEditor(
    <label>Przestój [min]<input name="downtime_minutes" type="number" min="0" max="1440" step="1" value="${esc(row.downtime_minutes || 0)}" required></label>
    <label>Przyczyna przestoju<select name="down_reason">${reasons(config.downReasons, row.down_reason)}</select></label>
    <label>Bobina zakończona?<select name="done"><option value="false" ${!row.done ? 'selected' : ''}>NIE</option><option value="true" ${row.done ? 'selected' : ''}>TAK</option></select></label>
+   ${canSetStatus ? `<label class="bobina-edit-wide">Status wpisu<select name="record_status"><option value="production" ${!row.record_status || row.record_status === 'production' ? 'selected' : ''}>Zwykły wpis · status z historii bobiny</option><option value="inventory" ${row.record_status === 'inventory' ? 'selected' : ''}>Inwentaryzacja</option><option value="order_remnant" ${row.record_status === 'order_remnant' ? 'selected' : ''}>Resztka po zamknięciu zlecenia</option></select></label><p class="panel-note bobina-edit-wide">Inwentaryzacja oznacza ręczne uzgodnienie stanu. Resztka pozwala zamknąć zlecenie bez kończenia bobiny.</p>` : ''}
    <label>Reszta bobiny [m]<input name="remaining" readonly></label>
    <label class="bobina-edit-wide">Uwagi<textarea name="notes" maxlength="1000">${esc(row.notes)}</textarea></label>
    <label class="bobina-edit-wide">Powód korekty<input name="reason" maxlength="500" required></label>
@@ -72,6 +73,17 @@ export function mountBobinaEntryEditor(
     };
     form.addEventListener('input', recalc);
     form.addEventListener('change', recalc);
+    if (canSetStatus && field('record_status')) {
+      const recordedProduced = String(row.produced ?? '');
+      field('produced').addEventListener('change', () => {
+        if (
+          String(field('produced').value) !== recordedProduced &&
+          field('record_status').value === 'production'
+        ) {
+          field('record_status').value = 'inventory';
+        }
+      });
+    }
     recalc();
     form.querySelector('[data-cancel-entry]').onclick = () => {
       panel.hidden = true;
@@ -85,6 +97,7 @@ export function mountBobinaEntryEditor(
       delete data.estimated;
       delete data.remaining;
       data.done = data.done === 'true';
+      if (!canSetStatus) delete data.record_status;
       if (!data.done) data.waste = 0;
       const submit = form.querySelector('[type=submit]');
       submit.disabled = true;

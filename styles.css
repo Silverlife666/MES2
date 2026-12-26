@@ -325,6 +325,8 @@
 
 .history-status.resumed{background:#e2e8ff;color:#344a99}
 .history-status.open{background:#ffedc7;color:#854b00}
+.history-status.inventory{background:#eee5ff;color:#6841a5}
+.history-status.order_remnant{background:#ffe5d4;color:#9a4c18}
 .production-wide .online-panel,.production-wide .packing-content,.production-wide .glue-content{min-width:0;width:100%}
 .production-wide .bobina-entry-card{margin:16px 0 24px}
 @media(max-width:760px){
