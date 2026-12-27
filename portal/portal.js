@@ -51,7 +51,7 @@ function showLogin() {
 }
 async function renderPortal() {
   try {
-    const [documents, projects] = await Promise.all([api('rpc/mes2_client_portal_documents'), api('rpc/mes2_client_portal_projects')]);
+    const [documents, projects] = await Promise.all([api('rpc/mes2_test_client_portal_documents'), api('rpc/mes2_test_client_portal_projects')]);
     logout.hidden = false;
     app.innerHTML = `<div class="card"><p class="kicker">EMBURN · STREFA KLIENTA</p><h1>Dokumenty i projekty</h1><p>Widzisz dokumenty udostępnione Twojej firmie. Pobrania są tworzone na krótki czas.</p></div><div class="grid"><section class="card"><h2>Udostępnione dokumenty</h2><div>${(documents || []).map((d) => `<article class="item"><strong>${escapeHtml(d.title)}</strong><small>${escapeHtml(d.category)} · ${escapeHtml(date(d.created_at))}</small><div class="actions"><button class="secondary" data-download="${escapeHtml(d.storage_path)}">Pobierz</button></div></article>`).join('') || '<p class="empty">Nie udostępniono jeszcze dokumentów.</p>'}</div></section><section class="card"><h2>Prześlij projekt</h2><p>Możesz wysłać plik do sprawdzenia. Status zobaczysz poniżej.</p><form id="project-form"><label>Nazwa projektu<input name="title" required maxlength="200"></label><label>Opis / uwagi<textarea name="notes" maxlength="4000"></textarea></label><label>Plik projektu<input name="file" type="file" required></label><button>Wyślij projekt</button></form></section></div><section class="card" style="margin-top:16px"><h2>Moje projekty</h2>${(projects || []).map((p) => `<article class="item"><strong>${escapeHtml(p.title)} · ${escapeHtml(p.status)}</strong><small>${escapeHtml(date(p.created_at))}</small><p>${escapeHtml(p.notes)}</p>${p.admin_note ? `<p><b>Odpowiedź Emburn:</b> ${escapeHtml(p.admin_note)}</p>` : ''}<div class="actions"><button class="secondary" data-project-download="${escapeHtml(p.storage_path)}">Pobierz mój plik</button></div></article>`).join('') || '<p class="empty">Nie wysłano jeszcze projektów.</p>'}</section>`;
     app.querySelectorAll('[data-download],[data-project-download]').forEach((button) => button.onclick = async () => {
@@ -64,7 +64,7 @@ async function renderPortal() {
       try {
         const path = `projects/${session.user.id}/${crypto.randomUUID()}-${file.name.replace(/[^\p{L}\p{N}._-]+/gu, '_').slice(-100) || 'projekt'}`;
         await storage(path, { file });
-        await api('rpc/mes2_client_portal_submit_project', { body: { p_title: f.get('title'), p_notes: f.get('notes'), p_storage_path: path } });
+        await api('rpc/mes2_test_client_portal_submit_project', { body: { p_title: f.get('title'), p_notes: f.get('notes'), p_storage_path: path } });
         await renderPortal();
       } catch (error) { alert(error.message); } finally { if (button.isConnected) button.disabled = false; }
     };

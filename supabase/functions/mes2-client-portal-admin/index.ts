@@ -23,7 +23,7 @@ Deno.serve(async (request) => {
     const token = authorization.slice('Bearer '.length).trim();
     const { data: { user }, error: userError } = await caller.auth.getUser(token);
     if (userError || !user) return json({ error: 'Sesja wygasła lub jest nieprawidłowa.' }, 401);
-    const { data: perms, error: permsError } = await caller.rpc('mes2_my_permissions');
+    const { data: perms, error: permsError } = await caller.rpc('mes2_test_my_permissions');
     if (permsError || !Array.isArray(perms) || !perms.includes('module.client-portal.access') || !perms.includes('client-portal.manage'))
       return json({ error: 'Brak uprawnień do zarządzania portalem.' }, 403);
     const body = await request.json();
@@ -32,7 +32,7 @@ Deno.serve(async (request) => {
     const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data, error } = await admin.auth.admin.inviteUserByEmail(body.email.trim(), { data: { portal_invited_by: user.id } });
     if (error || !data.user) return json({ error: error?.message || 'Nie udało się wysłać zaproszenia.' }, 400);
-    const { error: registrationError } = await admin.rpc('mes2_client_portal_register_client', {
+    const { error: registrationError } = await admin.rpc('mes2_test_client_portal_register_client', {
       p_user: data.user.id, p_company: body.company.trim(), p_contact: body.contact,
     });
     if (registrationError) {

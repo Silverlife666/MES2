@@ -23,14 +23,14 @@ Wersja testowa wskazuje projekt `tjzbworbytwxmrkbhoee`. Nie używa danych firmow
 - `backend/test-migrations/066-rollback-client-portal-v1.sql` — cofnięcie; przerywa działanie, jeśli portal ma choć jedną firmę, konto, publikację, projekt lub plik.
 - `supabase/functions/mes2-client-portal-admin/index.ts` — serwerowe zaproszenie kont; klucz `service_role` nie trafia do przeglądarki.
 - `src/client-portal-admin.js` i wpis w `src/modules.js` — panel administracyjny w MES.
-- `portal/` — osobna strona klienta z testowym adresem i kluczem publicznym.
+- `portal/` — osobna strona klienta i tymczasowy panel administratora testowego z testowym adresem i kluczem publicznym.
 
 ## Kolejność wdrożenia testowego
 
-1. W projekcie testowym przygotować kopię bazy lub potwierdzić, że można dodać obiekty portalu. Sprawdzić, czy istnieje schemat `mes2` oraz tabele członków i uprawnień wymagane przez MES 2.0.
-2. Ustawić sesyjnie `app.mes2_test_target='tjzbworbytwxmrkbhoee'` i `app.mes2_test_approved='yes'`, a potem uruchomić migrację `066-client-portal-v1.sql` w testowym SQL Editor. Migracja tworzy nowe tabele i funkcje, dodaje prawa właściciela/administratora i prywatny bucket. Nie usuwa ani nie zmienia istniejących danych produkcyjnych.
+1. Projekt testowy korzysta ze schematu `mes2_test`; migracja ma nazwy RPC z prefiksem `mes2_test_`.
+2. Migracja `066-client-portal-v1.sql` została zastosowana w projekcie `tjzbworbytwxmrkbhoee`. Tworzy nowe tabele i funkcje, dodaje prawa właściciela/administratora i prywatny bucket. Nie zmienia danych produkcyjnych.
 3. Wdrożyć Edge Function do projektu testowego z sekretem `MES2_EXPECTED_PROJECT_REF=tjzbworbytwxmrkbhoee`. Supabase dostarcza pozostałe standardowe sekrety funkcji. Funkcja wymaga aktywnej sesji MES i praw `module.client-portal.access` oraz `client-portal.manage`.
-4. Zalogować się na stronie portalu zaproszonym kontem klienta i sprawdzić, że bez sesji lista dokumentów i plików nie jest zwracana.
+4. Panel administratora testowego znajduje się pod `portal/admin.html`; zalogować się kontem MES z uprawnieniami do zarządzania portalem. Zalogować klienta na stronie portalu i sprawdzić, że bez sesji lista dokumentów i plików nie jest zwracana.
 5. Utworzyć dokument jako szkic, opublikować go dla firmy A, sprawdzić pobranie z konta A i odmowę dostępu kontu firmy B. Wstrzymać publikację i powtórzyć próbę.
 6. Wysłać projekt jako klient, zmienić status i odpowiedź w MES, sprawdzić, że widzi je wyłącznie właściwa firma.
 
