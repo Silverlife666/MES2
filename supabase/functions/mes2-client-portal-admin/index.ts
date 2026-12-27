@@ -30,7 +30,10 @@ Deno.serve(async (request) => {
     if (body?.action !== 'invite' || typeof body.email !== 'string' || !/^\S+@\S+\.\S+$/.test(body.email.trim()) || typeof body.company !== 'string' || body.company.trim().length < 2 || body.company.trim().length > 180 || typeof body.contact !== 'string' || body.contact.length > 180)
       return json({ error: 'Podaj poprawny e-mail, firmę i nazwę kontaktu.' }, 400);
     const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { data, error } = await admin.auth.admin.inviteUserByEmail(body.email.trim(), { data: { portal_invited_by: user.id } });
+    const { data, error } = await admin.auth.admin.inviteUserByEmail(body.email.trim(), {
+      data: { portal_invited_by: user.id },
+      redirectTo: 'https://silverlife666.github.io/MES2/portal/',
+    });
     if (error || !data.user) return json({ error: error?.message || 'Nie udało się wysłać zaproszenia.' }, 400);
     const { error: registrationError } = await admin.rpc('mes2_test_client_portal_register_client', {
       p_user: data.user.id, p_company: body.company.trim(), p_contact: body.contact,

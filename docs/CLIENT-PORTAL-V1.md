@@ -29,10 +29,11 @@ Wersja testowa wskazuje projekt `tjzbworbytwxmrkbhoee`. Nie używa danych firmow
 
 1. Projekt testowy korzysta ze schematu `mes2_test`; migracja ma nazwy RPC z prefiksem `mes2_test_`.
 2. Migracja `066-client-portal-v1.sql` została zastosowana w projekcie `tjzbworbytwxmrkbhoee`. Tworzy nowe tabele i funkcje, dodaje prawa właściciela/administratora i prywatny bucket. Nie zmienia danych produkcyjnych.
-3. Wdrożyć Edge Function do projektu testowego z sekretem `MES2_EXPECTED_PROJECT_REF=tjzbworbytwxmrkbhoee`. Supabase dostarcza pozostałe standardowe sekrety funkcji. Funkcja wymaga aktywnej sesji MES i praw `module.client-portal.access` oraz `client-portal.manage`.
-4. Panel administratora testowego znajduje się pod `portal/admin.html`; zalogować się kontem MES z uprawnieniami do zarządzania portalem. Zalogować klienta na stronie portalu i sprawdzić, że bez sesji lista dokumentów i plików nie jest zwracana.
-5. Utworzyć dokument jako szkic, opublikować go dla firmy A, sprawdzić pobranie z konta A i odmowę dostępu kontu firmy B. Wstrzymać publikację i powtórzyć próbę.
-6. Wysłać projekt jako klient, zmienić status i odpowiedź w MES, sprawdzić, że widzi je wyłącznie właściwa firma.
+3. W Authentication → URL Configuration projektu testowego dodać do dozwolonych adresów dokładnie `https://silverlife666.github.io/MES2/portal/`. Zaproszenia i linki do ustawienia hasła muszą wracać pod ten adres, a nie do lokalnego `localhost:3000`.
+4. Wdrożyć Edge Function do projektu testowego z sekretem `MES2_EXPECTED_PROJECT_REF=tjzbworbytwxmrkbhoee`. Supabase dostarcza pozostałe standardowe sekrety funkcji. Funkcja wymaga aktywnej sesji MES i praw `module.client-portal.access` oraz `client-portal.manage`.
+5. Panel administratora testowego znajduje się pod `portal/admin.html`; zalogować się kontem MES z uprawnieniami do zarządzania portalem. Zalogować klienta na stronie portalu i sprawdzić, że bez sesji lista dokumentów i plików nie jest zwracana.
+6. Utworzyć dokument jako szkic, opublikować go dla firmy A, sprawdzić pobranie z konta A i odmowę dostępu kontu firmy B. Wstrzymać publikację i powtórzyć próbę.
+7. Wysłać projekt jako klient, zmienić status i odpowiedź w MES, sprawdzić, że widzi je wyłącznie właściwa firma.
 
 ## Zasady bezpieczeństwa i cofnięcie
 

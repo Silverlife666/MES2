@@ -37,8 +37,8 @@ async function storage(path, { file, signed = false } = {}) {
   return signed ? (await response.json()).signedURL : null;
 }
 function signOut() { session = null; sessionStorage.removeItem(key); logout.hidden = true; showLogin(); }
-function showLogin() {
-  app.innerHTML = `<div class="card"><p class="kicker">DOSTĘP DO DOKUMENTÓW FIRMOWYCH</p><h1>Zaloguj się</h1><p>Dokumenty są dostępne po zalogowaniu na konto przypisane do Twojej firmy.</p><form id="login"><label>E-mail<input name="email" type="email" required autocomplete="username"></label><label>Hasło<input name="password" type="password" required autocomplete="current-password"></label><button>Zaloguj się</button></form><p id="status" role="status"></p></div>`;
+function showLogin(message = '') {
+  app.innerHTML = `<div class="card"><p class="kicker">DOSTĘP DO DOKUMENTÓW FIRMOWYCH</p><h1>Zaloguj się</h1><p>Dokumenty są dostępne po zalogowaniu na konto przypisane do Twojej firmy.</p><form id="login"><label>E-mail<input name="email" type="email" required autocomplete="username"></label><label>Hasło<input name="password" type="password" required autocomplete="current-password"></label><button>Zaloguj się</button></form><form id="recover" style="margin-top:12px"><label>Nie pamiętasz hasła? Podaj e-mail, a wyślemy link do jego ustawienia.<input name="email" type="email" required autocomplete="email"></label><button class="secondary">Wyślij link do ustawienia hasła</button></form><p id="status" role="status">${escapeHtml(message)}</p></div>`;
   app.querySelector('#login').onsubmit = async (event) => {
     event.preventDefault(); const f = new FormData(event.currentTarget); const button = event.currentTarget.querySelector('button'); button.disabled = true;
     try {
@@ -46,6 +46,31 @@ function showLogin() {
       if (!response.ok) throw new Error('Nie udało się zalogować. Sprawdź e-mail i hasło.');
       save(await response.json()); await renderPortal();
     } catch (error) { const message = app.querySelector('#status'); if (message) message.textContent = error.message; }
+    finally { if (button.isConnected) button.disabled = false; }
+  };
+  app.querySelector('#recover').onsubmit = async (event) => {
+    event.preventDefault(); const f = new FormData(event.currentTarget); const button = event.currentTarget.querySelector('button'); button.disabled = true;
+    try {
+      const redirectTo = `${location.origin}${location.pathname}`;
+      const response = await fetch(`${base}/auth/v1/recover?redirect_to=${encodeURIComponent(redirectTo)}`, { method: 'POST', headers: { apikey: portalProject.publicKey, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: f.get('email') }) });
+      if (!response.ok) throw new Error('Nie udało się wysłać wiadomości. Sprawdź adres i spróbuj ponownie.');
+      app.querySelector('#status').textContent = 'Jeśli konto istnieje, wysłaliśmy link do ustawienia hasła.';
+    } catch (error) { app.querySelector('#status').textContent = error.message; }
+    finally { button.disabled = false; }
+  };
+}
+function showPasswordSetup() {
+  app.innerHTML = `<div class="card"><p class="kicker">EMBURN · STREFA KLIENTA</p><h1>Ustaw hasło</h1><p>Utwórz hasło do swojego konta klienta.</p><form id="set-password"><label>Nowe hasło<input name="password" type="password" minlength="8" required autocomplete="new-password"></label><label>Powtórz hasło<input name="repeat" type="password" minlength="8" required autocomplete="new-password"></label><button>Zapisz hasło</button></form><p id="status" role="status"></p></div>`;
+  app.querySelector('#set-password').onsubmit = async (event) => {
+    event.preventDefault(); const form = event.currentTarget; const f = new FormData(form); const button = form.querySelector('button');
+    if (f.get('password') !== f.get('repeat')) { app.querySelector('#status').textContent = 'Hasła nie są takie same.'; return; }
+    button.disabled = true;
+    try {
+      const response = await fetch(`${base}/auth/v1/user`, { method: 'PUT', headers: { apikey: portalProject.publicKey, Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ password: f.get('password') }) });
+      if (!response.ok) throw new Error('Link wygasł lub został już użyty. Wyślij nowy link z ekranu logowania.');
+      const user = await response.json(); save({ ...session, expires_in: Math.max(0, Math.floor((session.expires_at - Date.now()) / 1000)), user });
+      await renderPortal();
+    } catch (error) { app.querySelector('#status').textContent = error.message; }
     finally { if (button.isConnected) button.disabled = false; }
   };
 }
@@ -75,5 +100,18 @@ async function renderPortal() {
   }
 }
 logout.onclick = signOut;
-showLogin();
-if (sessionStorage.getItem(key)) void renderPortal();
+const authParams = new URLSearchParams(location.hash.slice(1));
+if (authParams.has('access_token') && authParams.has('refresh_token')) {
+  save({ access_token: authParams.get('access_token'), refresh_token: authParams.get('refresh_token'), expires_in: authParams.get('expires_in') || 3600, user: {} });
+  history.replaceState(null, '', `${location.pathname}${location.search}`);
+  showPasswordSetup();
+} else if (authParams.has('error')) {
+  const reason = authParams.get('error_code') === 'otp_expired'
+    ? 'Link zaproszenia wygasł lub został już użyty. Podaj e-mail niżej, aby wysłać link do ustawienia hasła.'
+    : 'Nie udało się potwierdzić linku. Spróbuj wysłać nowy link do ustawienia hasła.';
+  history.replaceState(null, '', `${location.pathname}${location.search}`);
+  showLogin(reason);
+} else {
+  showLogin();
+  if (sessionStorage.getItem(key)) void renderPortal();
+}
