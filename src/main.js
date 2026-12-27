@@ -24,6 +24,7 @@ import { mountTds } from './tds.js?v=mes2-43';
 import { mountPpwr } from './ppwr.js?v=mes2-43';
 import { mountHala } from './hala.js?v=mes2-43';
 import { displayEmployeeName } from './member-label.js?v=mes2-43';
+import { mountClientPortalAdmin } from './client-portal-admin.js?v=mes2-43';
 
 const content = document.querySelector('#content');
 installChannelVersion();
@@ -114,6 +115,10 @@ function renderModule(module) {
   }
   if (module.id === 'ppwr') {
     mountPpwr(content);
+    return;
+  }
+  if (module.id === 'client-portal') {
+    mountClientPortalAdmin(content);
     return;
   }
   if (module.id === 'hala') {

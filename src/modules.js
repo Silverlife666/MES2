@@ -91,6 +91,13 @@ export const modules = [
     icon: '▱',
   },
   {
+    id: 'client-portal',
+    name: 'Panel Klienta',
+    description: 'Publikacja dokumentów i dostęp klientów',
+    group: 'Zarządzanie',
+    icon: '▣',
+  },
+  {
     id: 'e-order',
     name: 'E-Order',
     description: 'Elektroniczne potwierdzenia zamówień',
