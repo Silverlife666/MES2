@@ -8,6 +8,11 @@ let session = null;
 const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const date = (value) => new Date(value).toLocaleString('pl-PL');
 const base = portalProject.url;
+function signedStorageUrl(value) {
+  if (/^https?:\/\//i.test(value)) return value;
+  const path = value.startsWith('/storage/v1/') ? value : `/storage/v1${value.startsWith('/') ? '' : '/'}${value}`;
+  return base + path;
+}
 
 function save(data) {
   session = { access_token: data.access_token, refresh_token: data.refresh_token, expires_at: Date.now() + Number(data.expires_in || 3600) * 1000, user: data.user };
@@ -81,7 +86,7 @@ async function renderPortal() {
     app.innerHTML = `<div class="card"><p class="kicker">EMBURN · STREFA KLIENTA</p><h1>Dokumenty i projekty</h1><p>Widzisz dokumenty udostępnione Twojej firmie. Pobrania są tworzone na krótki czas.</p></div><div class="grid"><section class="card"><h2>Udostępnione dokumenty</h2><div>${(documents || []).map((d) => `<article class="item"><strong>${escapeHtml(d.title)}</strong><small>${escapeHtml(d.category)} · ${escapeHtml(date(d.created_at))}</small><div class="actions"><button class="secondary" data-download="${escapeHtml(d.storage_path)}">Pobierz</button></div></article>`).join('') || '<p class="empty">Nie udostępniono jeszcze dokumentów.</p>'}</div></section><section class="card"><h2>Prześlij projekt</h2><p>Możesz wysłać plik do sprawdzenia. Status zobaczysz poniżej.</p><form id="project-form"><label>Nazwa projektu<input name="title" required maxlength="200"></label><label>Opis / uwagi<textarea name="notes" maxlength="4000"></textarea></label><label>Plik projektu<input name="file" type="file" required></label><button>Wyślij projekt</button></form></section></div><section class="card" style="margin-top:16px"><h2>Moje projekty</h2>${(projects || []).map((p) => `<article class="item"><strong>${escapeHtml(p.title)} · ${escapeHtml(p.status)}</strong><small>${escapeHtml(date(p.created_at))}</small><p>${escapeHtml(p.notes)}</p>${p.admin_note ? `<p><b>Odpowiedź Emburn:</b> ${escapeHtml(p.admin_note)}</p>` : ''}<div class="actions"><button class="secondary" data-project-download="${escapeHtml(p.storage_path)}">Pobierz mój plik</button></div></article>`).join('') || '<p class="empty">Nie wysłano jeszcze projektów.</p>'}</section>`;
     app.querySelectorAll('[data-download],[data-project-download]').forEach((button) => button.onclick = async () => {
       button.disabled = true;
-      try { const signed = await storage(button.dataset.download || button.dataset.projectDownload, { signed: true }); window.location.assign(signed.startsWith('http') ? signed : base + signed); }
+      try { const signed = await storage(button.dataset.download || button.dataset.projectDownload, { signed: true }); window.location.assign(signedStorageUrl(signed)); }
       catch (error) { alert(error.message); } finally { button.disabled = false; }
     });
     app.querySelector('#project-form').onsubmit = async (event) => {
