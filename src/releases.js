@@ -1,6 +1,6 @@
-import { warnOptional } from './error-feedback.js?v=mes2-43';
-import { sharedSession } from './shared-session.js?v=mes2-43';
-const CURRENT = '2.0.41';
+import { warnOptional } from './error-feedback.js?v=mes2-44';
+import { sharedSession } from './shared-session.js?v=mes2-44';
+const CURRENT = '2.0.43';
 export function installReleaseNotice() {
   const base = new URL('../', import.meta.url);
   let busy = false,
@@ -87,8 +87,29 @@ export function installReleaseNotice() {
       update.textContent = 'Odśwież aplikację';
       update.onclick = async () => {
         if (!confirm('Odświeżyć aplikację? Zapisz najpierw otwarte formularze.')) return;
-        const reg = await navigator.serviceWorker?.getRegistration(base.href);
-        if (reg?.waiting) reg.waiting.postMessage({ type: 'ACTIVATE' });
+        update.disabled = true;
+        update.textContent = 'Aktywuję aktualizację…';
+        try {
+          const reg = await navigator.serviceWorker?.getRegistration(base.href);
+          if (reg) await reg.update();
+          if (reg?.waiting && navigator.serviceWorker) {
+            await new Promise((resolve) => {
+              let finished = false;
+              const finish = () => {
+                if (finished) return;
+                finished = true;
+                clearTimeout(timer);
+                navigator.serviceWorker.removeEventListener('controllerchange', finish);
+                resolve();
+              };
+              const timer = setTimeout(finish, 10000);
+              navigator.serviceWorker.addEventListener('controllerchange', finish, { once: true });
+              reg.waiting.postMessage({ type: 'ACTIVATE' });
+            });
+          }
+        } catch {
+          warnOptional('Nie udało się potwierdzić aktywacji aktualizacji.');
+        }
         location.reload();
       };
       box.append(title, notes, later, update);

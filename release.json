@@ -1,7 +1,7 @@
 {
-  "version": "2.0.42",
+  "version": "2.0.43",
   "notes": [
-    "Web 2.0.42: Inwentaryzacja nie blokuje zamknięcia zlecenia, a komunikat wymienia bobiny wymagające decyzji."
+    "Web 2.0.43: poprawiono odświeżanie aplikacji i aktywację aktualizacji."
   ],
   "androidVersionCode": 25,
   "windowsVersion": "2.0.42",
