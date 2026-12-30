@@ -1,22 +1,22 @@
-import { historyStatuses } from './bobina-history-status.js?v=mes2-44';
-import { paperSelect, setPaperValue } from './bobina-paper-select.js?v=mes2-44';
-import { installProductionRefresh } from './auto-refresh.js?v=mes2-44';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-44';
-import { mountOnlineReports } from './bobina-online-reports.js?v=mes2-44';
-import { mountOnlineStock, partitionTestStock } from './bobina-online-stock.js?v=mes2-44';
-import { shiftBounds } from './bobina-shifts.js?v=mes2-44';
-import { mountOnlineShifts } from './bobina-online-shifts.js?v=mes2-44';
-import { sharedSession } from './shared-session.js?v=mes2-44';
-import { displayEmployeeName } from './member-label.js?v=mes2-44';
-import { mountBobinaSettingsJson } from './bobina-settings-json.js?v=mes2-44';
-import { confirmAdminAction } from './admin-online.js?v=mes2-44';
-import { createProductionAuth } from './auth-production.js?v=mes2-44';
-import { productionProject } from './production-project.js?v=mes2-44';
-import { onlineState, onlineStock, detectOpenBobbins } from './bobina-online-calcs.js?v=mes2-44';
-import { mountBobinaEntryEditor } from './bobina-entry-editor.js?v=mes2-44';
-import { renderBobinaSummary } from './bobina-summary.js?v=mes2-44';
-import { totalForOrder } from './bobina-reports.js?v=mes2-44';
-import { exportReport } from './bobina-export.js?v=mes2-44';
+import { historyStatuses } from './bobina-history-status.js?v=mes2-45';
+import { paperSelect, setPaperValue } from './bobina-paper-select.js?v=mes2-45';
+import { installProductionRefresh } from './auto-refresh.js?v=mes2-45';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-45';
+import { mountOnlineReports } from './bobina-online-reports.js?v=mes2-45';
+import { mountOnlineStock, partitionTestStock } from './bobina-online-stock.js?v=mes2-45';
+import { shiftBounds } from './bobina-shifts.js?v=mes2-45';
+import { mountOnlineShifts } from './bobina-online-shifts.js?v=mes2-45';
+import { sharedSession } from './shared-session.js?v=mes2-45';
+import { displayEmployeeName } from './member-label.js?v=mes2-45';
+import { mountBobinaSettingsJson } from './bobina-settings-json.js?v=mes2-45';
+import { confirmAdminAction } from './admin-online.js?v=mes2-45';
+import { createProductionAuth } from './auth-production.js?v=mes2-45';
+import { productionProject } from './production-project.js?v=mes2-45';
+import { onlineState, onlineStock, detectOpenBobbins } from './bobina-online-calcs.js?v=mes2-45';
+import { mountBobinaEntryEditor } from './bobina-entry-editor.js?v=mes2-45';
+import { renderBobinaSummary } from './bobina-summary.js?v=mes2-45';
+import { totalForOrder } from './bobina-reports.js?v=mes2-45';
+import { exportReport } from './bobina-export.js?v=mes2-45';
 const esc = (v) =>
   String(v ?? '').replace(
     /[&<>"']/g,

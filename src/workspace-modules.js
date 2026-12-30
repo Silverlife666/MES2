@@ -1,4 +1,4 @@
-import { sharedSession } from './shared-session.js?v=mes2-44';
+import { sharedSession } from './shared-session.js?v=mes2-45';
 import {
   core,
   thickness,
@@ -8,7 +8,7 @@ import {
   summarize,
   importWorkspace,
   importOrderArchive,
-} from './workspace-model.js?v=mes2-44';
+} from './workspace-model.js?v=mes2-45';
 const esc = (v) =>
   String(v ?? '').replace(
     /[&<>"']/g,

@@ -1,7 +1,7 @@
 {
-  "version": "2.0.43",
+  "version": "2.0.44",
   "notes": [
-    "Web 2.0.43: poprawiono odświeżanie aplikacji i aktywację aktualizacji."
+    "Web 2.0.44: odświeżony panel główny z bieżącym podsumowaniem produkcji i szybszym dostępem do modułów."
   ],
   "androidVersionCode": 25,
   "windowsVersion": "2.0.42",
