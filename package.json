@@ -13,6 +13,6 @@
     "check:modules": "node --experimental-vm-modules scripts/check-module-graph.mjs",
     "verify": "npm run imports:check && npm run check:modules && npm test && npm run format:check"
   },
-  "version": "2.0.51",
-  "mesImportVersion": "mes2-52"
+  "version": "2.0.52",
+  "mesImportVersion": "mes2-53"
 }

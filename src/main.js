@@ -1,31 +1,31 @@
-import { bindLoginAccounts } from './login-accounts.js?v=mes2-52';
-import { mountTool } from './tool-modules.js?v=mes2-52';
-import { installProductionResponsive } from './production-responsive.js?v=mes2-52';
-import { installInbox } from './parity-tools.js?v=mes2-52';
-import { installPushSettings } from './push-settings.js?v=mes2-52';
-import { installReleaseNotice } from './releases.js?v=mes2-52';
-import { installChannelVersion } from './channel-version.js?v=mes2-52';
-import { sharedSession } from './shared-session.js?v=mes2-52';
-import { modules } from './modules.js?v=mes2-52';
-import { mountWorkspace } from './workspace-modules.js?v=mes2-52';
-import { mountInventory } from './inventory.js?v=mes2-52';
-import { mountDashboardReview } from './dashboard-review.js?v=mes2-52';
+import { bindLoginAccounts } from './login-accounts.js?v=mes2-53';
+import { mountTool } from './tool-modules.js?v=mes2-53';
+import { installProductionResponsive } from './production-responsive.js?v=mes2-53';
+import { installInbox } from './parity-tools.js?v=mes2-53';
+import { installPushSettings } from './push-settings.js?v=mes2-53';
+import { installReleaseNotice } from './releases.js?v=mes2-53';
+import { installChannelVersion } from './channel-version.js?v=mes2-53';
+import { sharedSession } from './shared-session.js?v=mes2-53';
+import { modules } from './modules.js?v=mes2-53';
+import { mountWorkspace } from './workspace-modules.js?v=mes2-53';
+import { mountInventory } from './inventory.js?v=mes2-53';
+import { mountDashboardReview } from './dashboard-review.js?v=mes2-53';
 
-import { mountOnlineBobina } from './bobina-online.js?v=mes2-52';
-import { mountGlobalAdmin } from './admin-online.js?v=mes2-52';
-import { mountPakowanie } from './pakowanie.js?v=mes2-52';
-import { mountKlejenie } from './klejenie.js?v=mes2-52';
-import { mountKarta } from './karta.js?v=mes2-52';
-import { mountAtm } from './atm.js?v=mes2-52';
-import { mountPackingList } from './packing-list.js?v=mes2-52';
-import { mountHarmonogram } from './harmonogram.js?v=mes2-52';
-import { mountDostawy } from './dostawy.js?v=mes2-52';
-import { mountZamowienia } from './zamowienia.js?v=mes2-52';
-import { mountTds } from './tds.js?v=mes2-52';
-import { mountPpwr } from './ppwr.js?v=mes2-52';
-import { mountHala } from './hala.js?v=mes2-52';
-import { displayEmployeeName } from './member-label.js?v=mes2-52';
-import { mountClientPortalAdmin } from './client-portal-admin.js?v=mes2-52';
+import { mountOnlineBobina } from './bobina-online.js?v=mes2-53';
+import { mountGlobalAdmin } from './admin-online.js?v=mes2-53';
+import { mountPakowanie } from './pakowanie.js?v=mes2-53';
+import { mountKlejenie } from './klejenie.js?v=mes2-53';
+import { mountKarta } from './karta.js?v=mes2-53';
+import { mountAtm } from './atm.js?v=mes2-53';
+import { mountPackingList } from './packing-list.js?v=mes2-53';
+import { mountHarmonogram } from './harmonogram.js?v=mes2-53';
+import { mountDostawy } from './dostawy.js?v=mes2-53';
+import { mountZamowienia } from './zamowienia.js?v=mes2-53';
+import { mountTds } from './tds.js?v=mes2-53';
+import { mountPpwr } from './ppwr.js?v=mes2-53';
+import { mountHala } from './hala.js?v=mes2-53';
+import { displayEmployeeName } from './member-label.js?v=mes2-53';
+import { mountClientPortalAdmin } from './client-portal-admin.js?v=mes2-53';
 
 const content = document.querySelector('#content');
 installChannelVersion();
@@ -105,9 +105,9 @@ function renderHome() {
     `<a class="home-work${featured ? ' home-work-featured' : ''}" href="#/modul/${m.id}"><span class="home-work-icon" aria-hidden="true">${m.icon}</span><span class="home-work-copy"><strong>${escapeHtml(moduleName(m))}</strong><small>${escapeHtml(m.description)}</small></span><span class="home-work-arrow" aria-hidden="true">→</span></a>`;
   const stage = (module, index, metric, label) =>
     `<a class="home-stage" href="#/modul/${module.id}"><span class="home-stage-index">0${index}</span><span class="home-stage-copy"><strong>${escapeHtml(module.name)}</strong><small>${label}</small></span><span class="home-stage-value" data-${metric}>—</span></a>`;
-  content.innerHTML = `<div class="home-dashboard"><header class="home-heading"><div><h1>Dzień dobry, ${escapeHtml(name || (role === 'admin' ? 'Administrator' : role === 'owner' ? 'Właściciel' : ''))}</h1><p>Najpierw produkcja i sprawy wymagające uwagi.</p></div><div class="home-environment"><span class="dot" aria-hidden="true"></span>Środowisko firmowe · Aktywne</div></header>${
+  content.innerHTML = `<div class="home-dashboard"><section class="home-overview" aria-label="Pulpit produkcji"><div class="home-overview-lead"><div class="home-overview-meta"><span class="home-overview-kicker">EMBURN MES · CENTRUM PRACY</span><span class="home-environment"><span class="dot" aria-hidden="true"></span>Środowisko firmowe · Aktywne</span></div><h1>Dzień dobry, ${escapeHtml(name || (role === 'admin' ? 'Administrator' : role === 'owner' ? 'Właściciel' : ''))}</h1><p>Produkcja, planowanie i dokumenty w jednym miejscu.</p><div class="home-overview-actions">${byId.has('hala') ? '<a class="home-overview-primary" href="#/modul/hala">Otwórz Halę <span aria-hidden="true">→</span></a>' : ''}${byId.has('harmonogram') ? '<a class="home-overview-secondary" href="#/modul/harmonogram">Plan produkcji</a>' : ''}</div></div>${
     processModules.length
-      ? `<section class="home-flow" aria-labelledby="home-flow-title"><div class="home-flow-heading"><div><h2 id="home-flow-title">Przepływ produkcji</h2><p>Stan zleceń i półproduktów między etapami.</p></div>${byId.has('hala') ? '<a class="home-flow-link" href="#/modul/hala">Otwórz Halę <span aria-hidden="true">→</span></a>' : ''}</div><div class="home-stage-flow" data-home-live role="status" aria-live="polite">${processModules
+      ? `<section class="home-flow" aria-labelledby="home-flow-title"><div class="home-flow-heading"><div><span class="home-flow-kicker">PRODUKCJA NA ŻYWO</span><h2 id="home-flow-title">Przepływ zleceń</h2><p>Stan zleceń i półproduktów między etapami.</p></div></div><div class="home-stage-flow" data-home-live role="status" aria-live="polite">${processModules
           .map((module) => {
             const specs = {
               bobina: ['flow-open', 'zleceń otwartych'],
@@ -117,9 +117,11 @@ function renderHome() {
             const step = { bobina: 1, pakowanie: 2, klejenie: 3 }[module.id];
             return stage(module, step, specs[0], specs[1]);
           })
-          .join('')}</div><p class="home-flow-error" data-home-error hidden></p></section>`
+          .join(
+            '',
+          )}</div><div class="home-flow-footer">Etap 1 <span aria-hidden="true">→</span> Etap 2 <span aria-hidden="true">→</span> Etap 3${byId.has('hala') ? '<a href="#/modul/hala">Szczegóły w Hali <span aria-hidden="true">→</span></a>' : ''}</div><p class="home-flow-error" data-home-error hidden></p></section>`
       : ''
-  }<div data-dashboard-review></div>${quick.length ? `<section class="home-section home-section-planning"><div class="home-section-heading"><div><h2>Planowanie i magazyn</h2><p>Plany, zadania biurowe i dostępne stany.</p></div></div><div class="home-work-grid">${quick.map((m) => moduleCard(m, true)).join('')}</div></section>` : ''}${otherGroups
+  }</section><div data-dashboard-review></div>${quick.length ? `<section class="home-section home-section-planning"><div class="home-section-heading"><div><h2>Planowanie i magazyn</h2><p>Plany, zadania biurowe i dostępne stany.</p></div></div><div class="home-work-grid">${quick.map((m) => moduleCard(m, true)).join('')}</div></section>` : ''}${otherGroups
     .map(
       (group) =>
         `<section class="home-section"><div class="home-section-heading"><div><h2>${escapeHtml(group)}</h2></div></div><div class="home-work-grid home-work-grid-secondary">${secondary

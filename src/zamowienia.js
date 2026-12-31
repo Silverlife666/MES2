@@ -1,8 +1,8 @@
-import { warnOptional } from './error-feedback.js?v=mes2-52';
-import { sharedSession } from './shared-session.js?v=mes2-52';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-52';
-import { openDocumentStore, documentRecoveryMarkup } from './shared-document-store.js?v=mes2-52';
-import { loadVendorAsset } from './vendor-assets.js?v=mes2-52';
+import { warnOptional } from './error-feedback.js?v=mes2-53';
+import { sharedSession } from './shared-session.js?v=mes2-53';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-53';
+import { openDocumentStore, documentRecoveryMarkup } from './shared-document-store.js?v=mes2-53';
+import { loadVendorAsset } from './vendor-assets.js?v=mes2-53';
 const KEY = 'emburn-mes-2-demo-zamowienia-v1';
 const esc = (v) =>
   String(v ?? '').replace(
