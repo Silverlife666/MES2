@@ -1,5 +1,5 @@
-import { modules } from './modules.js?v=mes2-48';
-import { sharedSession } from './shared-session.js?v=mes2-48';
+import { modules } from './modules.js?v=mes2-49';
+import { sharedSession } from './shared-session.js?v=mes2-49';
 
 const escapeHtml = (value) =>
   String(value ?? '').replace(

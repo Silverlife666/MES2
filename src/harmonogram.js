@@ -1,9 +1,9 @@
-import { warnOptional } from './error-feedback.js?v=mes2-48';
-import { sharedSession } from './shared-session.js?v=mes2-48';
-import { displayEmployeeName } from './member-label.js?v=mes2-48';
+import { warnOptional } from './error-feedback.js?v=mes2-49';
+import { sharedSession } from './shared-session.js?v=mes2-49';
+import { displayEmployeeName } from './member-label.js?v=mes2-49';
 // Plan produkcji współdzielony w projekcie testowym Supabase.
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-48';
-import { loadVendorAsset } from './vendor-assets.js?v=mes2-48';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-49';
+import { loadVendorAsset } from './vendor-assets.js?v=mes2-49';
 
 const esc = (v) =>
   String(v ?? '').replace(
@@ -141,13 +141,35 @@ export async function mountHarmonogram(root) {
       })
       .join('');
   const active = () => state.employees;
+  const overduePanel = (items) => {
+    if (!items.length) return '';
+    const now = today();
+    const age = (date) =>
+      Math.round((new Date(`${now}T12:00:00`) - new Date(`${date}T12:00:00`)) / 86400000);
+    const rows = [...items].sort(
+      (a, b) => a.date.localeCompare(b.date) || String(a.task).localeCompare(String(b.task), 'pl'),
+    );
+    return `<section class="panel office-overdue" aria-labelledby="production-overdue-title">
+      <header class="office-overdue-head"><div><div class="eyebrow">TERMINY · PLAN PRODUKCJI</div><h2 id="production-overdue-title">Zaległe zadania</h2><p>Otwarte po terminie, od najstarszych.</p></div><span class="office-overdue-count">${rows.length} ${rows.length === 1 ? 'zadanie' : rows.length < 5 ? 'zadania' : 'zadań'}</span></header>
+      <div class="office-overdue-table-wrap"><table class="office-overdue-table"><thead><tr><th>Termin</th><th>Zadanie / zlecenie</th><th>Pracownik</th><th>Opóźnienie</th><th>Akcje</th></tr></thead><tbody>
+      ${rows
+        .map((assignment) => {
+          const lateDays = age(assignment.date);
+          return `<tr><td class="office-overdue-date" data-label="Termin">${dateLabel(assignment.date)}<small>Zmiana ${esc(assignment.shift || '—')}</small></td><td data-label="Zadanie / zlecenie"><strong>${esc(assignment.task)}</strong>${assignment.order ? `<small>Zlecenie: ${esc(assignment.order)}</small>` : ''}</td><td data-label="Pracownik">${esc(displayEmployeeName(assignment.employee || '—'))}</td><td data-label="Opóźnienie"><span class="office-delay ${lateDays >= 3 ? 'critical' : ''}">${lateDays} ${lateDays === 1 ? 'dzień' : 'dni'}</span></td><td data-label="Akcje"><div class="office-overdue-actions">${edit() ? `<button type="button" data-overdue-complete="${esc(assignment.id)}">Wykonane</button>` : '—'}</div></td></tr>`;
+        })
+        .join('')}
+      </tbody></table></div></section>`;
+  };
   function render() {
     if (!days().includes(selectedDay)) selectedDay = week;
+    const overdue = state.assignments.filter(
+      (assignment) => !assignment.completed && assignment.date < today(),
+    );
     const taskCount = state.assignments.filter((a) => days().includes(a.date)).length;
     const staffCount = new Set(
       state.assignments.filter((a) => days().includes(a.date)).map((a) => a.employee),
     ).size;
-    root.innerHTML = `${moduleHeading('Plan produkcji', null, 'Harmonogram tygodniowy · dane ze wspólnej bazy firmowej', 'PLANOWANIE PRODUKCJI')}
+    root.innerHTML = `${moduleHeading('Plan produkcji', null, 'Harmonogram tygodniowy · dane ze wspólnej bazy firmowej', 'PLANOWANIE PRODUKCJI')}${overduePanel(overdue)}
    <div class="schedule-layout"><aside class="panel schedule-side"><h2>Dane planu</h2><label>Tydzień planowania<input id="schedule-week" type="date" value="${week}"></label><label class="schedule-check"><input id="schedule-sat" type="checkbox" ${edit() ? '' : 'disabled'} ${state.workSaturday ? 'checked' : ''}> Pracująca sobota</label><h3>Pracownicy</h3><small>Podaj e-mail konta MES, aby wysyłać powiadomienia o zmianach przypisań.</small>${people() ? `<div class="schedule-add-person"><input id="schedule-new-person" placeholder="Imię i nazwisko"><button class="button" data-action="employee-add">Dodaj</button></div>` : ''}<div class="schedule-chips">${
      active()
        .map(
@@ -189,7 +211,7 @@ export async function mountHarmonogram(root) {
                  (!orderFilter ||
                    `${a.order} ${a.task}`.toLowerCase().includes(orderFilter.toLowerCase())),
              );
-             return `<div class="schedule-cell" data-drop-date="${d}" data-drop-shift="${s.id}">${list.length ? list.map((a) => `<article class="schedule-task" draggable="${edit()}" data-drag-id="${a.id}">${edit() ? '<span class="schedule-grip" title="Przeciągnij, aby zmienić dzień/zmianę">⠿</span>' : ''}<strong>${esc(displayEmployeeName(a.employee))}${a.order ? ` · ${esc(a.order)}` : ''}</strong><span>${esc(a.task)}</span>${a.notes ? `<small>${esc(a.notes)}</small>` : ''}${edit() ? `<div><button data-task-edit="${esc(a.id)}">Edytuj</button><button data-task-delete="${esc(a.id)}">Usuń</button></div>` : ''}</article>`).join('') : '<small class="schedule-empty">Brak zadań</small>'}</div>`;
+             return `<div class="schedule-cell" data-drop-date="${d}" data-drop-shift="${s.id}">${list.length ? list.map((a) => `<article class="schedule-task ${a.completed ? 'is-completed' : ''}" draggable="${edit()}" data-drag-id="${a.id}">${edit() ? '<span class="schedule-grip" title="Przeciągnij, aby zmienić dzień/zmianę">⠿</span>' : ''}<strong>${esc(displayEmployeeName(a.employee))}${a.order ? ` · ${esc(a.order)}` : ''}</strong><span>${esc(a.task)}</span>${a.completed ? '<small class="schedule-task-completed">Wykonane</small>' : ''}${a.notes ? `<small>${esc(a.notes)}</small>` : ''}${edit() ? `<div><button data-task-edit="${esc(a.id)}">Edytuj</button><button data-task-delete="${esc(a.id)}">Usuń</button></div>` : ''}</article>`).join('') : '<small class="schedule-empty">Brak zadań</small>'}</div>`;
            })
            .join('')}</div>`,
      )
@@ -222,6 +244,19 @@ export async function mountHarmonogram(root) {
     root
       .querySelector('#schedule-pdf-day')
       ?.addEventListener('change', (e) => (selectedDay = e.target.value));
+
+    root.querySelectorAll('[data-overdue-complete]').forEach((button) => {
+      button.onclick = () => {
+        const assignment = state.assignments.find(
+          (item) => item.id === button.dataset.overdueComplete,
+        );
+        if (!assignment) return;
+        assignment.completed = true;
+        notice = 'Oznaczono zadanie jako wykonane.';
+        save();
+        render();
+      };
+    });
 
     if (root.querySelector('#schedule-form'))
       root.querySelector('#schedule-form').onsubmit = (e) => {
