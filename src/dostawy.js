@@ -1,8 +1,9 @@
-import { warnOptional } from './error-feedback.js?v=mes2-46';
-import { refreshFailed, refreshRecovered } from './error-feedback.js?v=mes2-46';
-import { sharedSession } from './shared-session.js?v=mes2-46';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-46';
-import { displayEmployeeName } from './member-label.js?v=mes2-46';
+import { warnOptional } from './error-feedback.js?v=mes2-48';
+import { refreshFailed, refreshRecovered } from './error-feedback.js?v=mes2-48';
+import { sharedSession } from './shared-session.js?v=mes2-48';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-48';
+import { displayEmployeeName } from './member-label.js?v=mes2-48';
+import { loadVendorAsset } from './vendor-assets.js?v=mes2-48';
 const KEY = 'emburn-mes-2-demo-harmonogram-biuro-v1';
 const esc = (v) =>
   String(v ?? '').replace(
@@ -609,7 +610,9 @@ export async function mountDostawy(root) {
   async function exportPdf() {
     const ds = displayDays(),
       items = visible();
-    if (!window.jspdf?.jsPDF) {
+    try {
+      await loadVendorAsset('jspdf');
+    } catch {
       notice = 'Generator PDF nie jest dostępny.';
       render();
       return;

@@ -1,8 +1,9 @@
-import { warnOptional } from './error-feedback.js?v=mes2-46';
-import { sharedSession } from './shared-session.js?v=mes2-46';
-import { displayEmployeeName } from './member-label.js?v=mes2-46';
+import { warnOptional } from './error-feedback.js?v=mes2-48';
+import { sharedSession } from './shared-session.js?v=mes2-48';
+import { displayEmployeeName } from './member-label.js?v=mes2-48';
 // Plan produkcji współdzielony w projekcie testowym Supabase.
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-46';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-48';
+import { loadVendorAsset } from './vendor-assets.js?v=mes2-48';
 
 const esc = (v) =>
   String(v ?? '').replace(
@@ -379,7 +380,9 @@ export async function mountHarmonogram(root) {
           (!orderFilter ||
             `${a.order || ''} ${a.task || ''}`.toLowerCase().includes(orderFilter.toLowerCase())),
       );
-    if (!window.jspdf?.jsPDF) {
+    try {
+      await loadVendorAsset('jspdf');
+    } catch {
       notice = 'Generator PDF nie jest dostępny.';
       render();
       return;

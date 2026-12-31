@@ -5,9 +5,10 @@ import {
   isoWeek,
   orderProgress,
   reportMetrics,
-} from './bobina-report-layouts.js?v=mes2-46';
-import { shiftGroups } from './bobina-shifts.js?v=mes2-46';
-import { onlineRemnants, onlineBobbinId } from './bobina-stock.js?v=mes2-46';
+} from './bobina-report-layouts.js?v=mes2-48';
+import { shiftGroups } from './bobina-shifts.js?v=mes2-48';
+import { onlineRemnants, onlineBobbinId } from './bobina-stock.js?v=mes2-48';
+import { loadVendorAsset } from './vendor-assets.js?v=mes2-48';
 const xml = (v) =>
   String(v ?? '')
     .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '')
@@ -190,7 +191,7 @@ export async function exportReport(format, state, filters) {
     return;
   }
   if (format === 'xlsx') {
-    if (!globalThis.XLSX) throw new Error('Nie udało się załadować biblioteki XLSX.');
+    await loadVendorAsset('xlsx');
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(
       wb,
@@ -229,7 +230,7 @@ export async function exportReport(format, state, filters) {
     return;
   }
   if (format === 'pdf') {
-    if (!globalThis.jspdf?.jsPDF) throw new Error('Nie udało się załadować biblioteki PDF.');
+    await loadVendorAsset('jspdf');
     const response = await fetch('./vendor/bobina-font.ttf');
     if (!response.ok) throw new Error('Nie udało się załadować czcionki raportu.');
     const bytes = new Uint8Array(await response.arrayBuffer());

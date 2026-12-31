@@ -51,14 +51,14 @@ export const modules = [
   {
     id: 'harmonogram',
     name: 'Plan produkcji',
-    description: 'Harmonogram i powiadomienia',
+    description: 'Plan tygodniowy produkcji i powiadomienia',
     group: 'Planowanie',
     icon: '◷',
   },
   {
     id: 'dostawy',
     name: 'Harmonogram - Biuro',
-    description: 'Zadania, dostawy i terminy biurowe',
+    description: 'Zadania biurowe, dostawy i terminy',
     group: 'Planowanie',
     icon: '⇄',
   },

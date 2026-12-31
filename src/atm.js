@@ -1,8 +1,9 @@
-import { warnOptional } from './error-feedback.js?v=mes2-46';
-import { refreshFailed, refreshRecovered } from './error-feedback.js?v=mes2-46';
-import { sharedSession } from './shared-session.js?v=mes2-46';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-46';
-import { displayEmployeeName } from './member-label.js?v=mes2-46';
+import { warnOptional } from './error-feedback.js?v=mes2-48';
+import { refreshFailed, refreshRecovered } from './error-feedback.js?v=mes2-48';
+import { sharedSession } from './shared-session.js?v=mes2-48';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-48';
+import { displayEmployeeName } from './member-label.js?v=mes2-48';
+import { loadVendorAsset } from './vendor-assets.js?v=mes2-48';
 // ATM · Cięcie stosów — lokalny moduł demonstracyjny z importem archiwum 1.0.
 const KEY = 'emburn-mes-2-demo-atm-v1';
 const FORMAT = 'system-zarzadzania-produkcja/work-settlement-archive';
@@ -712,17 +713,7 @@ export async function mountAtm(root) {
   async function pdf(entries, changeovers, title) {
     if (!can('export')) return status('Brak uprawnień do eksportu PDF.');
     try {
-      let Pdf = window.jspdf?.jsPDF;
-      if (!Pdf) {
-        await new Promise((ok, no) => {
-          const s = document.createElement('script');
-          s.src = new URL('./vendor/jspdf-3.0.3.min.js', location.href);
-          s.onload = ok;
-          s.onerror = no;
-          document.head.append(s);
-        });
-        Pdf = window.jspdf?.jsPDF;
-      }
+      const Pdf = await loadVendorAsset('jspdf');
       if (!Pdf) throw Error('Nie udało się uruchomić generatora PDF.');
       const doc = new Pdf({ unit: 'mm', format: 'a4', orientation: 'landscape' });
       try {

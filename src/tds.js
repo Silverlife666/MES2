@@ -1,7 +1,8 @@
-import { warnOptional } from './error-feedback.js?v=mes2-46';
-import { sharedSession } from './shared-session.js?v=mes2-46';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-46';
-import { openDocumentStore, documentRecoveryMarkup } from './shared-document-store.js?v=mes2-46';
+import { warnOptional } from './error-feedback.js?v=mes2-48';
+import { sharedSession } from './shared-session.js?v=mes2-48';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-48';
+import { openDocumentStore, documentRecoveryMarkup } from './shared-document-store.js?v=mes2-48';
+import { loadVendorAsset } from './vendor-assets.js?v=mes2-48';
 const STORE = 'mes2_tds_document_v1';
 const NAVY = '#1f3f6e',
   BLUE = '#2f6db5',
@@ -1182,7 +1183,7 @@ export async function mountTds(root) {
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
   async function makePdf() {
-    if (!window.pdfMake) throw new Error('Generator PDF nie załadował się. Odśwież stronę.');
+    await loadVendorAsset('pdfmake');
     const s = state.S,
       lang = s.lang;
     const B = (pl, en) => (lang === 'pl' ? pl : lang === 'en' ? en : `${pl} / ${en}`);

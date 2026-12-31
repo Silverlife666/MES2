@@ -1,8 +1,9 @@
-import { warnOptional } from './error-feedback.js?v=mes2-46';
-import { refreshFailed, refreshRecovered } from './error-feedback.js?v=mes2-46';
-import { myRabenHeaders, myRabenRow } from './packing-exports.js?v=mes2-46';
-import { sharedSession } from './shared-session.js?v=mes2-46';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-46';
+import { warnOptional } from './error-feedback.js?v=mes2-48';
+import { refreshFailed, refreshRecovered } from './error-feedback.js?v=mes2-48';
+import { myRabenHeaders, myRabenRow } from './packing-exports.js?v=mes2-48';
+import { sharedSession } from './shared-session.js?v=mes2-48';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-48';
+import { loadVendorAsset } from './vendor-assets.js?v=mes2-48';
 const recoveryByUser = new Map();
 const DEFAULT_SELLER = {
   name: 'Emburn tobacco s.c.',
@@ -1049,11 +1050,6 @@ export async function mountPackingList(root) {
   }
   const filename = (prefix) => `${prefix}_${cleanName(doc.number)}.pdf`;
   const pdfReady = () => {
-    if (!window.jspdf?.jsPDF) {
-      flash = 'Nie załadował się lokalny generator PDF.';
-      render();
-      return false;
-    }
     if (!doc.recipient || !doc.items.length) {
       flash = 'Uzupełnij odbiorcę i dodaj przynajmniej jedną pozycję.';
       render();
@@ -1062,6 +1058,7 @@ export async function mountPackingList(root) {
     return true;
   };
   async function makePdf(title, orientation = 'p') {
+    await loadVendorAsset('jspdf');
     const { jsPDF } = window.jspdf,
       pdf = new jsPDF({ orientation, unit: 'mm', format: 'a4' });
     pdfFont = 'helvetica';
@@ -1600,11 +1597,6 @@ export async function mountPackingList(root) {
       'Masa netto kg',
       'Masa brutto kg',
     ];
-    if ((kind === 'xlsx' || kind === 'ods' || kind === 'myraben') && !window.XLSX) {
-      flash = 'Nie załadowano biblioteki arkuszy.';
-      render();
-      return;
-    }
     if (kind === 'myraben') {
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(
@@ -1697,7 +1689,18 @@ export async function mountPackingList(root) {
       render();
     } else if (name === 'pdf') await downloadPackingPdf();
     else if (name === 'labels') await downloadAllLabels();
-    else if (['xlsx', 'ods', 'myraben', 'csv', 'xml'].includes(name)) downloadTabular(name);
+    else if (['xlsx', 'ods', 'myraben', 'csv', 'xml'].includes(name)) {
+      if (['xlsx', 'ods', 'myraben'].includes(name)) {
+        try {
+          await loadVendorAsset('xlsx');
+        } catch (error) {
+          flash = error.message || 'Nie udało się uruchomić eksportu arkusza.';
+          render();
+          return;
+        }
+      }
+      downloadTabular(name);
+    }
     else if (name === 'new') {
       doc = baseDoc();
       doc.seller = { ...state.seller };

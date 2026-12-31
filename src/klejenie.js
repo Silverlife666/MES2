@@ -1,6 +1,7 @@
-import { installProductionRefresh } from './auto-refresh.js?v=mes2-46';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-46';
-import { sharedSession } from './shared-session.js?v=mes2-46';
+import { installProductionRefresh } from './auto-refresh.js?v=mes2-48';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-48';
+import { sharedSession } from './shared-session.js?v=mes2-48';
+import { loadVendorAsset } from './vendor-assets.js?v=mes2-48';
 // Klejenie 2.0 — etap 3, lokalny moduł demonstracyjny.
 const KEY = 'emburn-mes-2-demo-klejenie-v1';
 const esc = (v) =>
@@ -1127,48 +1128,45 @@ export async function mountKlejenie(root) {
     });
     root.querySelectorAll('[data-glue-report-sheet]').forEach(
       (button) =>
-        (button.onclick = () => {
+        (button.onclick = async () => {
           if (!read()) return;
-          const xlsx = window.XLSX;
-          if (!xlsx) {
-            status('Nie udało się załadować eksportu arkusza.');
-            return;
-          }
-          const rows = [
-            [
-              'Data',
-              'Zlecenie',
-              'Pracownicy',
-              'Zmiana',
-              'Wykonano',
-              'Odpad okładek',
-              'Odpad kartoników',
-              'Odpad filtrów',
-              'Odpad display',
-              'Uwagi',
-            ],
-            ...reportEntries(reportRange).map((e) => [
-              e.date,
-              model().find((o) => o.id === e.orderId)?.name || '',
-              (e.employees || []).join(', '),
-              e.shift,
-              e.produced,
-              e.wasteWrappers,
-              e.wasteCartons,
-              e.wasteFilters,
-              e.wasteDisplay,
-              e.notes,
-            ]),
-          ];
-          const book = xlsx.utils.book_new();
-          xlsx.utils.book_append_sheet(book, xlsx.utils.aoa_to_sheet(rows), 'Klejenie');
-          const type = button.dataset.glueReportSheet;
           try {
+            const xlsx = await loadVendorAsset('xlsx');
+            if (!xlsx) throw new Error('Eksport arkusza nie jest dostępny.');
+            const rows = [
+              [
+                'Data',
+                'Zlecenie',
+                'Pracownicy',
+                'Zmiana',
+                'Wykonano',
+                'Odpad okładek',
+                'Odpad kartoników',
+                'Odpad filtrów',
+                'Odpad display',
+                'Uwagi',
+              ],
+              ...reportEntries(reportRange).map((e) => [
+                e.date,
+                model().find((o) => o.id === e.orderId)?.name || '',
+                (e.employees || []).join(', '),
+                e.shift,
+                e.produced,
+                e.wasteWrappers,
+                e.wasteCartons,
+                e.wasteFilters,
+                e.wasteDisplay,
+                e.notes,
+              ]),
+            ];
+            const book = xlsx.utils.book_new();
+            xlsx.utils.book_append_sheet(book, xlsx.utils.aoa_to_sheet(rows), 'Klejenie');
+            const type = button.dataset.glueReportSheet;
             xlsx.writeFile(book, 'raport-klejenie.' + type, {
               bookType: type === 'xml' ? 'xlml' : type,
             });
           } catch (error) {
-            status(error.message);
+            status(error.message || 'Nie udało się przygotować arkusza.');
           }
         }),
     );
@@ -1217,6 +1215,12 @@ export async function mountKlejenie(root) {
     );
   }
   async function exportSummaryPdf(range, full = false) {
+    try {
+      await loadVendorAsset('jspdf');
+    } catch (error) {
+      status(error.message || 'Nie udało się uruchomić generatora PDF.');
+      return;
+    }
     const Pdf = window.jspdf?.jsPDF;
     if (!Pdf) {
       status('Nie załadowała się lokalna biblioteka PDF.');

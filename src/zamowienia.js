@@ -1,7 +1,8 @@
-import { warnOptional } from './error-feedback.js?v=mes2-46';
-import { sharedSession } from './shared-session.js?v=mes2-46';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-46';
-import { openDocumentStore, documentRecoveryMarkup } from './shared-document-store.js?v=mes2-46';
+import { warnOptional } from './error-feedback.js?v=mes2-48';
+import { sharedSession } from './shared-session.js?v=mes2-48';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-48';
+import { openDocumentStore, documentRecoveryMarkup } from './shared-document-store.js?v=mes2-48';
+import { loadVendorAsset } from './vendor-assets.js?v=mes2-48';
 const KEY = 'emburn-mes-2-demo-zamowienia-v1';
 const esc = (v) =>
   String(v ?? '').replace(
@@ -948,13 +949,8 @@ export async function mountZamowienia(root) {
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
   async function makePdf() {
-    const J = window.jspdf?.jsPDF;
-    if (!J) {
-      flash = 'Nie udało się uruchomić generatora PDF.';
-      render();
-      return;
-    }
     try {
+      const J = await loadVendorAsset('jspdf');
       const pdf = new J({ unit: 'mm', format: 'a4' }),
         w = pdf.internal.pageSize.getWidth(),
         margin = 14,

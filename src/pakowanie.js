@@ -1,6 +1,7 @@
-import { installProductionRefresh } from './auto-refresh.js?v=mes2-46';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-46';
-import { sharedSession } from './shared-session.js?v=mes2-46';
+import { installProductionRefresh } from './auto-refresh.js?v=mes2-48';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-48';
+import { sharedSession } from './shared-session.js?v=mes2-48';
+import { loadVendorAsset } from './vendor-assets.js?v=mes2-48';
 const esc = (v) =>
   String(v ?? '').replace(
     /[&<>"']/g,
@@ -1146,6 +1147,7 @@ export async function mountPakowanie(container) {
         return;
       }
       if (fmt === 'xlsx' || fmt === 'ods') {
+        await loadVendorAsset('xlsx');
         const X = window.XLSX;
         if (!X) throw Error('Biblioteka arkuszy nie jest załadowana.');
         const book = X.utils.book_new(),
@@ -1220,6 +1222,7 @@ export async function mountPakowanie(container) {
     }
   }
   async function exportPdfReport(data) {
+    await loadVendorAsset('jspdf');
     const Pdf = window.jspdf?.jsPDF;
     if (!Pdf) throw Error('Nie załadowała się lokalna biblioteka PDF.');
     const response = await fetch('./vendor/bobina-font.ttf');

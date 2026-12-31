@@ -1,6 +1,7 @@
-import { warnOptional } from './error-feedback.js?v=mes2-46';
-import { sharedSession } from './shared-session.js?v=mes2-46';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-46';
+import { warnOptional } from './error-feedback.js?v=mes2-48';
+import { sharedSession } from './shared-session.js?v=mes2-48';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-48';
+import { loadVendorAsset } from './vendor-assets.js?v=mes2-48';
 // Karta pracy 2.0 — zintegrowany moduł demonstracyjny, zapis wyłącznie lokalny.
 
 const esc = (v) =>
@@ -949,17 +950,7 @@ export async function mountKarta(root) {
     if (!can('export'))
       return say('Brak uprawnień do eksportu PDF. Zmień je w Konfiguracji Karty pracy.');
     try {
-      let Pdf = window.jspdf?.jsPDF;
-      if (!Pdf) {
-        await new Promise((resolve, reject) => {
-          const script = document.createElement('script');
-          script.src = new URL('./vendor/jspdf-3.0.3.min.js', location.href).href;
-          script.onload = resolve;
-          script.onerror = reject;
-          document.head.append(script);
-        });
-        Pdf = window.jspdf?.jsPDF;
-      }
+      const Pdf = await loadVendorAsset('jspdf');
       if (!Pdf)
         throw Error(
           'Nie udało się uruchomić lokalnego generatora PDF. Odśwież stronę i spróbuj ponownie.',
