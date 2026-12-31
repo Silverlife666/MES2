@@ -61,7 +61,7 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(push,"MesPush");
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
-        settings.setUserAgentString(settings.getUserAgentString() + " EmburnMES2-Android/19");
+        settings.setUserAgentString(settings.getUserAgentString() + " EmburnMES2-Android/26");
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(true);

@@ -1,24 +1,24 @@
 {
-  "version": "2.0.50",
+  "version": "2.0.51",
   "notes": [
-    "Web 2.0.50: Harmonogram - Biuro umożliwia przełożenie terminu, wstrzymanie zadania z powodem i jego odblokowanie."
+    "Web 2.0.51: odświeżony pulpit pokazuje przepływ produkcji, zaległe sprawy i skróty do modułów."
   ],
-  "androidVersionCode": 25,
-  "windowsVersion": "2.0.47",
+  "androidVersionCode": 26,
+  "windowsVersion": "2.0.48",
   "androidDownload": "",
   "windowsDownload": "",
   "pushPublicKey": "BBZ1NOJ91e3jhprnEr0gDW_mgOqt8s2fwSsZqjO0nh3hvIduoD2cj3mdPCNVGGKB1Fq3kVjI7KOHBKohCjcHvaw",
   "androidPackage": {
-    "version": "2.0.29",
-    "versionCode": 25,
-    "path": "android/25/Emburn-MES2-Android.apk",
-    "sha256": "aefb3edac12f51c1835331346a27def4f32b2c578a492c09588f288b42bc8c42",
-    "size": 2166528
+    "version": "2.0.30",
+    "versionCode": 26,
+    "path": "android/26/Emburn-MES2-Android.apk",
+    "sha256": "65524b305d43e1c5e6e30fb5ab151d163eb064f544399ded476c32c2ebc46688",
+    "size": 2166532
   },
   "windowsPackage": {
-    "version": "2.0.47",
-    "path": "windows/2.0.47/Emburn-MES2-Desktop-Setup.exe",
-    "sha256": "6bb9227cca0fdeb4dc567728ee0597e4d3e59d1292115beacad90b897a101b17",
-    "size": 2350080
+    "version": "2.0.48",
+    "path": "windows/2.0.48/Emburn-MES2-Desktop-Setup.exe",
+    "sha256": "877d6d2147e42984b320c60f5709180f546860b61dfc7856212564dbd79518dd",
+    "size": 2531840
   }
 }

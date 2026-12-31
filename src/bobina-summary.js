@@ -1,5 +1,5 @@
-import { shiftGroups } from './bobina-shifts.js?v=mes2-51';
-import { totalForOrder } from './bobina-reports.js?v=mes2-51';
+import { shiftGroups } from './bobina-shifts.js?v=mes2-52';
+import { totalForOrder } from './bobina-reports.js?v=mes2-52';
 const esc = (v) =>
   String(v ?? '').replace(
     /[&<>"']/g,

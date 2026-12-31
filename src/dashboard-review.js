@@ -1,5 +1,5 @@
-import { modules } from './modules.js?v=mes2-51';
-import { sharedSession } from './shared-session.js?v=mes2-51';
+import { modules } from './modules.js?v=mes2-52';
+import { sharedSession } from './shared-session.js?v=mes2-52';
 
 const escapeHtml = (value) =>
   String(value ?? '').replace(
@@ -251,6 +251,7 @@ export async function mountDashboardReview(root, visibleModules, productionPromi
   const results = new Map(entries.map(([name], index) => [name, settled[index]]));
   const states = buildModuleStates(visible, results, today);
   const actionable = visible.filter((module) => states.get(module.id)?.kind === 'action');
+  const review = root.querySelector('.dashboard-review');
   const keyOrder = [
     'bobina',
     'pakowanie',
@@ -264,12 +265,17 @@ export async function mountDashboardReview(root, visibleModules, productionPromi
   const label = (module) => (module.id === 'dostawy' ? 'Harmonogram - Biuro' : module.name);
   const row = (module) => {
     const state = states.get(module.id);
+    const action =
+      state.kind === 'action'
+        ? `<span class="dashboard-review-open">Otwórz ${escapeHtml(label(module))} <span aria-hidden="true">→</span></span>`
+        : `<span class="dashboard-review-badge">${escapeHtml(state.label)}</span>`;
     return `<a class="dashboard-review-row ${state.kind}" href="#/modul/${escapeHtml(module.id)}">
       <span class="dashboard-review-name">${escapeHtml(label(module))}</span>
       <span class="dashboard-review-detail">${escapeHtml(state.detail)}</span>
-      <span class="dashboard-review-badge">${escapeHtml(state.label)}</span>
+      ${action}
     </a>`;
   };
+  review.open = actionable.length > 0;
   if (actionable.length) {
     count.textContent = `${actionable.length} ${actionable.length === 1 ? 'pilna sprawa' : actionable.length < 5 ? 'pilne sprawy' : 'pilnych spraw'}`;
     urgent.innerHTML = `<div class="dashboard-review-kicker">WYMAGA DZIAŁANIA · ${actionable.length}</div>${actionable
