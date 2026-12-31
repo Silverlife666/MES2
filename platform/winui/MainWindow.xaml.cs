@@ -12,6 +12,8 @@ namespace Emburn.Mes.Desktop;
 
 public sealed partial class MainWindow : Window
 {
+    private sealed record DashboardSnapshot(JsonNode? Value,bool Ok);
+    private sealed record DashboardState(string Kind,string Label,string Detail);
     private readonly Grid Root = new();
     private readonly Grid Sidebar = new();
     private readonly StackPanel Navigation = new() { Spacing=3 };
@@ -363,75 +365,126 @@ public sealed partial class MainWindow : Window
     {
         var visible=modules.Where(m=>m.Id=="magazyn" || client.Permissions.Contains("module."+m.Id+".access")).ToList();
         var byId=visible.ToDictionary(m=>m.Id);
-        string firstName=client.Email.Split('@')[0];
         var intro=new StackPanel { Spacing=6 };
-        intro.Children.Add(Text("PANEL GŁÓWNY",10,true,Blue));
-        intro.Children.Add(Text("Dzień dobry, "+(string.IsNullOrWhiteSpace(firstName)?"":firstName),29,true));
-        intro.Children.Add(Text("Bieżący przepływ produkcji i szybki dostęp do modułów.",14,false,Muted));
+        intro.Children.Add(Text("PRZEGLĄD · "+Math.Min(8,visible.Count)+" KLUCZOWYCH MODUŁÓW",10,true,Blue));
+        intro.Children.Add(Text("Do sprawdzenia dzisiaj",29,true));
+        intro.Children.Add(Text("Najpilniejsze sprawy są na górze; niżej znajdziesz stan najważniejszych obszarów.",14,false,Muted));
         Page.Children.Add(intro);
 
-        var overview=new Grid { ColumnSpacing=12,RowSpacing=12 };
-        bool splitOverview=Root.ActualWidth>=1080;
-        overview.ColumnDefinitions.Add(new ColumnDefinition { Width=new GridLength(1,GridUnitType.Star) });
-        if(splitOverview)overview.ColumnDefinitions.Add(new ColumnDefinition { Width=new GridLength(1,GridUnitType.Star) });
-        var production=new StackPanel { Spacing=10 };
-        production.Children.Add(Text("PODSUMOWANIE PRODUKCJI",10,true,"4D6783"));
-        production.Children.Add(Text("Przepływ zleceń",18,true));
-        production.Children.Add(Text("Otwarte zlecenia i półprodukty czekające na kolejny etap.",12,false,Muted));
-        var metrics=new Grid { ColumnSpacing=8,Margin=new Thickness(0,2,0,2) };
-        for(int i=0;i<3;i++)metrics.ColumnDefinitions.Add(new ColumnDefinition { Width=new GridLength(1,GridUnitType.Star) });
-        DashboardMetric(metrics,0,"—","otwarte zlecenia");
-        DashboardMetric(metrics,1,"—","WIP · do pakowania");
-        DashboardMetric(metrics,2,"—","WIP · do klejenia");
-        production.Children.Add(metrics);
-        if(byId.TryGetValue("hala",out var hall))production.Children.Add(DashboardModule(hall));
-        var productionCard=Card(production);Grid.SetColumn(productionCard,0);overview.Children.Add(productionCard);
-
-        var stages=new StackPanel { Spacing=9 };
-        stages.Children.Add(Text("SZYBKI DOSTĘP",10,true,"4D6783"));
-        stages.Children.Add(Text("Proces produkcji",18,true));
-        stages.Children.Add(Text("Przejdź do jednego z etapów.",12,false,Muted));
-        foreach(string id in new[]{"bobina","pakowanie","klejenie"})if(byId.TryGetValue(id,out var stage))stages.Children.Add(DashboardModule(stage,true));
-        var stagesCard=Card(stages);
-        if(splitOverview)Grid.SetColumn(stagesCard,1);else Grid.SetRow(stagesCard,1);
-        overview.Children.Add(stagesCard);
-        Page.Children.Add(overview);
-
-        var groups=new (string title,string[] ids)[] {
-            ("Planowanie",new[]{"harmonogram","dostawy","zapotrzebowanie"}),
-            ("Dokumenty",new[]{"packing-list","zamowienia","tds","ppwr"}),
-            ("Narzędzia",new[]{"e-order","box-paleta","calc-swm","magazyn"})
-        };
-        foreach(var group in groups) {
-            var items=group.ids.Where(byId.ContainsKey).Select(id=>byId[id]).ToArray();
-            if(items.Length==0)continue;
-            var section=DashboardSection(group.title);
-            section.Children.Add(DashboardGrid(items,4));
-            Page.Children.Add(section);
+        var requests=new Dictionary<string,string>();
+        if(visible.Any(m=>m.Id is "bobina" or "pakowanie" or "klejenie" or "hala"))requests["production"]="mes2_hall_snapshot";
+        if(byId.ContainsKey("harmonogram"))requests["plan"]="mes2_schedule_snapshot";
+        if(byId.ContainsKey("dostawy"))requests["office"]="mes2_office_snapshot";
+        if(byId.ContainsKey("karta"))requests["card"]="mes2_card_snapshot";
+        if(byId.ContainsKey("atm"))requests["atm"]="mes2_atm_snapshot";
+        if(byId.ContainsKey("packing-list"))requests["packing"]="mes2_packing_list_snapshot";
+        var loaded=await Task.WhenAll(requests.Select(async request=> {
+            try { return (Key:request.Key,Snapshot:new DashboardSnapshot(await client.Rpc(request.Value),true)); }
+            catch { return (Key:request.Key,Snapshot:new DashboardSnapshot(null,false)); }
+        }));
+        if(current!="Panel główny")return;
+        var snapshots=loaded.ToDictionary(item=>item.Key,item=>item.Snapshot);
+        var states=visible.ToDictionary(m=>m.Id,m=>new DashboardState("unknown","Brak podsumowania",
+            "Ten moduł nie udostępnia jeszcze wspólnego podsumowania na pulpicie."));
+        DashboardState Info(string detail)=>new("info","Stan procesu",detail);
+        DashboardState Checked(bool action,string detail)=>new(action?"action":"clear",action?"Do sprawdzenia":"Bez zaległości",detail);
+        string Fmt(double value)=>Math.Round(value).ToString("N0",System.Globalization.CultureInfo.GetCultureInfo("pl-PL"));
+        if(snapshots.TryGetValue("production",out var production) && production.Ok) {
+            var orders=(production.Value?["orders"] as JsonArray ?? new JsonArray()).OfType<JsonObject>()
+                .Where(order=>(bool?)order["closed"]!=true && order["deleted_at"]==null).ToArray();
+            double wipPacking=orders.Sum(order=>Math.Max(0,Number(order["roll"])-Number(order["packed"])-Number(order["shortage"])));
+            double wipGlue=orders.Sum(order=>Math.Max(0,Number(order["packed"])-Number(order["glued"])));
+            string openText=orders.Length==1?"otwarte zlecenie":orders.Length<5?"otwarte zlecenia":"otwartych zleceń";
+            if(states.ContainsKey("bobina"))states["bobina"]=Info($"{orders.Length} {openText}.");
+            if(states.ContainsKey("pakowanie"))states["pakowanie"]=Info($"{Fmt(wipPacking)} szt. WIP oczekuje na pakowanie.");
+            if(states.ContainsKey("klejenie"))states["klejenie"]=Info($"{Fmt(wipGlue)} szt. WIP oczekuje na klejenie.");
+            if(states.ContainsKey("hala"))states["hala"]=Info($"{orders.Length} {openText} · {Fmt(wipPacking+wipGlue)} szt. WIP.");
         }
-        if(client.Role=="admin") {
-            var admin=modules.FirstOrDefault(m=>m.Id=="administracja");
-            if(string.IsNullOrEmpty(admin.Id))admin=("administracja","Administracja","");
-            var section=DashboardSection("Zarządzanie");section.Children.Add(DashboardGrid(new[]{admin},1));Page.Children.Add(section);
+        var today=DateOnly.FromDateTime(DateTime.Today);
+        DashboardState AssignmentState(string key,string failure) {
+            if(!snapshots.TryGetValue(key,out var loadedSnapshot)||!loadedSnapshot.Ok)return new("unknown","Brak podsumowania",failure);
+            var assignments=loadedSnapshot.Value?["payload"]?["assignments"] as JsonArray;
+            if(assignments==null)return new("unknown","Brak podsumowania","Nie udało się odczytać zadań.");
+            int overdue=0,dueToday=0;
+            foreach(var task in assignments.OfType<JsonObject>()) {
+                if((bool?)task["completed"]==true||!DateOnly.TryParse(task["date"]?.ToString(),out var due)||due>today)continue;
+                if(due<today)overdue++;else dueToday++;
+            }
+            int count=overdue+dueToday;
+            string detail=count==0?"Brak zaległych zadań i zadań na dziś.":
+                string.Join(" · ",new[]{overdue>0?$"{overdue} po terminie":null,dueToday>0?$"{dueToday} na dziś":null}.Where(part=>part!=null));
+            return Checked(count>0,detail);
         }
-        Page.Children.Add(Text("Dostępne moduły: "+visible.Count,11,false,Muted));
-        if(byId.ContainsKey("hala")) {
-            try {
-                var snapshot=await client.Rpc("mes2_hall_snapshot");
-                var orders=(snapshot?["orders"] as JsonArray ?? new JsonArray()).OfType<JsonObject>().ToArray();
-                var open=orders.Where(x=>x["closed"]?.ToString()!="true").ToArray();
-                double wip1=open.Sum(x=>Math.Max(0,((double?)x["roll"]??0)-((double?)x["packed"]??0)-((double?)x["shortage"]??0)));
-                double wip2=open.Sum(x=>Math.Max(0,((double?)x["packed"]??0)-((double?)x["glued"]??0)));
-                string Number(double value)=>Math.Round(value).ToString("N0",System.Globalization.CultureInfo.GetCultureInfo("pl-PL"));
-                metrics.Children.Clear();
-                DashboardMetric(metrics,0,Number(open.Length),"otwarte zlecenia");
-                DashboardMetric(metrics,1,Number(wip1),"WIP · do pakowania");
-                DashboardMetric(metrics,2,Number(wip2),"WIP · do klejenia");
-            } catch {
-                var note=Text("Nie udało się odświeżyć podsumowania. Otwórz Halę, aby sprawdzić dane.",12,false,"9B302A");
-                production.Children.Add(note);
+        if(states.ContainsKey("harmonogram"))states["harmonogram"]=AssignmentState("plan","Nie udało się odczytać planu produkcji.");
+        if(states.ContainsKey("dostawy"))states["dostawy"]=AssignmentState("office","Nie udało się odczytać zadań biurowych.");
+        DashboardState TodayEntries(string key,string moduleName) {
+            if(!snapshots.TryGetValue(key,out var loadedSnapshot)||!loadedSnapshot.Ok)return new("unknown","Brak podsumowania",$"Nie udało się odczytać {moduleName}.");
+            var entries=loadedSnapshot.Value?["entries"] as JsonArray;
+            if(entries==null)return new("unknown","Brak podsumowania",$"Nie udało się odczytać {moduleName}.");
+            int count=entries.OfType<JsonObject>().Count(entry=>DateOnly.TryParse((entry["date"]??entry["day"])?.ToString(),out var date)&&date==today);
+            return Info($"{count} { (count==1?"wpis dodany":count<5?"wpisy dodane":"wpisów dodanych") } dzisiaj.");
+        }
+        if(states.ContainsKey("karta"))states["karta"]=TodayEntries("card","Karty pracy");
+        if(states.ContainsKey("atm"))states["atm"]=TodayEntries("atm","wpisów ATM");
+        if(states.ContainsKey("packing-list")) {
+            if(!snapshots.TryGetValue("packing",out var packing)||!packing.Ok)states["packing-list"]=new("unknown","Brak podsumowania","Nie udało się odczytać dokumentów Packing List.");
+            else {
+                var docs=packing.Value?["shared"]?["docs"] as JsonArray;
+                if(docs==null)states["packing-list"]=new("unknown","Brak podsumowania","Nie udało się odczytać dokumentów Packing List.");
+                else {
+                    int drafts=docs.OfType<JsonObject>().Count(document=>document["status"]?.ToString()=="roboczy");
+                    states["packing-list"]=Checked(drafts>0,drafts>0?$"{drafts} dokumentów roboczych.":"Brak dokumentów roboczych.");
+                }
             }
         }
+        if(states.ContainsKey("magazyn"))states["magazyn"]=new("unknown","W budowie","Podgląd importu jest lokalny; wspólny zapis i historia importów są w budowie.");
+
+        var actionable=visible.Where(module=>states[module.Id].Kind=="action").ToArray();
+        var urgentContent=new StackPanel { Spacing=8 };
+        urgentContent.Children.Add(Text(actionable.Length>0?$"WYMAGA DZIAŁANIA · {actionable.Length}":"PRZEGLĄD ZADAŃ",10,true,actionable.Length>0?"A86900":"4D6783"));
+        if(actionable.Length==0) {
+            urgentContent.Children.Add(Text("Nie znaleziono pilnych spraw",15,true));
+            urgentContent.Children.Add(Text("To dotyczy modułów, które mają wspólne podsumowanie na pulpicie.",12,false,Muted));
+        } else {
+            foreach(var module in actionable.Take(3))urgentContent.Children.Add(DashboardReviewRow(module,states[module.Id]));
+            if(actionable.Length>3)urgentContent.Children.Add(Text($"Pozostałe {actionable.Length-3} sprawy są na liście modułów poniżej.",12,false,Muted));
+        }
+        Page.Children.Add(new Border { Background=Brush(Surface),BorderBrush=Brush("2B65C8"),BorderThickness=new Thickness(4,1,1,1),
+            CornerRadius=new CornerRadius(12),Padding=new Thickness(18),Child=urgentContent });
+
+        var selected=actionable.Concat(new[]{"bobina","pakowanie","klejenie","hala","magazyn","harmonogram","dostawy","packing-list"}
+            .Where(byId.ContainsKey).Select(id=>byId[id])).Concat(visible).DistinctBy(module=>module.Id).Take(8).ToArray();
+        var list=new StackPanel { Spacing=8 };
+        foreach(var module in selected)list.Children.Add(DashboardReviewRow(module,states[module.Id]));
+        var section=DashboardSection($"Stan najważniejszych modułów · {selected.Length} pozycji","Wybierz pozycję, aby otworzyć jej moduł.");
+        section.Children.Add(list);
+        Page.Children.Add(Card(section));
+        Page.Children.Add(Text($"Dane odczytano {DateTime.Now.ToString("HH:mm",System.Globalization.CultureInfo.GetCultureInfo("pl-PL"))} · {visible.Count} modułów dostępnych dla konta.",11,false,Muted));
+    }
+    private Button DashboardReviewRow((string Id,string Name,string Rpc) module,DashboardState state)
+    {
+        var tone=state.Kind switch {
+            "action"=>(Background:"FFF2D6",Foreground:"805700",Border:"EBCB8A"),
+            "clear"=>(Background:"E7F5EF",Foreground:"16734B",Border:"B9E0CD"),
+            "info"=>(Background:"EAF1F8",Foreground:"244D75",Border:"D7E2EE"),
+            _=>(Background:"EEF1F4",Foreground:"526880",Border:"DEE5EC")
+        };
+        var row=new Grid { ColumnSpacing=14,Padding=new Thickness(12,10,12,10) };
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width=new GridLength(185) });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width=new GridLength(1,GridUnitType.Star) });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width=GridLength.Auto });
+        var name=Text(module.Name,14,true);
+        var detail=Text(state.Detail,13,false,Muted);
+        Grid.SetColumn(name,0);Grid.SetColumn(detail,1);row.Children.Add(name);row.Children.Add(detail);
+        var badge=new Border { Background=Brush(tone.Background),BorderBrush=Brush(tone.Border),BorderThickness=new Thickness(1),
+            CornerRadius=new CornerRadius(6),Padding=new Thickness(10,5,10,5),VerticalAlignment=VerticalAlignment.Center,
+            Child=Text(state.Label,11,true,tone.Foreground) };
+        Grid.SetColumn(badge,2);row.Children.Add(badge);
+        var button=new Button { Content=row,HorizontalAlignment=HorizontalAlignment.Stretch,HorizontalContentAlignment=HorizontalAlignment.Stretch,
+            Padding=new Thickness(0),Background=Brush(state.Kind=="action"?"FFF9ED":"F3F6F9"),BorderBrush=Brush(state.Kind=="action"?"EBCB8A":"E3EAF1"),
+            BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(8) };
+        button.Click+=async (_,_)=>await Show(module.Name);
+        return button;
     }
     private async Task Show(string name)
     {
