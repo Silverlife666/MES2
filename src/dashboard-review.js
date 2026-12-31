@@ -209,23 +209,29 @@ function buildModuleStates(visible, results, today) {
 export async function mountDashboardReview(root, visibleModules, productionPromise = null) {
   const visible = modules.filter((module) => visibleModules.some((item) => item.id === module.id));
   root.innerHTML = `
-    <section class="dashboard-review" aria-labelledby="dashboard-review-title">
-      <header class="dashboard-review-head">
-        <div><div class="eyebrow">PRZEGLĄD · ${Math.min(8, visible.length)} KLUCZOWYCH MODUŁÓW</div>
-        <h2 id="dashboard-review-title">Do sprawdzenia dzisiaj</h2>
-        <p>Najpilniejsze sprawy są na górze; poniżej osiem kluczowych obszarów.</p></div>
-        <span class="dashboard-review-refresh" data-review-updated role="status">Sprawdzam moduły…</span>
-      </header>
-      <div class="dashboard-review-urgent" data-review-urgent aria-live="polite"></div>
-      <details class="dashboard-review-all" open>
-        <summary>Stan najważniejszych modułów · ${Math.min(8, visible.length)} pozycji</summary>
-        <div class="dashboard-review-list" data-review-list></div>
-      </details>
-    </section>`;
+    <details class="dashboard-review" aria-labelledby="dashboard-review-title">
+      <summary class="dashboard-review-head">
+        <span class="dashboard-review-heading"><span class="eyebrow">PRZEGLĄD · ${Math.min(8, visible.length)} KLUCZOWYCH MODUŁÓW</span>
+        <span class="dashboard-review-title" id="dashboard-review-title">Do sprawdzenia dzisiaj</span></span>
+        <span class="dashboard-review-summary-meta">
+          <span class="dashboard-review-count" data-review-count>Sprawdzam…</span>
+          <span class="dashboard-review-refresh" data-review-updated role="status">Sprawdzam moduły…</span>
+        </span>
+      </summary>
+      <div class="dashboard-review-content">
+        <p class="dashboard-review-description">Najpilniejsze sprawy są na górze; poniżej osiem kluczowych obszarów.</p>
+        <div class="dashboard-review-urgent" data-review-urgent aria-live="polite"></div>
+        <details class="dashboard-review-all">
+          <summary>Stan najważniejszych modułów · ${Math.min(8, visible.length)} pozycji</summary>
+          <div class="dashboard-review-list" data-review-list></div>
+        </details>
+      </div>
+    </details>`;
 
   const urgent = root.querySelector('[data-review-urgent]');
   const list = root.querySelector('[data-review-list]');
   const updated = root.querySelector('[data-review-updated]');
+  const count = root.querySelector('[data-review-count]');
   const today = dateKey();
   const accessible = new Set(visible.map((module) => module.id));
   const requests = new Map();
@@ -265,6 +271,7 @@ export async function mountDashboardReview(root, visibleModules, productionPromi
     </a>`;
   };
   if (actionable.length) {
+    count.textContent = `${actionable.length} ${actionable.length === 1 ? 'pilna sprawa' : actionable.length < 5 ? 'pilne sprawy' : 'pilnych spraw'}`;
     urgent.innerHTML = `<div class="dashboard-review-kicker">WYMAGA DZIAŁANIA · ${actionable.length}</div>${actionable
       .slice(0, 3)
       .map(row)
@@ -272,6 +279,8 @@ export async function mountDashboardReview(root, visibleModules, productionPromi
         '',
       )}${actionable.length > 3 ? `<details class="dashboard-review-more"><summary>Pokaż jeszcze ${actionable.length - 3}</summary>${actionable.slice(3).map(row).join('')}</details>` : ''}`;
   } else {
+    count.classList.add('clear');
+    count.textContent = 'Brak pilnych spraw';
     urgent.innerHTML =
       '<div class="dashboard-review-empty"><strong>Nie znaleziono pilnych spraw</strong><span>To dotyczy tylko modułów, które udostępniają automatyczne podsumowanie.</span></div>';
   }
