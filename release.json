@@ -1,7 +1,7 @@
 {
-  "version": "2.0.54",
+  "version": "2.0.55",
   "notes": [
-    "Web 2.0.54: przywrócony układ pulpitu z wersji 2.0.52, zachowane zwijanie przeglądu spraw i usunięte efekty 3D."
+    "Web 2.0.55: poprawiony komunikat aktualizacji; po wdrożeniu 2.0.54 nie będzie wracał po odświeżeniu."
   ],
   "androidVersionCode": 28,
   "windowsVersion": "2.0.51",

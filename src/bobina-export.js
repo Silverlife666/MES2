@@ -5,10 +5,10 @@ import {
   isoWeek,
   orderProgress,
   reportMetrics,
-} from './bobina-report-layouts.js?v=mes2-55';
-import { shiftGroups } from './bobina-shifts.js?v=mes2-55';
-import { onlineRemnants, onlineBobbinId } from './bobina-stock.js?v=mes2-55';
-import { loadVendorAsset } from './vendor-assets.js?v=mes2-55';
+} from './bobina-report-layouts.js?v=mes2-56';
+import { shiftGroups } from './bobina-shifts.js?v=mes2-56';
+import { onlineRemnants, onlineBobbinId } from './bobina-stock.js?v=mes2-56';
+import { loadVendorAsset } from './vendor-assets.js?v=mes2-56';
 const xml = (v) =>
   String(v ?? '')
     .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '')
