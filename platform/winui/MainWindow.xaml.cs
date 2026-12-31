@@ -315,44 +315,130 @@ public sealed partial class MainWindow : Window
             NavButton("Administracja","\uE713");
         }
     }
-    private void Dashboard()
+    private StackPanel DashboardSection(string title,string? subtitle=null)
     {
-        var heroContent=new StackPanel { Spacing=9 };
-        heroContent.Children.Add(Text("EMBURN MES  /  CENTRUM PRACY",11,true,"B8D5FF"));
-        heroContent.Children.Add(Text("Przestrzeń robocza",32,true,Surface));
-        heroContent.Children.Add(Text("Produkcja, planowanie i dokumenty w jednym miejscu.",16,false,"D5E4F6"));
-        var hero=new Border { Background=Brush(Navy),CornerRadius=new CornerRadius(18),
-            Padding=new Thickness(26,23,26,23),Child=heroContent };
-        Page.Children.Add(hero);
-        Page.Children.Add(Text("Obszary pracy",24,true));
-        Page.Children.Add(Text("Wybierz moduł, do którego masz dostęp.",14,false,Muted));
-        var visible=modules.Where(m=>m.Id=="magazyn" || client.Permissions.Contains("module."+m.Id+".access")).ToList();
-        var grid=new Grid { ColumnSpacing=14,RowSpacing=14 };
-        int columns=Root.ActualWidth>=1200?3:2;
-        for(int i=0;i<columns;i++) grid.ColumnDefinitions.Add(new ColumnDefinition { Width=new GridLength(1,GridUnitType.Star) });
-        for(int i=0;i<(visible.Count+columns-1)/columns;i++) grid.RowDefinitions.Add(new RowDefinition { Height=GridLength.Auto });
-        for(int i=0;i<visible.Count;i++) {
-            var m=visible[i];
-            var content=new StackPanel { Spacing=8 };
-            var icon=new Border { Width=40,Height=40,CornerRadius=new CornerRadius(10),Background=Brush("E8F0FF"),
-                HorizontalAlignment=HorizontalAlignment.Left,Child=Icon(Glyph(m.Id),Blue,20) };
-            content.Children.Add(icon); content.Children.Add(Text(m.Name,18,true));
-            content.Children.Add(Text(Description(m.Id),13,false,Muted));
-            var button=new Button { Content=content,Padding=new Thickness(17),MinHeight=128,
-                HorizontalAlignment=HorizontalAlignment.Stretch,VerticalAlignment=VerticalAlignment.Stretch,HorizontalContentAlignment=HorizontalAlignment.Left,
-                VerticalContentAlignment=VerticalAlignment.Top,Background=Brush(Surface),BorderBrush=Brush(Line),
-                BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(14) };
-            button.Click+=async (_,_)=>await Show(m.Name);
-            Grid.SetColumn(button,i%columns); Grid.SetRow(button,i/columns); grid.Children.Add(button);
+        var section=new StackPanel { Spacing=10 };
+        var heading=new StackPanel { Spacing=3 };
+        heading.Children.Add(Text(title,19,true));
+        if(!string.IsNullOrWhiteSpace(subtitle))heading.Children.Add(Text(subtitle,13,false,Muted));
+        section.Children.Add(heading);
+        return section;
+    }
+    private Button DashboardModule((string Id,string Name,string Rpc) module,bool featured=false)
+    {
+        var copy=new StackPanel { Spacing=5,VerticalAlignment=VerticalAlignment.Center };
+        var titleRow=new StackPanel { Orientation=Orientation.Horizontal,Spacing=9,VerticalAlignment=VerticalAlignment.Center };
+        titleRow.Children.Add(Icon(Glyph(module.Id),featured?Surface:Blue,17));
+        titleRow.Children.Add(Text(module.Name,featured?15:14,true,featured?Surface:Ink));
+        copy.Children.Add(titleRow);
+        copy.Children.Add(Text(Description(module.Id),12,false,featured?"D9E7F5":Muted));
+        var button=new Button { Content=copy,Padding=new Thickness(14,12,14,12),MinHeight=featured?72:62,
+            HorizontalAlignment=HorizontalAlignment.Stretch,HorizontalContentAlignment=HorizontalAlignment.Left,
+            Background=Brush(featured?Navy:Surface),BorderBrush=Brush(featured?Navy:Line),
+            BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(10) };
+        button.Click+=async (_,_)=>await Show(module.Name);
+        return button;
+    }
+    private Grid DashboardGrid(IReadOnlyList<(string Id,string Name,string Rpc)> items,int preferredColumns=3,bool featured=false)
+    {
+        int columns=Root.ActualWidth>=1160?preferredColumns:Root.ActualWidth>=850?Math.Min(2,preferredColumns):1;
+        var grid=new Grid { ColumnSpacing=10,RowSpacing=10 };
+        for(int i=0;i<columns;i++)grid.ColumnDefinitions.Add(new ColumnDefinition { Width=new GridLength(1,GridUnitType.Star) });
+        for(int i=0;i<(items.Count+columns-1)/columns;i++)grid.RowDefinitions.Add(new RowDefinition { Height=GridLength.Auto });
+        for(int i=0;i<items.Count;i++) {
+            var button=DashboardModule(items[i],featured);
+            Grid.SetColumn(button,i%columns);Grid.SetRow(button,i/columns);grid.Children.Add(button);
         }
-        Page.Children.Add(grid);
+        return grid;
+    }
+    private void DashboardMetric(Grid grid,int column,string value,string label)
+    {
+        var body=new StackPanel { Spacing=4 };
+        body.Children.Add(Text(value,25,true,"173E6B"));
+        body.Children.Add(Text(label,11,false,Muted));
+        var card=Card(body,"F4F7FA",11);
+        Grid.SetColumn(card,column);grid.Children.Add(card);
+    }
+    private async Task Dashboard()
+    {
+        var visible=modules.Where(m=>m.Id=="magazyn" || client.Permissions.Contains("module."+m.Id+".access")).ToList();
+        var byId=visible.ToDictionary(m=>m.Id);
+        string firstName=client.Email.Split('@')[0];
+        var intro=new StackPanel { Spacing=6 };
+        intro.Children.Add(Text("PANEL GŁÓWNY",10,true,Blue));
+        intro.Children.Add(Text("Dzień dobry, "+(string.IsNullOrWhiteSpace(firstName)?"":firstName),29,true));
+        intro.Children.Add(Text("Bieżący przepływ produkcji i szybki dostęp do modułów.",14,false,Muted));
+        Page.Children.Add(intro);
+
+        var overview=new Grid { ColumnSpacing=12,RowSpacing=12 };
+        bool splitOverview=Root.ActualWidth>=1080;
+        overview.ColumnDefinitions.Add(new ColumnDefinition { Width=new GridLength(1,GridUnitType.Star) });
+        if(splitOverview)overview.ColumnDefinitions.Add(new ColumnDefinition { Width=new GridLength(1,GridUnitType.Star) });
+        var production=new StackPanel { Spacing=10 };
+        production.Children.Add(Text("PODSUMOWANIE PRODUKCJI",10,true,"4D6783"));
+        production.Children.Add(Text("Przepływ zleceń",18,true));
+        production.Children.Add(Text("Otwarte zlecenia i półprodukty czekające na kolejny etap.",12,false,Muted));
+        var metrics=new Grid { ColumnSpacing=8,Margin=new Thickness(0,2,0,2) };
+        for(int i=0;i<3;i++)metrics.ColumnDefinitions.Add(new ColumnDefinition { Width=new GridLength(1,GridUnitType.Star) });
+        DashboardMetric(metrics,0,"—","otwarte zlecenia");
+        DashboardMetric(metrics,1,"—","WIP · do pakowania");
+        DashboardMetric(metrics,2,"—","WIP · do klejenia");
+        production.Children.Add(metrics);
+        if(byId.TryGetValue("hala",out var hall))production.Children.Add(DashboardModule(hall));
+        var productionCard=Card(production);Grid.SetColumn(productionCard,0);overview.Children.Add(productionCard);
+
+        var stages=new StackPanel { Spacing=9 };
+        stages.Children.Add(Text("SZYBKI DOSTĘP",10,true,"4D6783"));
+        stages.Children.Add(Text("Proces produkcji",18,true));
+        stages.Children.Add(Text("Przejdź do jednego z etapów.",12,false,Muted));
+        foreach(string id in new[]{"bobina","pakowanie","klejenie"})if(byId.TryGetValue(id,out var stage))stages.Children.Add(DashboardModule(stage,true));
+        var stagesCard=Card(stages);
+        if(splitOverview)Grid.SetColumn(stagesCard,1);else Grid.SetRow(stagesCard,1);
+        overview.Children.Add(stagesCard);
+        Page.Children.Add(overview);
+
+        var groups=new (string title,string[] ids)[] {
+            ("Planowanie",new[]{"harmonogram","dostawy","zapotrzebowanie"}),
+            ("Dokumenty",new[]{"packing-list","zamowienia","tds","ppwr"}),
+            ("Narzędzia",new[]{"e-order","box-paleta","calc-swm","magazyn"})
+        };
+        foreach(var group in groups) {
+            var items=group.ids.Where(byId.ContainsKey).Select(id=>byId[id]).ToArray();
+            if(items.Length==0)continue;
+            var section=DashboardSection(group.title);
+            section.Children.Add(DashboardGrid(items,4));
+            Page.Children.Add(section);
+        }
+        if(client.Role=="admin") {
+            var admin=modules.FirstOrDefault(m=>m.Id=="administracja");
+            if(string.IsNullOrEmpty(admin.Id))admin=("administracja","Administracja","");
+            var section=DashboardSection("Zarządzanie");section.Children.Add(DashboardGrid(new[]{admin},1));Page.Children.Add(section);
+        }
+        Page.Children.Add(Text("Dostępne moduły: "+visible.Count,11,false,Muted));
+        if(byId.ContainsKey("hala")) {
+            try {
+                var snapshot=await client.Rpc("mes2_hall_snapshot");
+                var orders=(snapshot?["orders"] as JsonArray ?? new JsonArray()).OfType<JsonObject>().ToArray();
+                var open=orders.Where(x=>x["closed"]?.ToString()!="true").ToArray();
+                double wip1=open.Sum(x=>Math.Max(0,((double?)x["roll"]??0)-((double?)x["packed"]??0)-((double?)x["shortage"]??0)));
+                double wip2=open.Sum(x=>Math.Max(0,((double?)x["packed"]??0)-((double?)x["glued"]??0)));
+                string Number(double value)=>Math.Round(value).ToString("N0",System.Globalization.CultureInfo.GetCultureInfo("pl-PL"));
+                metrics.Children.Clear();
+                DashboardMetric(metrics,0,Number(open.Length),"otwarte zlecenia");
+                DashboardMetric(metrics,1,Number(wip1),"WIP · do pakowania");
+                DashboardMetric(metrics,2,Number(wip2),"WIP · do klejenia");
+            } catch {
+                var note=Text("Nie udało się odświeżyć podsumowania. Otwórz Halę, aby sprawdzić dane.",12,false,"9B302A");
+                production.Children.Add(note);
+            }
+        }
     }
     private async Task Show(string name)
     {
         CloseModuleWeb();
         current=name; BuildNav(); Breadcrumb.Text="MES  /  "+name;
         Page.Children.Clear(); PageScroll.ChangeView(null,0,null,true);
-        if(name=="Panel główny") { Dashboard(); return; }
+        if(name=="Panel główny") { await Dashboard(); return; }
         if(name=="Administracja" && client.Role=="admin") {
             Page.Children.Add(Text("Administracja",32,true));
             await ShowWebModule("administracja",name); return;
