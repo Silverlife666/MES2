@@ -47,23 +47,33 @@ export function mountChannelStatus(root) {
           ok: Boolean(release.version),
           label: release.version ? 'Wydanie w manifeście' : 'Brak wersji',
         }),
-        row('PC 2.0', release.windowsPackage?.version, 'Przycisk aktualizacji · prywatny Supabase', {
-          ok: windowsOk,
-          label: windowsOk ? 'Wydanie opisane; plik prywatny do potwierdzenia' : 'Brak poprawnej paczki',
-        }),
         row(
-          'PC 3.0',
-          desktop.version,
-          'Przycisk aktualizacji · GitHub Pages',
-          { ok: desktopOk, label: desktopOk ? 'Paczka wpisana w manifeście' : 'Brak poprawnej paczki' },
+          'PC 2.0',
+          release.windowsPackage?.version,
+          'Przycisk aktualizacji · prywatny Supabase',
+          {
+            ok: windowsOk,
+            label: windowsOk
+              ? 'Wydanie opisane; plik prywatny do potwierdzenia'
+              : 'Brak poprawnej paczki',
+          },
         ),
+        row('PC 3.0', desktop.version, 'Przycisk aktualizacji · GitHub Pages', {
+          ok: desktopOk,
+          label: desktopOk ? 'Paczka wpisana w manifeście' : 'Brak poprawnej paczki',
+        }),
         row(
           'Android',
           release.androidPackage?.version
             ? `${release.androidPackage.version} · kod ${release.androidPackage.versionCode || release.androidVersionCode || '—'}`
             : '',
           `APK pobierany osobno · interfejs web ${release.version || '—'}`,
-          { ok: androidOk, label: androidOk ? 'Wydanie opisane; plik prywatny do potwierdzenia' : 'Brak poprawnej paczki' },
+          {
+            ok: androidOk,
+            label: androidOk
+              ? 'Wydanie opisane; plik prywatny do potwierdzenia'
+              : 'Brak poprawnej paczki',
+          },
         ),
       ];
       body.innerHTML = rows.join('');

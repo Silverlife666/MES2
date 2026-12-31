@@ -95,10 +95,11 @@ export function mountHala(container) {
     const open = data.orders.filter((o) => !o.closed),
       visible = data.orders
         .filter((o) => showClosed || !o.closed)
-        .filter((o) =>
-          orderFilter === 'all' ||
-          (orderFilter === 'wip' && (o.wip1 > 0 || o.wip2 > 0)) ||
-          (orderFilter === 'attention' && (o.wip1 < 0 || o.wip2 < 0)),
+        .filter(
+          (o) =>
+            orderFilter === 'all' ||
+            (orderFilter === 'wip' && (o.wip1 > 0 || o.wip2 > 0)) ||
+            (orderFilter === 'attention' && (o.wip1 < 0 || o.wip2 < 0)),
         )
         .sort(
           (a, b) =>
@@ -207,9 +208,7 @@ export function mountHala(container) {
       })
       .join('');
     const stockMarkup = stockTable(data);
-    const stockWarnings = data.stock.length
-      ? stockMarkup.shortages
-      : 0;
+    const stockWarnings = data.stock.length ? stockMarkup.shortages : 0;
     const machineRows = new Map();
     for (const entry of data.bEntries.filter((item) => String(item.date || '') === now)) {
       const key = `${entry.machine || 'Maszyna niepodana'} · zmiana ${entry.shift || '—'}`;
@@ -220,9 +219,14 @@ export function mountHala(container) {
       machineRows.set(key, current);
     }
     const machineMarkup = machineRows.size
-      ? `<div class="hall-table-wrap"><table class="hall-table hall-compact-table"><thead><tr><th>Maszyna i zmiana</th><th>Wpisy</th><th>Wykonano</th><th>Odpad</th></tr></thead><tbody>${[...machineRows]
+      ? `<div class="hall-table-wrap"><table class="hall-table hall-compact-table"><thead><tr><th>Maszyna i zmiana</th><th>Wpisy</th><th>Wykonano</th><th>Odpad</th></tr></thead><tbody>${[
+          ...machineRows,
+        ]
           .sort((a, b) => a[0].localeCompare(b[0], 'pl'))
-          .map(([label, row]) => `<tr><td><strong>${esc(label)}</strong></td><td>${qty(row.entries)}</td><td>${qty(row.produced)}</td><td>${qty(row.waste)}</td></tr>`)
+          .map(
+            ([label, row]) =>
+              `<tr><td><strong>${esc(label)}</strong></td><td>${qty(row.entries)}</td><td>${qty(row.produced)}</td><td>${qty(row.waste)}</td></tr>`,
+          )
           .join('')}</tbody></table></div>`
       : '<div class="hall-empty">Brak wpisów Bobiny na dziś.</div>';
     const preservedFocus =

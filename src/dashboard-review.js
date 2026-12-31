@@ -2,8 +2,9 @@ import { modules } from './modules.js?v=mes2-48';
 import { sharedSession } from './shared-session.js?v=mes2-48';
 
 const escapeHtml = (value) =>
-  String(value ?? '').replace(/[&<>"']/g, (char) =>
-    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char],
+  String(value ?? '').replace(
+    /[&<>"']/g,
+    (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char],
   );
 
 const dateKey = (date = new Date()) => {
@@ -13,13 +14,16 @@ const dateKey = (date = new Date()) => {
   return `${year}-${month}-${day}`;
 };
 
-const rpc = (name) =>
-  sharedSession.client.request(`rpc/${name}`, { method: 'POST', body: {} });
+const rpc = (name) => sharedSession.client.request(`rpc/${name}`, { method: 'POST', body: {} });
 
 function itemState({ checked = false, count = 0, message = '' } = {}) {
   if (!checked) return { kind: 'unknown', label: 'Brak podsumowania', detail: message };
   if (count > 0) return { kind: 'action', label: 'Do sprawdzenia', detail: message };
-  return { kind: 'clear', label: 'Bez zaległości', detail: message || 'Brak spraw wymagających działania.' };
+  return {
+    kind: 'clear',
+    label: 'Bez zaległości',
+    detail: message || 'Brak spraw wymagających działania.',
+  };
 }
 
 function assignmentSummary(snapshot, today) {
@@ -32,9 +36,13 @@ function assignmentSummary(snapshot, today) {
   const todayCount = due.length - overdue;
   const parts = [];
   if (overdue)
-    parts.push(`${overdue} ${overdue === 1 ? 'zadanie po terminie' : overdue < 5 ? 'zadania po terminie' : 'zadań po terminie'}`);
+    parts.push(
+      `${overdue} ${overdue === 1 ? 'zadanie po terminie' : overdue < 5 ? 'zadania po terminie' : 'zadań po terminie'}`,
+    );
   if (todayCount)
-    parts.push(`${todayCount} ${todayCount === 1 ? 'zadanie na dziś' : todayCount < 5 ? 'zadania na dziś' : 'zadań na dziś'}`);
+    parts.push(
+      `${todayCount} ${todayCount === 1 ? 'zadanie na dziś' : todayCount < 5 ? 'zadania na dziś' : 'zadań na dziś'}`,
+    );
   return itemState({
     checked: true,
     count: due.length,
@@ -47,7 +55,8 @@ function productionSummaries(snapshot) {
   if (!orders) return new Map();
   const open = orders.filter((order) => !order.closed && !order.deleted_at);
   const wipPacking = open.reduce(
-    (sum, order) => sum + Math.max(0, Number(order.roll) - Number(order.packed) - Number(order.shortage)),
+    (sum, order) =>
+      sum + Math.max(0, Number(order.roll) - Number(order.packed) - Number(order.shortage)),
     0,
   );
   const wipGlue = open.reduce(
@@ -67,14 +76,18 @@ function productionSummaries(snapshot) {
 function cardTodaySummary(snapshot, today) {
   const entries = Array.isArray(snapshot?.entries) ? snapshot.entries : null;
   if (!entries) return itemState({ message: 'Nie udało się odczytać Karty pracy.' });
-  const count = entries.filter((entry) => String(entry.date || entry.day || '').slice(0, 10) === today).length;
+  const count = entries.filter(
+    (entry) => String(entry.date || entry.day || '').slice(0, 10) === today,
+  ).length;
   return { kind: 'info', label: 'Dane odczytane', detail: `${count} wpisów dodanych dzisiaj.` };
 }
 
 function atmTodaySummary(snapshot, today) {
   const entries = Array.isArray(snapshot?.entries) ? snapshot.entries : null;
   if (!entries) return itemState({ message: 'Nie udało się odczytać wpisów ATM.' });
-  const count = entries.filter((entry) => String(entry.date || entry.day || '').slice(0, 10) === today).length;
+  const count = entries.filter(
+    (entry) => String(entry.date || entry.day || '').slice(0, 10) === today,
+  ).length;
   return { kind: 'info', label: 'Dane odczytane', detail: `${count} wpisów dodanych dzisiaj.` };
 }
 
@@ -85,8 +98,14 @@ function portalSummary(snapshot) {
   const drafts = snapshot.documents.filter((document) => !document.published).length;
   const count = newProjects + drafts;
   const parts = [];
-  if (newProjects) parts.push(`${newProjects} ${newProjects === 1 ? 'nowy projekt' : newProjects < 5 ? 'nowe projekty' : 'nowych projektów'}`);
-  if (drafts) parts.push(`${drafts} ${drafts === 1 ? 'szkic dokumentu' : drafts < 5 ? 'szkice dokumentów' : 'szkiców dokumentów'}`);
+  if (newProjects)
+    parts.push(
+      `${newProjects} ${newProjects === 1 ? 'nowy projekt' : newProjects < 5 ? 'nowe projekty' : 'nowych projektów'}`,
+    );
+  if (drafts)
+    parts.push(
+      `${drafts} ${drafts === 1 ? 'szkic dokumentu' : drafts < 5 ? 'szkice dokumentów' : 'szkiców dokumentów'}`,
+    );
   return itemState({
     checked: true,
     count,
@@ -111,7 +130,9 @@ function buildModuleStates(visible, results, today) {
   const states = new Map(
     visible.map((module) => [
       module.id,
-      itemState({ message: 'Ten moduł nie udostępnia jeszcze wspólnego podsumowania na pulpicie.' }),
+      itemState({
+        message: 'Ten moduł nie udostępnia jeszcze wspólnego podsumowania na pulpicie.',
+      }),
     ]),
   );
 
@@ -215,7 +236,8 @@ export async function mountDashboardReview(root, visibleModules, productionPromi
   if (accessible.has('karta')) requests.set('card', rpc('mes2_card_snapshot'));
   if (accessible.has('atm')) requests.set('atm', rpc('mes2_atm_snapshot'));
   if (accessible.has('packing-list')) requests.set('packing', rpc('mes2_packing_list_snapshot'));
-  if (accessible.has('client-portal')) requests.set('portal', rpc('mes2_client_portal_admin_snapshot'));
+  if (accessible.has('client-portal'))
+    requests.set('portal', rpc('mes2_client_portal_admin_snapshot'));
 
   const entries = [...requests.entries()];
   const settled = await Promise.allSettled(entries.map(([, request]) => request));
@@ -246,9 +268,12 @@ export async function mountDashboardReview(root, visibleModules, productionPromi
     urgent.innerHTML = `<div class="dashboard-review-kicker">WYMAGA DZIAŁANIA · ${actionable.length}</div>${actionable
       .slice(0, 3)
       .map(row)
-      .join('')}${actionable.length > 3 ? `<details class="dashboard-review-more"><summary>Pokaż jeszcze ${actionable.length - 3}</summary>${actionable.slice(3).map(row).join('')}</details>` : ''}`;
+      .join(
+        '',
+      )}${actionable.length > 3 ? `<details class="dashboard-review-more"><summary>Pokaż jeszcze ${actionable.length - 3}</summary>${actionable.slice(3).map(row).join('')}</details>` : ''}`;
   } else {
-    urgent.innerHTML = '<div class="dashboard-review-empty"><strong>Nie znaleziono pilnych spraw</strong><span>To dotyczy tylko modułów, które udostępniają automatyczne podsumowanie.</span></div>';
+    urgent.innerHTML =
+      '<div class="dashboard-review-empty"><strong>Nie znaleziono pilnych spraw</strong><span>To dotyczy tylko modułów, które udostępniają automatyczne podsumowanie.</span></div>';
   }
   const visibleById = new Map(visible.map((module) => [module.id, module]));
   const selected = [

@@ -1700,8 +1700,7 @@ export async function mountPackingList(root) {
         }
       }
       downloadTabular(name);
-    }
-    else if (name === 'new') {
+    } else if (name === 'new') {
       doc = baseDoc();
       doc.seller = { ...state.seller };
       doc.sender = state.seller.name || doc.sender;

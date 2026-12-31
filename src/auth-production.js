@@ -324,24 +324,48 @@ export function createProductionAuth({
       await ensure();
       const response = await fetchImpl(`${base}/functions/v1/mes2-client-portal-admin`, {
         method: 'POST',
-        headers: { apikey: publicKey, Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+        headers: {
+          apikey: publicKey,
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
         body: JSON.stringify(body),
       });
       const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || `Operacja portalu nie powiodła się (${response.status}).`);
+      if (!response.ok)
+        throw new Error(result.error || `Operacja portalu nie powiodła się (${response.status}).`);
       return result;
     },
     async portalStorage(path, { blob, signed = false } = {}) {
       await ensure();
-      if (typeof path !== 'string' || path.startsWith('/') || path.split('/').some((part) => !part || part === '..')) throw new Error('Nieprawidłowa ścieżka pliku.');
+      if (
+        typeof path !== 'string' ||
+        path.startsWith('/') ||
+        path.split('/').some((part) => !part || part === '..')
+      )
+        throw new Error('Nieprawidłowa ścieżka pliku.');
       const encoded = path.split('/').map(encodeURIComponent).join('/');
-      const endpoint = signed ? `${base}/storage/v1/object/sign/portal-private/${encoded}` : `${base}/storage/v1/object/portal-private/${encoded}`;
+      const endpoint = signed
+        ? `${base}/storage/v1/object/sign/portal-private/${encoded}`
+        : `${base}/storage/v1/object/portal-private/${encoded}`;
       const response = await fetchImpl(endpoint, {
         method: signed ? 'POST' : blob ? 'POST' : 'GET',
-        headers: { apikey: publicKey, Authorization: `Bearer ${accessToken}`, ...(blob ? { 'Content-Type': blob.type || 'application/octet-stream', 'x-upsert': 'false' } : {}), ...(signed ? { 'Content-Type': 'application/json' } : {}) },
+        headers: {
+          apikey: publicKey,
+          Authorization: `Bearer ${accessToken}`,
+          ...(blob
+            ? { 'Content-Type': blob.type || 'application/octet-stream', 'x-upsert': 'false' }
+            : {}),
+          ...(signed ? { 'Content-Type': 'application/json' } : {}),
+        },
         ...(signed ? { body: JSON.stringify({ expiresIn: 60 }) } : blob ? { body: blob } : {}),
       });
-      if (!response.ok) throw new Error(signed ? 'Nie udało się przygotować bezpiecznego pobrania.' : `Nie udało się obsłużyć pliku (${response.status}).`);
+      if (!response.ok)
+        throw new Error(
+          signed
+            ? 'Nie udało się przygotować bezpiecznego pobrania.'
+            : `Nie udało się obsłużyć pliku (${response.status}).`,
+        );
       if (signed) {
         const url = (await response.json()).signedURL;
         return url.startsWith('http') ? url : base + url;

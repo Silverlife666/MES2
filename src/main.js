@@ -70,14 +70,18 @@ function filterNavigation(query) {
   navigation.querySelectorAll('.nav-link').forEach((link) => {
     const match =
       !normalized ||
-      link.querySelector('.nav-link-label')?.textContent.toLocaleLowerCase('pl-PL').includes(normalized);
+      link
+        .querySelector('.nav-link-label')
+        ?.textContent.toLocaleLowerCase('pl-PL')
+        .includes(normalized);
     link.hidden = !match;
     if (match) matches++;
   });
   const empty = navigation.querySelector('[data-nav-search-empty]');
   if (empty) empty.hidden = !normalized || matches > 0;
   const adminTitle = navigation.querySelector('.nav-admin');
-  if (adminTitle) adminTitle.hidden = navigation.querySelector('a[href="#/administracja"]')?.hidden || false;
+  if (adminTitle)
+    adminTitle.hidden = navigation.querySelector('a[href="#/administracja"]')?.hidden || false;
 }
 navigation.addEventListener('input', (event) => {
   if (!event.target.matches('[data-nav-search]')) return;
@@ -98,12 +102,32 @@ function renderHome() {
     otherGroups = [...new Set(secondary.map((m) => m.group))];
   const moduleCard = (m, featured = false) =>
     `<a class="home-work${featured ? ' home-work-featured' : ''}" href="#/modul/${m.id}"><span class="home-work-icon" aria-hidden="true">${m.icon}</span><span class="home-work-copy"><strong>${escapeHtml(moduleName(m))}</strong><small>${escapeHtml(m.description)}</small></span><span class="home-work-arrow" aria-hidden="true">→</span></a>`;
-  content.innerHTML = `<div class="home-dashboard"><header class="home-heading"><div><div class="eyebrow">PANEL GŁÓWNY</div><h1>Dzień dobry, ${escapeHtml(name || (role === 'admin' ? 'Administrator' : role === 'owner' ? 'Właściciel' : ''))}</h1><p>Wybierz obszar pracy lub sprawdź bieżący przepływ produkcji.</p></div><div class="home-environment"><span class="dot" aria-hidden="true"></span>Środowisko firmowe</div></header><section class="home-overview" aria-label="Bieżąca produkcja"><div class="home-focus"><div class="home-card-label">PODSUMOWANIE PRODUKCJI</div><h2>Przepływ zleceń</h2><p>Liczba otwartych zleceń i półproduktów oczekujących na kolejny etap.</p><div class="home-live" data-home-live role="status" aria-live="polite">Pobieram aktualny stan z Hali…</div><a class="home-text-link" href="#/modul/hala">Otwórz Halę <span aria-hidden="true">→</span></a></div><div class="home-today"><div class="home-card-label">ETAPY PRODUKCJI</div><h2>Od bobiny do gotowego produktu</h2><p>Przejdź bezpośrednio do wybranego etapu procesu.</p><div class="home-stage-links">${visible.filter((m) => ['bobina', 'pakowanie', 'klejenie'].includes(m.id)).map((m) => `<a href="#/modul/${m.id}"><span>${m.icon}</span><strong>${escapeHtml(m.name)}</strong></a>`).join('')}</div></div></section><div data-dashboard-review></div>${quick.length ? `<section class="home-section"><div class="home-section-heading"><div><h2>Planowanie i magazyn</h2><p>Skróty do planu, zadań biurowych i stanów.</p></div></div><div class="home-work-grid">${quick.map((m) => moduleCard(m, true)).join('')}</div></section>` : ''}${otherGroups.map((group) => `<section class="home-section"><div class="home-section-heading"><div><h2>${escapeHtml(group)}</h2></div></div><div class="home-work-grid home-work-grid-secondary">${secondary.filter((m) => m.group === group).map((m) => moduleCard(m)).join('')}</div></section>`).join('')}<div class="home-module-count">Dostępne moduły: ${visible.length}</div></div>`;
+  content.innerHTML = `<div class="home-dashboard"><header class="home-heading"><div><div class="eyebrow">PANEL GŁÓWNY</div><h1>Dzień dobry, ${escapeHtml(name || (role === 'admin' ? 'Administrator' : role === 'owner' ? 'Właściciel' : ''))}</h1><p>Wybierz obszar pracy lub sprawdź bieżący przepływ produkcji.</p></div><div class="home-environment"><span class="dot" aria-hidden="true"></span>Środowisko firmowe</div></header><section class="home-overview" aria-label="Bieżąca produkcja"><div class="home-focus"><div class="home-card-label">PODSUMOWANIE PRODUKCJI</div><h2>Przepływ zleceń</h2><p>Liczba otwartych zleceń i półproduktów oczekujących na kolejny etap.</p><div class="home-live" data-home-live role="status" aria-live="polite">Pobieram aktualny stan z Hali…</div><a class="home-text-link" href="#/modul/hala">Otwórz Halę <span aria-hidden="true">→</span></a></div><div class="home-today"><div class="home-card-label">ETAPY PRODUKCJI</div><h2>Od bobiny do gotowego produktu</h2><p>Przejdź bezpośrednio do wybranego etapu procesu.</p><div class="home-stage-links">${visible
+    .filter((m) => ['bobina', 'pakowanie', 'klejenie'].includes(m.id))
+    .map(
+      (m) =>
+        `<a href="#/modul/${m.id}"><span>${m.icon}</span><strong>${escapeHtml(m.name)}</strong></a>`,
+    )
+    .join(
+      '',
+    )}</div></div></section><div data-dashboard-review></div>${quick.length ? `<section class="home-section"><div class="home-section-heading"><div><h2>Planowanie i magazyn</h2><p>Skróty do planu, zadań biurowych i stanów.</p></div></div><div class="home-work-grid">${quick.map((m) => moduleCard(m, true)).join('')}</div></section>` : ''}${otherGroups
+    .map(
+      (group) =>
+        `<section class="home-section"><div class="home-section-heading"><div><h2>${escapeHtml(group)}</h2></div></div><div class="home-work-grid home-work-grid-secondary">${secondary
+          .filter((m) => m.group === group)
+          .map((m) => moduleCard(m))
+          .join('')}</div></section>`,
+    )
+    .join('')}<div class="home-module-count">Dostępne moduły: ${visible.length}</div></div>`;
   const live = content.querySelector('[data-home-live]');
   const productionPromise = ['bobina', 'pakowanie', 'klejenie', 'hala'].some((id) => byId.has(id))
     ? sharedSession.client.request('rpc/mes2_hall_snapshot', { method: 'POST', body: {} })
     : null;
-  void mountDashboardReview(content.querySelector('[data-dashboard-review]'), visible, productionPromise);
+  void mountDashboardReview(
+    content.querySelector('[data-dashboard-review]'),
+    visible,
+    productionPromise,
+  );
   if (productionPromise) {
     void productionPromise
       .then((snapshot) => {
@@ -112,7 +136,8 @@ function renderHome() {
           open = orders.filter((order) => !order.closed),
           wip1 = open.reduce(
             (total, order) =>
-              total + Math.max(0, Number(order.roll) - Number(order.packed) - Number(order.shortage)),
+              total +
+              Math.max(0, Number(order.roll) - Number(order.packed) - Number(order.shortage)),
             0,
           ),
           wip2 = open.reduce(
@@ -126,7 +151,8 @@ function renderHome() {
       .catch(() => {
         if (live.isConnected) {
           live.classList.add('is-error');
-          live.textContent = 'Nie udało się pobrać stanu produkcji. Otwórz Halę, aby spróbować ponownie.';
+          live.textContent =
+            'Nie udało się pobrać stanu produkcji. Otwórz Halę, aby spróbować ponownie.';
         }
       });
   } else {

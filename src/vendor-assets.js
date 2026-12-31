@@ -38,7 +38,8 @@ function loadAsset(name) {
       asset.ready()
         ? resolve()
         : reject(new Error('Biblioteka ' + asset.label + ' nie uruchomiła się poprawnie.'));
-    script.onerror = () => reject(new Error('Nie udało się załadować biblioteki ' + asset.label + '.'));
+    script.onerror = () =>
+      reject(new Error('Nie udało się załadować biblioteki ' + asset.label + '.'));
     document.head.append(script);
   }).finally(() => pending.delete(name));
 
