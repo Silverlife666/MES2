@@ -1,7 +1,7 @@
-import { warnOptional } from './error-feedback.js?v=mes2-54';
-import { sharedSession } from './shared-session.js?v=mes2-54';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-54';
-import { loadVendorAsset } from './vendor-assets.js?v=mes2-54';
+import { warnOptional } from './error-feedback.js?v=mes2-55';
+import { sharedSession } from './shared-session.js?v=mes2-55';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-55';
+import { loadVendorAsset } from './vendor-assets.js?v=mes2-55';
 // Karta pracy 2.0 — zintegrowany moduł demonstracyjny, zapis wyłącznie lokalny.
 
 const esc = (v) =>

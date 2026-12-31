@@ -1,4 +1,4 @@
-import { totalForOrder } from './bobina-reports.js?v=mes2-54';
+import { totalForOrder } from './bobina-reports.js?v=mes2-55';
 // Wyłącznie lokalny prototyp; nie łączy się z magazynem produkcyjnym.
 const esc = (v) =>
   String(v ?? '').replace(

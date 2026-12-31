@@ -1,5 +1,5 @@
-import { modules } from './modules.js?v=mes2-54';
-import { sharedSession } from './shared-session.js?v=mes2-54';
+import { modules } from './modules.js?v=mes2-55';
+import { sharedSession } from './shared-session.js?v=mes2-55';
 
 const escapeHtml = (value) =>
   String(value ?? '').replace(
@@ -211,15 +211,15 @@ export async function mountDashboardReview(root, visibleModules, productionPromi
   root.innerHTML = `
     <details class="dashboard-review" aria-labelledby="dashboard-review-title">
       <summary class="dashboard-review-head">
-        <span class="dashboard-review-heading"><span class="eyebrow">SPRAWY DO SPRAWDZENIA</span>
-        <span class="dashboard-review-title" id="dashboard-review-title">Wymaga uwagi</span></span>
+        <span class="dashboard-review-heading"><span class="eyebrow">PRZEGLĄD · ${Math.min(8, visible.length)} KLUCZOWYCH MODUŁÓW</span>
+        <span class="dashboard-review-title" id="dashboard-review-title">Do sprawdzenia dzisiaj</span></span>
         <span class="dashboard-review-summary-meta">
           <span class="dashboard-review-count" data-review-count>Sprawdzam…</span>
           <span class="dashboard-review-refresh" data-review-updated role="status">Sprawdzam moduły…</span>
         </span>
       </summary>
       <div class="dashboard-review-content">
-        <p class="dashboard-review-description">Najpilniejsze sprawy z dostępnych modułów.</p>
+        <p class="dashboard-review-description">Najpilniejsze sprawy są na górze; poniżej osiem kluczowych obszarów.</p>
         <div class="dashboard-review-urgent" data-review-urgent aria-live="polite"></div>
         <details class="dashboard-review-all">
           <summary>Stan najważniejszych modułów · ${Math.min(8, visible.length)} pozycji</summary>
@@ -279,11 +279,11 @@ export async function mountDashboardReview(root, visibleModules, productionPromi
   if (actionable.length) {
     count.textContent = `${actionable.length} ${actionable.length === 1 ? 'pilna sprawa' : actionable.length < 5 ? 'pilne sprawy' : 'pilnych spraw'}`;
     urgent.innerHTML = `<div class="dashboard-review-kicker">WYMAGA DZIAŁANIA · ${actionable.length}</div>${actionable
-      .slice(0, 2)
+      .slice(0, 3)
       .map(row)
       .join(
         '',
-      )}${actionable.length > 2 ? `<details class="dashboard-review-more"><summary>Pokaż jeszcze ${actionable.length - 2}</summary>${actionable.slice(2).map(row).join('')}</details>` : ''}`;
+      )}${actionable.length > 3 ? `<details class="dashboard-review-more"><summary>Pokaż jeszcze ${actionable.length - 3}</summary>${actionable.slice(3).map(row).join('')}</details>` : ''}`;
   } else {
     count.classList.add('clear');
     count.textContent = 'Brak pilnych spraw';
