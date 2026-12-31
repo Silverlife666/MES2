@@ -1,9 +1,9 @@
-import { warnOptional } from './error-feedback.js?v=mes2-50';
-import { refreshFailed, refreshRecovered } from './error-feedback.js?v=mes2-50';
-import { sharedSession } from './shared-session.js?v=mes2-50';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-50';
-import { displayEmployeeName } from './member-label.js?v=mes2-50';
-import { loadVendorAsset } from './vendor-assets.js?v=mes2-50';
+import { warnOptional } from './error-feedback.js?v=mes2-51';
+import { refreshFailed, refreshRecovered } from './error-feedback.js?v=mes2-51';
+import { sharedSession } from './shared-session.js?v=mes2-51';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-51';
+import { displayEmployeeName } from './member-label.js?v=mes2-51';
+import { loadVendorAsset } from './vendor-assets.js?v=mes2-51';
 const KEY = 'emburn-mes-2-demo-harmonogram-biuro-v1';
 const esc = (v) =>
   String(v ?? '').replace(
@@ -51,7 +51,8 @@ export async function mountDostawy(root) {
     filter = '',
     personFilter = '',
     editing = '',
-    notice = '';
+    notice = '',
+    overdueActionId = '';
   const client = sharedSession.client,
     permissions = sharedSession.permissions;
   const edit = () => permissions.has('dostawy.plan.edit'),
@@ -120,6 +121,7 @@ export async function mountDostawy(root) {
   const days = () => Array.from({ length: state.workSaturday ? 6 : 5 }, (_, i) => plus(week, i));
   const taskStatus = (a) => {
     if (a.completed) return ['is-done', 'WYKONANE'];
+    if (a.blocked) return ['is-blocked', 'WSTRZYMANE'];
     const today = iso(new Date()),
       diff = Math.round(
         (new Date(`${a.date}T12:00:00`) - new Date(`${today}T12:00:00`)) / 86400000,
@@ -173,14 +175,15 @@ export async function mountDostawy(root) {
     );
     return `<section class="panel office-overdue" aria-labelledby="office-overdue-title">
    <header class="office-overdue-head"><div><div class="eyebrow">TERMINY · HARMONOGRAM BIURO</div><h2 id="office-overdue-title">Zaległe zadania</h2><p>Otwarte po terminie, od najstarszych.</p></div><span class="office-overdue-count">${rows.length} ${rows.length === 1 ? 'zadanie' : 'zadań'}</span></header>
-   <div class="office-overdue-table-wrap"><table class="office-overdue-table"><thead><tr><th>Termin</th><th>Zadanie / dostawa</th><th>Osoba / firma</th><th>Opóźnienie</th><th>Akcje</th></tr></thead><tbody>
+   <div class="office-overdue-table-wrap"><table class="office-overdue-table"><thead><tr><th>Termin</th><th>Zadanie / dostawa</th><th>Osoba / firma</th><th>Opóźnienie / status</th><th>Akcje</th></tr></thead><tbody>
    ${rows
      .map((a) => {
        const n = age(a.date);
-       return `<tr><td class="office-overdue-date" data-label="Termin">${esc(label(a.date))}<small>${a.isFlex ? 'Bez godziny' : esc(a.time || 'Bez godziny')}</small></td><td data-label="Zadanie / dostawa"><strong>${esc(a.task)}</strong>${a.order ? `<small>Zlecenie: ${esc(a.order)}</small>` : ''}</td><td data-label="Osoba / firma">${esc(displayEmployeeName(a.employee || '—'))}</td><td data-label="Opóźnienie"><span class="office-delay ${n >= 3 ? 'critical' : ''}">${n} ${n === 1 ? 'dzień' : n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14) ? 'dni' : 'dni'}</span></td><td data-label="Akcje"><div class="office-overdue-actions">${edit() ? `<button type="button" data-edit="${esc(a.id)}">Edytuj</button><button type="button" data-complete-task="${esc(a.id)}">Wykonane</button>` : '—'}</div></td></tr>`;
+       return `<tr class="${a.blocked ? 'is-blocked' : ''}"><td class="office-overdue-date" data-label="Termin">${esc(label(a.date))}<small>${a.isFlex ? 'Bez godziny' : esc(a.time || 'Bez godziny')}</small></td><td data-label="Zadanie / dostawa"><strong>${esc(a.task)}</strong>${a.order ? `<small>Zlecenie: ${esc(a.order)}</small>` : ''}${a.blockedReason ? `<small class="production-block-reason">Wstrzymane: ${esc(a.blockedReason)}</small>` : ''}</td><td data-label="Osoba / firma">${esc(displayEmployeeName(a.employee || '—'))}</td><td data-label="Opóźnienie / status"><span class="office-delay ${n >= 3 ? 'critical' : ''}">${n} ${n === 1 ? 'dzień' : n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14) ? 'dni' : 'dni'}</span>${a.blocked ? '<small class="production-blocked-label">Wstrzymane</small>' : ''}</td><td data-label="Akcje"><div class="office-overdue-actions">${edit() ? `<button type="button" data-edit="${esc(a.id)}">Edytuj</button><button type="button" data-office-reschedule="${esc(a.id)}">Przełóż</button><button type="button" data-office-block="${esc(a.id)}">${a.blocked ? 'Odblokuj' : 'Wstrzymaj'}</button><button type="button" data-complete-task="${esc(a.id)}">Wykonane</button>` : '—'}</div></td></tr>`;
      })
      .join('')}
-   </tbody></table></div></section>`;
+   </tbody></table></div></section>
+   <dialog class="schedule-modal schedule-overdue-dialog" data-office-action-dialog aria-labelledby="office-action-title"><form class="schedule-overdue-form" data-office-action-form><header><h2 id="office-action-title" data-office-action-title></h2><button type="button" data-office-action-close aria-label="Zamknij">×</button></header><div class="schedule-overdue-dialog-body"><label data-office-date-wrap hidden>Nowy termin<input type="date" data-office-date></label><label data-office-reason-wrap hidden>Powód wstrzymania<textarea rows="3" maxlength="300" data-office-reason placeholder="Np. brak dostawy lub oczekiwanie na decyzję"></textarea></label><p class="schedule-overdue-error" data-office-action-error role="alert" hidden></p><div class="schedule-overdue-actions"><button class="button" type="submit" data-office-action-submit>Zapisz</button><button type="button" data-office-action-close>Anuluj</button></div></div></form></dialog>`;
   };
   function render() {
     const overdue = state.assignments.filter(
@@ -243,7 +246,7 @@ export async function mountDostawy(root) {
             ? row
                 .map((a) => {
                   const [stateClass, stateLabel] = taskStatus(a);
-                  return `<div class="office-task ${stateClass}"><div class="office-task-main"><span class="office-time">${a.isFlex ? 'FLEX' : esc(a.time || '—')}</span><strong>${esc(displayEmployeeName(a.employee))}</strong><span>— ${esc(a.task)}</span><small>${esc(a.order || 'bez numeru')}${a.notes ? ` · ${esc(a.notes)}` : ''}</small></div><div class="office-task-actions"><span class="office-state">${stateLabel}</span><label title="Oznacz jako wykonane"><input type="checkbox" data-complete="${esc(a.id)}" ${edit() ? '' : 'disabled'} ${a.completed ? 'checked' : ''}> Gotowe</label>${edit() ? `<button data-edit="${esc(a.id)}">Edytuj</button><button data-delete="${esc(a.id)}">Usuń</button>` : ''}</div></div>`;
+                  return `<div class="office-task ${stateClass}"><div class="office-task-main"><span class="office-time">${a.isFlex ? 'FLEX' : esc(a.time || '—')}</span><strong>${esc(displayEmployeeName(a.employee))}</strong><span>— ${esc(a.task)}</span><small>${esc(a.order || 'bez numeru')}${a.notes ? ` · ${esc(a.notes)}` : ''}${a.blockedReason ? ` · Wstrzymane: ${esc(a.blockedReason)}` : ''}</small></div><div class="office-task-actions"><span class="office-state">${stateLabel}</span><label title="Oznacz jako wykonane"><input type="checkbox" data-complete="${esc(a.id)}" ${edit() ? '' : 'disabled'} ${a.completed ? 'checked' : ''}> Gotowe</label>${edit() ? `<button data-edit="${esc(a.id)}">Edytuj</button><button data-office-toggle-block="${esc(a.id)}">${a.blocked ? 'Odblokuj' : 'Wstrzymaj'}</button><button data-delete="${esc(a.id)}">Usuń</button>` : ''}</div></div>`;
                 })
                 .join('')
             : '<span class="schedule-empty">Brak zaplanowanych zadań</span>'
@@ -264,6 +267,75 @@ export async function mountDostawy(root) {
           }
         }),
     );
+    const officeActionDialog = root.querySelector('[data-office-action-dialog]');
+    const openOfficeAction = (id, mode) => {
+      const assignment = state.assignments.find((item) => item.id === id);
+      if (!assignment || !officeActionDialog) return;
+      overdueActionId = id;
+      const reschedule = mode === 'reschedule';
+      root.querySelector('[data-office-action-title]').textContent = reschedule
+        ? 'Przełóż zadanie'
+        : 'Wstrzymaj zadanie';
+      root.querySelector('[data-office-date-wrap]').hidden = !reschedule;
+      root.querySelector('[data-office-reason-wrap]').hidden = reschedule;
+      root.querySelector('[data-office-date]').value = assignment.date || iso(new Date());
+      root.querySelector('[data-office-reason]').value = assignment.blockedReason || '';
+      root.querySelector('[data-office-action-error]').hidden = true;
+      root.querySelector('[data-office-action-submit]').textContent = reschedule
+        ? 'Zapisz termin'
+        : 'Wstrzymaj zadanie';
+      officeActionDialog.dataset.mode = mode;
+      officeActionDialog.showModal();
+    };
+    root.querySelectorAll('[data-office-action-close]').forEach((button) => {
+      button.onclick = () => officeActionDialog?.close();
+    });
+    root.querySelectorAll('[data-office-reschedule]').forEach((button) => {
+      button.onclick = () => openOfficeAction(button.dataset.officeReschedule, 'reschedule');
+    });
+    root.querySelectorAll('[data-office-block], [data-office-toggle-block]').forEach((button) => {
+      button.onclick = () => {
+        const id = button.dataset.officeBlock || button.dataset.officeToggleBlock;
+        const assignment = state.assignments.find((item) => item.id === id);
+        if (!assignment) return;
+        if (assignment.blocked) {
+          assignment.blocked = false;
+          assignment.blockedReason = '';
+          notice = 'Zadanie zostało odblokowane.';
+          save();
+          render();
+        } else openOfficeAction(assignment.id, 'block');
+      };
+    });
+    root.querySelector('[data-office-action-form]')?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const assignment = state.assignments.find((item) => item.id === overdueActionId);
+      if (!assignment) return officeActionDialog?.close();
+      const error = root.querySelector('[data-office-action-error]');
+      if (officeActionDialog?.dataset.mode === 'reschedule') {
+        const nextDate = root.querySelector('[data-office-date]').value;
+        if (!nextDate) {
+          error.textContent = 'Wybierz nowy termin.';
+          error.hidden = false;
+          return;
+        }
+        assignment.date = nextDate;
+        notice = 'Termin zadania został zmieniony.';
+      } else {
+        const reason = root.querySelector('[data-office-reason]').value.trim();
+        if (!reason) {
+          error.textContent = 'Wpisz powód wstrzymania zadania.';
+          error.hidden = false;
+          return;
+        }
+        assignment.blocked = true;
+        assignment.blockedReason = reason;
+        notice = 'Zadanie zostało wstrzymane.';
+      }
+      officeActionDialog?.close();
+      save();
+      render();
+    });
     const updateDate = () => {
       week = monday(root.querySelector('#office-week').value || iso(new Date()));
       if (scope === 'day') sub = days()[0];
@@ -310,6 +382,8 @@ export async function mountDostawy(root) {
             order: String(f.get('order') || '').trim(),
             notes: String(f.get('notes') || '').trim(),
             completed: editing ? Boolean(formItem.completed) : false,
+            blocked: editing ? Boolean(formItem.blocked) : false,
+            blockedReason: editing ? String(formItem.blockedReason || '') : '',
           };
         if (!a.employee || !a.task) {
           notice = 'Wpisz osobę / firmę i opis pozycji.';

@@ -547,3 +547,6 @@
 .schedule-overdue-actions>*{min-height:40px}
 .schedule-overdue-error{margin:0;color:#a42d2d;font-size:13px}
 @media(max-width:700px){.production-overdue .office-overdue-actions{min-width:0;gap:6px}.production-overdue .office-overdue-actions button{min-height:38px;padding:7px 9px}}
+.office-task.is-blocked{border-left-color:#c07816;background:#fff8e9}
+.office-task.is-blocked .office-state{color:#8a5100;font-weight:800}
+.office-task-actions button[data-office-toggle-block]{color:#8a5100}
