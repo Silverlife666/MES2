@@ -533,3 +533,17 @@
 @media(max-width:720px){.dashboard-review{padding:15px}.dashboard-review-head{display:block}.dashboard-review-refresh{display:block;margin-top:7px}.dashboard-review-row,.dashboard-review-list .dashboard-review-row{grid-template-columns:1fr auto;gap:5px 9px}.dashboard-review-detail{grid-column:1;grid-row:2}.dashboard-review-badge{grid-column:2;grid-row:1/3}.dashboard-review-list{grid-template-columns:1fr}.dashboard-review-empty{align-items:flex-start;flex-direction:column;gap:3px}}
 @media(prefers-reduced-motion:reduce){.dashboard-review-row{transition-duration:.01ms}}
 .schedule-task .schedule-task-completed{width:max-content;border-radius:10px;padding:2px 6px;background:#dff3e9;color:#176545;font-weight:750}
+.production-overdue .office-overdue-actions{min-width:220px}
+.production-overdue .office-overdue-actions button{min-height:34px}
+.production-block-reason,.production-blocked-label{color:#9a4c00!important;font-weight:700}
+.schedule-overdue-dialog{width:min(480px,calc(100vw - 32px));padding:0}
+.schedule-overdue-dialog::backdrop{background:#10233ba8}
+.schedule-overdue-form>header{display:flex;align-items:center;justify-content:space-between;padding:15px 18px;border-bottom:1px solid #dce5ef}
+.schedule-overdue-form>header h2{margin:0;color:#173b63;font-size:18px}
+.schedule-overdue-dialog-body{display:grid;gap:12px;padding:16px}
+.schedule-overdue-dialog-body label{display:grid;gap:6px;color:#425b78;font-size:12px;font-weight:750}
+.schedule-overdue-dialog-body input,.schedule-overdue-dialog-body textarea{width:100%;padding:10px;border:1px solid #c5d3e2;border-radius:7px;background:#fff;color:#14263d;font:inherit;font-size:14px}
+.schedule-overdue-actions{display:flex;gap:8px;flex-wrap:wrap}
+.schedule-overdue-actions>*{min-height:40px}
+.schedule-overdue-error{margin:0;color:#a42d2d;font-size:13px}
+@media(max-width:700px){.production-overdue .office-overdue-actions{min-width:0;gap:6px}.production-overdue .office-overdue-actions button{min-height:38px;padding:7px 9px}}

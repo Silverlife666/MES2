@@ -1,7 +1,7 @@
-import { installProductionRefresh } from './auto-refresh.js?v=mes2-49';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-49';
-import { sharedSession } from './shared-session.js?v=mes2-49';
-import { loadVendorAsset } from './vendor-assets.js?v=mes2-49';
+import { installProductionRefresh } from './auto-refresh.js?v=mes2-50';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-50';
+import { sharedSession } from './shared-session.js?v=mes2-50';
+import { loadVendorAsset } from './vendor-assets.js?v=mes2-50';
 const esc = (v) =>
   String(v ?? '').replace(
     /[&<>"']/g,

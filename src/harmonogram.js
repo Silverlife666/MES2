@@ -1,9 +1,9 @@
-import { warnOptional } from './error-feedback.js?v=mes2-49';
-import { sharedSession } from './shared-session.js?v=mes2-49';
-import { displayEmployeeName } from './member-label.js?v=mes2-49';
+import { warnOptional } from './error-feedback.js?v=mes2-50';
+import { sharedSession } from './shared-session.js?v=mes2-50';
+import { displayEmployeeName } from './member-label.js?v=mes2-50';
 // Plan produkcji współdzielony w projekcie testowym Supabase.
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-49';
-import { loadVendorAsset } from './vendor-assets.js?v=mes2-49';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-50';
+import { loadVendorAsset } from './vendor-assets.js?v=mes2-50';
 
 const esc = (v) =>
   String(v ?? '').replace(
@@ -15,8 +15,12 @@ const uid = () =>
 const iso = (d) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const today = () => iso(new Date());
+const validDate = (value) =>
+  typeof value === 'string' &&
+  /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+  iso(new Date(`${value}T12:00:00`)) === value;
 const dateLabel = (s) => {
-  if (!s) return '—';
+  if (!validDate(s)) return '—';
   const [y, m, d] = s.split('-');
   return `${d}.${m}.${y}`;
 };
@@ -52,7 +56,9 @@ export async function mountHarmonogram(root) {
     selectedDay = week,
     editId = '',
     orderFilter = '',
-    notice = '';
+    notice = '',
+    overdueActionId = '',
+    overdueActionMode = '';
   const member = sharedSession.member,
     permissions = sharedSession.permissions,
     client = sharedSession.client;
@@ -145,25 +151,40 @@ export async function mountHarmonogram(root) {
     if (!items.length) return '';
     const now = today();
     const age = (date) =>
-      Math.round((new Date(`${now}T12:00:00`) - new Date(`${date}T12:00:00`)) / 86400000);
+      validDate(date)
+        ? Math.round((new Date(`${now}T12:00:00`) - new Date(`${date}T12:00:00`)) / 86400000)
+        : null;
     const rows = [...items].sort(
-      (a, b) => a.date.localeCompare(b.date) || String(a.task).localeCompare(String(b.task), 'pl'),
+      (a, b) =>
+        (validDate(a.date) ? a.date : '9999-12-31').localeCompare(
+          validDate(b.date) ? b.date : '9999-12-31',
+        ) || String(a.task).localeCompare(String(b.task), 'pl'),
     );
-    return `<section class="panel office-overdue" aria-labelledby="production-overdue-title">
-      <header class="office-overdue-head"><div><div class="eyebrow">TERMINY · PLAN PRODUKCJI</div><h2 id="production-overdue-title">Zaległe zadania</h2><p>Otwarte po terminie, od najstarszych.</p></div><span class="office-overdue-count">${rows.length} ${rows.length === 1 ? 'zadanie' : rows.length < 5 ? 'zadania' : 'zadań'}</span></header>
-      <div class="office-overdue-table-wrap"><table class="office-overdue-table"><thead><tr><th>Termin</th><th>Zadanie / zlecenie</th><th>Pracownik</th><th>Opóźnienie</th><th>Akcje</th></tr></thead><tbody>
+    const noDate = rows.filter((assignment) => !validDate(assignment.date)).length;
+    return `<section class="panel office-overdue production-overdue" aria-labelledby="production-overdue-title">
+      <header class="office-overdue-head"><div><div class="eyebrow">TERMINY · PLAN PRODUKCJI</div><h2 id="production-overdue-title">Zaległe zadania</h2><p>Po terminie lub bez terminu, od najstarszych.</p></div><span class="office-overdue-count">${rows.length} ${rows.length === 1 ? 'pozycja' : 'pozycji'}${noDate ? ` · ${noDate} bez terminu` : ''}</span></header>
+      <div class="office-overdue-table-wrap"><table class="office-overdue-table"><thead><tr><th>Termin</th><th>Zadanie / zlecenie</th><th>Pracownik</th><th>Opóźnienie / status</th><th>Akcje</th></tr></thead><tbody>
       ${rows
         .map((assignment) => {
           const lateDays = age(assignment.date);
-          return `<tr><td class="office-overdue-date" data-label="Termin">${dateLabel(assignment.date)}<small>Zmiana ${esc(assignment.shift || '—')}</small></td><td data-label="Zadanie / zlecenie"><strong>${esc(assignment.task)}</strong>${assignment.order ? `<small>Zlecenie: ${esc(assignment.order)}</small>` : ''}</td><td data-label="Pracownik">${esc(displayEmployeeName(assignment.employee || '—'))}</td><td data-label="Opóźnienie"><span class="office-delay ${lateDays >= 3 ? 'critical' : ''}">${lateDays} ${lateDays === 1 ? 'dzień' : 'dni'}</span></td><td data-label="Akcje"><div class="office-overdue-actions">${edit() ? `<button type="button" data-overdue-complete="${esc(assignment.id)}">Wykonane</button>` : '—'}</div></td></tr>`;
+          const ageLabel =
+            lateDays === null
+              ? '<span class="office-delay no-date">Brak terminu</span>'
+              : `<span class="office-delay ${lateDays >= 3 ? 'critical' : ''}">${lateDays} ${lateDays === 1 ? 'dzień' : 'dni'}</span>`;
+          const actionButtons = edit()
+            ? `<button type="button" data-overdue-edit="${esc(assignment.id)}">Edytuj</button><button type="button" data-overdue-reschedule="${esc(assignment.id)}">Przełóż</button><button type="button" data-overdue-block="${esc(assignment.id)}">${assignment.blocked ? 'Odblokuj' : 'Wstrzymaj'}</button><button type="button" data-overdue-complete="${esc(assignment.id)}">Wykonane</button>`
+            : '—';
+          return `<tr class="${assignment.blocked ? 'is-blocked' : ''}"><td class="office-overdue-date" data-label="Termin">${validDate(assignment.date) ? dateLabel(assignment.date) : 'Brak terminu'}<small>Zmiana ${esc(assignment.shift || '—')}</small></td><td data-label="Zadanie / zlecenie"><strong>${esc(assignment.task || 'Bez opisu')}</strong>${assignment.order ? `<small>Zlecenie: ${esc(assignment.order)}</small>` : ''}${assignment.blockedReason ? `<small class="production-block-reason">Wstrzymane: ${esc(assignment.blockedReason)}</small>` : ''}</td><td data-label="Pracownik">${esc(displayEmployeeName(assignment.employee || '—'))}</td><td data-label="Opóźnienie / status">${ageLabel}${assignment.blocked ? '<small class="production-blocked-label">Wstrzymane</small>' : ''}</td><td data-label="Akcje"><div class="office-overdue-actions">${actionButtons}</div></td></tr>`;
         })
         .join('')}
-      </tbody></table></div></section>`;
+      </tbody></table></div></section>
+      <dialog class="schedule-modal schedule-overdue-dialog" data-overdue-dialog aria-labelledby="overdue-dialog-title"><form class="schedule-overdue-form" data-overdue-form><header><h2 id="overdue-dialog-title" data-overdue-title></h2><button type="button" data-overdue-close aria-label="Zamknij">×</button></header><div class="schedule-overdue-dialog-body"><label data-overdue-date-wrap hidden>Nowy termin<input type="date" data-overdue-date></label><label data-overdue-reason-wrap hidden>Powód wstrzymania<textarea rows="3" maxlength="300" data-overdue-reason placeholder="Np. brak materiału lub oczekiwanie na decyzję"></textarea></label><p class="schedule-overdue-error" data-overdue-error role="alert" hidden></p><div class="schedule-overdue-actions"><button class="button" type="submit" data-overdue-submit>Zapisz</button><button type="button" data-overdue-close>Anuluj</button></div></div></form></dialog>`;
   };
   function render() {
     if (!days().includes(selectedDay)) selectedDay = week;
     const overdue = state.assignments.filter(
-      (assignment) => !assignment.completed && assignment.date < today(),
+      (assignment) =>
+        !assignment.completed && (!validDate(assignment.date) || assignment.date < today()),
     );
     const taskCount = state.assignments.filter((a) => days().includes(a.date)).length;
     const staffCount = new Set(
@@ -245,6 +266,91 @@ export async function mountHarmonogram(root) {
       .querySelector('#schedule-pdf-day')
       ?.addEventListener('change', (e) => (selectedDay = e.target.value));
 
+    const overdueDialog = root.querySelector('[data-overdue-dialog]');
+    const openOverdueDialog = (id, mode) => {
+      const assignment = state.assignments.find((item) => item.id === id);
+      if (!assignment || !overdueDialog) return;
+      overdueActionId = id;
+      overdueActionMode = mode;
+      const reschedule = mode === 'reschedule';
+      root.querySelector('[data-overdue-title]').textContent = reschedule
+        ? 'Przełóż zadanie'
+        : 'Wstrzymaj zadanie';
+      root.querySelector('[data-overdue-date-wrap]').hidden = !reschedule;
+      root.querySelector('[data-overdue-reason-wrap]').hidden = reschedule;
+      root.querySelector('[data-overdue-date]').value = validDate(assignment.date)
+        ? assignment.date
+        : today();
+      root.querySelector('[data-overdue-reason]').value = assignment.blockedReason || '';
+      root.querySelector('[data-overdue-error]').hidden = true;
+      root.querySelector('[data-overdue-submit]').textContent = reschedule
+        ? 'Zapisz termin'
+        : 'Wstrzymaj zadanie';
+      overdueDialog.showModal();
+    };
+    root.querySelectorAll('[data-overdue-close]').forEach((button) => {
+      button.onclick = () => overdueDialog?.close();
+    });
+    root.querySelector('[data-overdue-form]')?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const assignment = state.assignments.find((item) => item.id === overdueActionId);
+      if (!assignment) return overdueDialog?.close();
+      const error = root.querySelector('[data-overdue-error]');
+      if (overdueActionMode === 'reschedule') {
+        const nextDate = root.querySelector('[data-overdue-date]').value;
+        if (!validDate(nextDate)) {
+          error.textContent = 'Wybierz prawidłowy termin.';
+          error.hidden = false;
+          return;
+        }
+        assignment.date = nextDate;
+        notice = 'Termin zadania został zmieniony.';
+      } else {
+        const reason = root.querySelector('[data-overdue-reason]').value.trim();
+        if (!reason) {
+          error.textContent = 'Wpisz powód wstrzymania zadania.';
+          error.hidden = false;
+          return;
+        }
+        assignment.blocked = true;
+        assignment.blockedReason = reason;
+        notice = 'Zadanie zostało wstrzymane.';
+      }
+      overdueDialog?.close();
+      save();
+      render();
+    });
+    root.querySelectorAll('[data-overdue-edit]').forEach((button) => {
+      button.onclick = () => {
+        const assignment = state.assignments.find((item) => item.id === button.dataset.overdueEdit);
+        if (!assignment) return;
+        editId = assignment.id;
+        week = mondayOf(validDate(assignment.date) ? assignment.date : today());
+        selectedDay = validDate(assignment.date) ? assignment.date : week;
+        render();
+        root
+          .querySelector('#schedule-form')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      };
+    });
+    root.querySelectorAll('[data-overdue-reschedule]').forEach((button) => {
+      button.onclick = () => openOverdueDialog(button.dataset.overdueReschedule, 'reschedule');
+    });
+    root.querySelectorAll('[data-overdue-block]').forEach((button) => {
+      button.onclick = () => {
+        const assignment = state.assignments.find(
+          (item) => item.id === button.dataset.overdueBlock,
+        );
+        if (!assignment) return;
+        if (assignment.blocked) {
+          assignment.blocked = false;
+          assignment.blockedReason = '';
+          notice = 'Zadanie zostało odblokowane.';
+          save();
+          render();
+        } else openOverdueDialog(assignment.id, 'block');
+      };
+    });
     root.querySelectorAll('[data-overdue-complete]').forEach((button) => {
       button.onclick = () => {
         const assignment = state.assignments.find(
@@ -270,6 +376,10 @@ export async function mountHarmonogram(root) {
             task: String(f.get('task')).trim(),
             order: String(f.get('order')).trim(),
             notes: String(f.get('notes')).trim(),
+            completed: Boolean(state.assignments.find((item) => item.id === editId)?.completed),
+            blocked: Boolean(state.assignments.find((item) => item.id === editId)?.blocked),
+            blockedReason:
+              state.assignments.find((item) => item.id === editId)?.blockedReason || '',
             updatedAt: Date.now(),
           };
         if (!a.employee || !a.task) {
