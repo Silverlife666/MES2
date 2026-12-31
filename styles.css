@@ -550,3 +550,163 @@
 .office-task.is-blocked{border-left-color:#c07816;background:#fff8e9}
 .office-task.is-blocked .office-state{color:#8a5100;font-weight:800}
 .office-task-actions button[data-office-toggle-block]{color:#8a5100}
+
+
+/* Warstwy 3D MES web: płyta, treść wyniesiona nad nią i nakładki. */
+:root {
+  --mes-layer-panel: 0 2px 6px #10233b12, 0 12px 26px #10233b16;
+  --mes-layer-card: 0 3px 8px #10233b16, 0 14px 28px #10233b18;
+  --mes-layer-card-hover: 0 16px 32px #10233b24, 0 5px 12px #10233b16;
+  --mes-layer-overlay: 0 24px 64px #10233b42, 0 7px 18px #10233b25;
+}
+
+.topbar {
+  box-shadow: 0 4px 14px #10233b12;
+}
+
+.main .panel {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+  border-color: transparent;
+  transform: perspective(1000px) rotateX(3.2deg) rotateY(-0.8deg) translateZ(14px);
+  transform-style: preserve-3d;
+  transform-origin: center top;
+  box-shadow: var(--mes-layer-panel);
+}
+
+.main .panel::before,
+.main .card::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 4px 6px -9px;
+  border: 1px solid #cbd9e8;
+  border-radius: inherit;
+  background: #dce6f2;
+  box-shadow: 0 11px 22px #10233b20;
+  transform: translateZ(-18px) translateY(8px);
+  pointer-events: none;
+}
+
+.main .panel::after,
+.main .card::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border: 1px solid #e0e8f1;
+  border-radius: inherit;
+  background: #fff;
+  transform: translateZ(0);
+  pointer-events: none;
+}
+
+.main .panel > .panel-heading,
+.main .panel > .online-section-head,
+.main .panel > form,
+.main .panel > .table-wrap {
+  transform: translateZ(10px);
+}
+
+.main .cards {
+  perspective: 1100px;
+  perspective-origin: 50% 35%;
+  transform-style: preserve-3d;
+}
+
+.main .card {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+  border-color: transparent;
+  transform: translateZ(20px) rotateX(3.2deg) rotateY(-1.6deg);
+  transform-style: preserve-3d;
+  transform-origin: center center;
+  box-shadow: var(--mes-layer-card);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms ease, border-color 160ms ease;
+}
+
+.main .card:hover {
+  box-shadow: var(--mes-layer-card-hover);
+}
+
+.main .card:focus-visible {
+  transform: translateZ(28px) rotateX(2deg);
+  outline: 2px solid #78a5e0;
+  outline-offset: 3px;
+  box-shadow: var(--mes-layer-card-hover);
+}
+
+.main .card .card-icon,
+.main .card .card-body,
+.main .card .arrow {
+  transform: translateZ(17px);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .main .card:hover {
+    transform: translateZ(38px) rotateX(5deg) rotateY(-2.4deg);
+  }
+
+  .main .card:hover .card-icon {
+    transform: translateZ(30px) rotateY(-10deg);
+  }
+}
+
+.schedule-modal,
+.bobina-edit-dialog {
+  transform: perspective(1000px) translateZ(42px) rotateX(2deg) rotateY(-0.8deg);
+  transform-style: preserve-3d;
+  box-shadow: var(--mes-layer-overlay);
+}
+
+#schedule-inbox .inbox-panel {
+  transform: perspective(900px) translateZ(30px) rotateX(1.5deg) rotateY(-0.7deg);
+  transform-style: preserve-3d;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main .panel,
+  .main .panel > .panel-heading,
+  .main .panel > .online-section-head,
+  .main .panel > form,
+  .main .panel > .table-wrap,
+  .main .card,
+  .main .card .card-icon,
+  .main .card .card-body,
+  .main .card .arrow,
+  .main .panel::before,
+  .main .panel::after,
+  .main .card::before,
+  .main .card::after,
+  .schedule-modal,
+  .bobina-edit-dialog,
+  #schedule-inbox .inbox-panel {
+    transform: none;
+    transition: none;
+  }
+}
+
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+  .main .panel {
+    transform: perspective(900px) rotateX(1deg) translateZ(5px);
+  }
+
+  .main .card {
+    transform: translateZ(11px) rotateX(1.4deg) rotateY(-0.5deg);
+  }
+
+  .main .panel > .panel-heading,
+  .main .panel > .online-section-head,
+  .main .panel > form,
+  .main .panel > .table-wrap {
+    transform: translateZ(5px);
+  }
+
+  .main .panel::before,
+  .main .card::before {
+    inset: 3px 4px -7px;
+    transform: translateZ(-12px) translateY(5px);
+  }
+}
