@@ -1,10 +1,10 @@
 {
-  "version": "2.0.55",
+  "version": "2.0.56",
   "notes": [
-    "Web 2.0.55: poprawiony komunikat aktualizacji; po wdrożeniu 2.0.54 nie będzie wracał po odświeżeniu."
+    "Web 2.0.56: pulpit w układzie z kartami przepływu produkcji, pilnymi sprawami i ikonami modułów."
   ],
   "androidVersionCode": 28,
-  "windowsVersion": "2.0.51",
+  "windowsVersion": "2.0.52",
   "androidDownload": "",
   "windowsDownload": "",
   "pushPublicKey": "BBZ1NOJ91e3jhprnEr0gDW_mgOqt8s2fwSsZqjO0nh3hvIduoD2cj3mdPCNVGGKB1Fq3kVjI7KOHBKohCjcHvaw",
@@ -16,9 +16,9 @@
     "versionCode": 28
   },
   "windowsPackage": {
-    "version": "2.0.51",
-    "path": "windows/2.0.51/Emburn-MES2-Desktop-Setup.exe",
-    "sha256": "92347b8c5b20cca9e1bdc3ee038812cd5d39ee663ce1e4f9a8846c5b638e5862",
+    "version": "2.0.52",
+    "path": "windows/2.0.52/Emburn-MES2-Desktop-Setup.exe",
+    "sha256": "dd7bddb494ee3523ad0be327059da853cc6426c29260802308be7316e6fa29fa",
     "size": 2531328
   }
 }
