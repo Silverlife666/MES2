@@ -1,24 +1,24 @@
 {
-  "version": "2.0.52",
+  "version": "2.0.53",
   "notes": [
-    "Web 2.0.52: przeprojektowany pulpit, bez efektów 3D, z przepływem produkcji i szybkimi przejściami do pracy."
+    "Web 2.0.53: pulpit w układzie trzech kart, czytelniejsze sekcje modułów i widok mobilny."
   ],
-  "androidVersionCode": 27,
-  "windowsVersion": "2.0.49",
+  "androidVersionCode": 28,
+  "windowsVersion": "2.0.50",
   "androidDownload": "",
   "windowsDownload": "",
   "pushPublicKey": "BBZ1NOJ91e3jhprnEr0gDW_mgOqt8s2fwSsZqjO0nh3hvIduoD2cj3mdPCNVGGKB1Fq3kVjI7KOHBKohCjcHvaw",
   "androidPackage": {
-    "version": "2.0.31",
-    "path": "android/27/Emburn-MES2-Android.apk",
-    "sha256": "2c6251a289e9d538b8ea1a358461e86ca3cf41c64070d1ab7d305d9e8d0909fa",
+    "version": "2.0.32",
+    "path": "android/28/Emburn-MES2-Android.apk",
+    "sha256": "493e64f1b02fb361b58109b0a045b36e8df78db1e89eb30e4559a0364104393a",
     "size": 2166536,
-    "versionCode": 27
+    "versionCode": 28
   },
   "windowsPackage": {
-    "version": "2.0.49",
-    "path": "windows/2.0.49/Emburn-MES2-Desktop-Setup.exe",
-    "sha256": "4a8b4b91738bc35275117a911fc1af61dc78f3244d66fec2caccfe7a20c6a7c0",
+    "version": "2.0.50",
+    "path": "windows/2.0.50/Emburn-MES2-Desktop-Setup.exe",
+    "sha256": "4a5bb86b8a4cc327c1248f4fc1d81bc166cc6ecd03f5f088964b6a3f7b6472b6",
     "size": 2530816
   }
 }

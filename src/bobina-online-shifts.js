@@ -1,5 +1,5 @@
-import { shiftTable } from './bobina-shift-table.js?v=mes2-53';
-import { shiftGroups, shiftBounds } from './bobina-shifts.js?v=mes2-53';
+import { shiftTable } from './bobina-shift-table.js?v=mes2-54';
+import { shiftGroups, shiftBounds } from './bobina-shifts.js?v=mes2-54';
 const esc = (v) =>
   String(v ?? '').replace(
     /[&<>"']/g,

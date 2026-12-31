@@ -1,5 +1,5 @@
-import { sharedSession } from './shared-session.js?v=mes2-53';
-import { onlineStock } from './bobina-online-calcs.js?v=mes2-53';
+import { sharedSession } from './shared-session.js?v=mes2-54';
+import { onlineStock } from './bobina-online-calcs.js?v=mes2-54';
 const KEYS = {
   bobina: 'emburn-mes-2-demo-bobina-v1',
   pakowanie: 'emburn-mes-2-demo-pakowanie-v1',
