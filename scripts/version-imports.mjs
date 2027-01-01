@@ -42,6 +42,9 @@ await update(join(root, 'sw.js'), (s) =>
     .replace(/const IMPORT_VERSION = '[^']*';/, "const IMPORT_VERSION = '" + version + "';")
     .replace(/const CACHE = '[^']*';/, "const CACHE = 'emburn-mes-shell-" + version + "';"),
 );
+await update(join(root, 'src/releases.js'), (s) =>
+  s.replace(/const CURRENT = '[^']*';/, "const CURRENT = '" + pkg.version + "';"),
+);
 if (problems.length) {
   console.error('Niespojne wersje importow:', problems.join(', '));
   process.exitCode = 1;

@@ -1,5 +1,5 @@
-import { totalForOrder } from './bobina-reports.js?v=mes2-56';
-import { onlineRemnants, onlineBobbinId } from './bobina-stock.js?v=mes2-56';
+import { totalForOrder } from './bobina-reports.js?v=mes2-57';
+import { onlineRemnants, onlineBobbinId } from './bobina-stock.js?v=mes2-57';
 export function onlineState(orders, entries, shifts, corrections) {
   return {
     orders: orders.map((o) => ({

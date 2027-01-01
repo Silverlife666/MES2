@@ -1,9 +1,9 @@
-import { warnOptional } from './error-feedback.js?v=mes2-56';
-import { refreshFailed, refreshRecovered } from './error-feedback.js?v=mes2-56';
-import { sharedSession } from './shared-session.js?v=mes2-56';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-56';
-import { displayEmployeeName } from './member-label.js?v=mes2-56';
-import { loadVendorAsset } from './vendor-assets.js?v=mes2-56';
+import { warnOptional } from './error-feedback.js?v=mes2-57';
+import { refreshFailed, refreshRecovered } from './error-feedback.js?v=mes2-57';
+import { sharedSession } from './shared-session.js?v=mes2-57';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-57';
+import { displayEmployeeName } from './member-label.js?v=mes2-57';
+import { loadVendorAsset } from './vendor-assets.js?v=mes2-57';
 // ATM · Cięcie stosów — lokalny moduł demonstracyjny z importem archiwum 1.0.
 const KEY = 'emburn-mes-2-demo-atm-v1';
 const FORMAT = 'system-zarzadzania-produkcja/work-settlement-archive';

@@ -1,31 +1,31 @@
-import { bindLoginAccounts } from './login-accounts.js?v=mes2-56';
-import { mountTool } from './tool-modules.js?v=mes2-56';
-import { installProductionResponsive } from './production-responsive.js?v=mes2-56';
-import { installInbox } from './parity-tools.js?v=mes2-56';
-import { installPushSettings } from './push-settings.js?v=mes2-56';
-import { installReleaseNotice } from './releases.js?v=mes2-56';
-import { installChannelVersion } from './channel-version.js?v=mes2-56';
-import { sharedSession } from './shared-session.js?v=mes2-56';
-import { modules } from './modules.js?v=mes2-56';
-import { mountWorkspace } from './workspace-modules.js?v=mes2-56';
-import { mountInventory } from './inventory.js?v=mes2-56';
-import { mountDashboardReview } from './dashboard-review.js?v=mes2-56';
+import { bindLoginAccounts } from './login-accounts.js?v=mes2-57';
+import { mountTool } from './tool-modules.js?v=mes2-57';
+import { installProductionResponsive } from './production-responsive.js?v=mes2-57';
+import { installInbox } from './parity-tools.js?v=mes2-57';
+import { installPushSettings } from './push-settings.js?v=mes2-57';
+import { installReleaseNotice } from './releases.js?v=mes2-57';
+import { installChannelVersion } from './channel-version.js?v=mes2-57';
+import { sharedSession } from './shared-session.js?v=mes2-57';
+import { modules } from './modules.js?v=mes2-57';
+import { mountWorkspace } from './workspace-modules.js?v=mes2-57';
+import { mountInventory } from './inventory.js?v=mes2-57';
+import { mountDashboardReview } from './dashboard-review.js?v=mes2-57';
 
-import { mountOnlineBobina } from './bobina-online.js?v=mes2-56';
-import { mountGlobalAdmin } from './admin-online.js?v=mes2-56';
-import { mountPakowanie } from './pakowanie.js?v=mes2-56';
-import { mountKlejenie } from './klejenie.js?v=mes2-56';
-import { mountKarta } from './karta.js?v=mes2-56';
-import { mountAtm } from './atm.js?v=mes2-56';
-import { mountPackingList } from './packing-list.js?v=mes2-56';
-import { mountHarmonogram } from './harmonogram.js?v=mes2-56';
-import { mountDostawy } from './dostawy.js?v=mes2-56';
-import { mountZamowienia } from './zamowienia.js?v=mes2-56';
-import { mountTds } from './tds.js?v=mes2-56';
-import { mountPpwr } from './ppwr.js?v=mes2-56';
-import { mountHala } from './hala.js?v=mes2-56';
-import { displayEmployeeName } from './member-label.js?v=mes2-56';
-import { mountClientPortalAdmin } from './client-portal-admin.js?v=mes2-56';
+import { mountOnlineBobina } from './bobina-online.js?v=mes2-57';
+import { mountGlobalAdmin } from './admin-online.js?v=mes2-57';
+import { mountPakowanie } from './pakowanie.js?v=mes2-57';
+import { mountKlejenie } from './klejenie.js?v=mes2-57';
+import { mountKarta } from './karta.js?v=mes2-57';
+import { mountAtm } from './atm.js?v=mes2-57';
+import { mountPackingList } from './packing-list.js?v=mes2-57';
+import { mountHarmonogram } from './harmonogram.js?v=mes2-57';
+import { mountDostawy } from './dostawy.js?v=mes2-57';
+import { mountZamowienia } from './zamowienia.js?v=mes2-57';
+import { mountTds } from './tds.js?v=mes2-57';
+import { mountPpwr } from './ppwr.js?v=mes2-57';
+import { mountHala } from './hala.js?v=mes2-57';
+import { displayEmployeeName } from './member-label.js?v=mes2-57';
+import { mountClientPortalAdmin } from './client-portal-admin.js?v=mes2-57';
 
 const content = document.querySelector('#content');
 installChannelVersion();
@@ -38,8 +38,38 @@ const escapeHtml = (value) =>
     (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char],
   );
 const moduleName = (m) => (m.id === 'dostawy' ? 'Harmonogram - Biuro' : m.name);
+const iconPaths = {
+  home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/><path d="M8 21h8"/>',
+  bobina:
+    '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 3.5v5M20.5 12h-5M12 20.5v-5M3.5 12h5"/>',
+  pakowanie: '<path d="m3 7 9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10M7 5l9 4"/>',
+  klejenie: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM12 13v8M8 21h8M5 4h14M5 7v2a7 7 0 0 0 14 0V7"/>',
+  hala: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 8h2v2H8zM14 8h2v2h-2zM8 14h2v2H8zM14 14h2v2h-2z"/>',
+  magazyn: '<path d="m3 7 9-4 9 4v11l-9 4-9-4zM3 7l9 4 9-4M12 11v11M7.5 5l9 4"/>',
+  karta: '<path d="M7 3h8l5 5v13H7zM15 3v5h5M10 13h7M10 17h7"/><path d="M4 6v15"/>',
+  atm: '<path d="m5 5 14 14M19 5 5 19M3 9l6-6M15 21l6-6M3 15l6 6M15 3l6 6"/>',
+  harmonogram:
+    '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M7 2v4M17 2v4M3 9h18M7 13h3M7 17h3M14 13h3"/>',
+  dostawy: '<path d="M4 7h15M15 3l4 4-4 4M20 17H5M9 13l-4 4 4 4"/>',
+  'packing-list':
+    '<path d="M6 3h12l3 3v15H6zM18 3v4h3M9 11h8M9 15h8M9 19h5"/><path d="m3 7 2 2-2 2"/>',
+  zamowienia: '<path d="M4 3h16v18H4zM8 7h8M8 11h8M8 15h5"/><path d="M16 17h4M18 15v4"/>',
+  tds: '<path d="M5 3h14v18H5zM8 7h8M8 11h8M8 15h5"/><path d="m15 17 2 2 4-5"/>',
+  ppwr: '<path d="M4 5h16M6 5v15h12V5M9 9h6M9 13h6M9 17h4"/><path d="m16 3 2 2"/>',
+  'client-portal':
+    '<circle cx="12" cy="8" r="3"/><path d="M5 20a7 7 0 0 1 14 0M3 4h3M18 4h3M4 3v3M20 3v3"/>',
+  'e-order': '<path d="M5 3h10l4 4v14H5zM15 3v5h4M8 12h8M8 16h8"/><path d="m3 12 2 2 3-4"/>',
+  'box-paleta': '<path d="m3 7 9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/><path d="M7 5l9 4"/>',
+  'calc-swm':
+    '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h2M14 19h2"/>',
+  zapotrzebowanie: '<path d="M4 4h16v16H4zM8 8h8M8 12h3M8 16h8"/><path d="m14 11 2 2 4-5"/>',
+  settings:
+    '<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a7 7 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a7 7 0 0 1-1.5-.9l-1.7.6-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.6a7 7 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a7 7 0 0 1 1.5.9l1.7-.6 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8z"/>',
+};
+const dashboardIcon = (id) =>
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPaths[id] || iconPaths.karta}</svg>`;
 const navLink = (href, icon, label, active) =>
-  `<a class="nav-link ${active ? 'active' : ''}" href="${href}"${active ? ' aria-current="page"' : ''}><span class="nav-icon" aria-hidden="true">${icon}</span><span class="nav-link-label">${escapeHtml(label)}</span></a>`;
+  `<a class="nav-link ${active ? 'active' : ''}" href="${href}"${active ? ' aria-current="page"' : ''}><span class="nav-icon" aria-hidden="true">${dashboardIcon(icon)}</span><span class="nav-link-label">${escapeHtml(label)}</span></a>`;
 function moduleAllowed(id) {
   return (
     !!sharedSession.member &&
@@ -51,13 +81,13 @@ function renderNav(route) {
     visible = modules.filter((m) => moduleAllowed(m.id, role));
   navigation.innerHTML =
     '<label class="nav-search"><span class="sr-only">Szukaj modułu</span><input type="search" data-nav-search placeholder="Szukaj modułu…" autocomplete="off"></label><p class="nav-search-empty" data-nav-search-empty role="status" hidden>Nie znaleziono pasujących modułów.</p>' +
-    navLink('#/', '◫', 'Panel główny', route === '') +
+    navLink('#/', 'home', 'Panel główny', route === '') +
     visible
-      .map((m) => navLink(`#/modul/${m.id}`, m.icon, moduleName(m), route === `modul/${m.id}`))
+      .map((m) => navLink(`#/modul/${m.id}`, m.id, moduleName(m), route === `modul/${m.id}`))
       .join('') +
     (role === 'admin'
       ? '<div class="nav-title nav-admin">ZARZĄDZANIE</div>' +
-        navLink('#/administracja', '⚙', 'Administracja', route === 'administracja')
+        navLink('#/administracja', 'settings', 'Administracja', route === 'administracja')
       : '');
   const search = navigation.querySelector('[data-nav-search]');
   search.value = navSearchValue;
@@ -93,21 +123,41 @@ function renderHome() {
     role = sharedSession.member?.role,
     name = displayEmployeeName(sharedSession.member?.email || ''),
     byId = new Map(visible.map((m) => [m.id, m])),
-    quickIds = ['harmonogram', 'dostawy', 'magazyn'],
-    quick = quickIds.map((id) => byId.get(id)).filter(Boolean),
     processModules = ['bobina', 'pakowanie', 'klejenie'].map((id) => byId.get(id)).filter(Boolean),
     primaryProcessIds = new Set(['bobina', 'pakowanie', 'klejenie', 'hala']),
-    secondary = visible.filter(
-      (m) => !quick.some((item) => item.id === m.id) && !primaryProcessIds.has(m.id),
-    ),
-    otherGroups = [...new Set(secondary.map((m) => m.group))];
-  const moduleCard = (m, featured = false) =>
-    `<a class="home-work${featured ? ' home-work-featured' : ''}" href="#/modul/${m.id}"><span class="home-work-icon" aria-hidden="true">${m.icon}</span><span class="home-work-copy"><strong>${escapeHtml(moduleName(m))}</strong><small>${escapeHtml(m.description)}</small></span><span class="home-work-arrow" aria-hidden="true">→</span></a>`;
+    primaryIds = new Set([
+      'bobina',
+      'pakowanie',
+      'klejenie',
+      'hala',
+      'harmonogram',
+      'dostawy',
+      'magazyn',
+    ]),
+    secondary = visible.filter((m) => !primaryIds.has(m.id)),
+    groups = [...new Set(secondary.map((m) => m.group))];
+  const moduleCard = (m) =>
+    `<a class="home-work" href="#/modul/${m.id}"><span class="home-work-icon">${dashboardIcon(m.id)}</span><span class="home-work-copy"><strong>${escapeHtml(moduleName(m))}</strong><small>${escapeHtml(m.description)}</small></span><span class="home-work-arrow" aria-hidden="true">→</span></a>`;
   const stage = (module, index, metric, label) =>
-    `<a class="home-stage" href="#/modul/${module.id}"><span class="home-stage-index">0${index}</span><span class="home-stage-copy"><strong>${escapeHtml(module.name)}</strong><small>${label}</small></span><span class="home-stage-value" data-${metric}>—</span></a>`;
-  content.innerHTML = `<div class="home-dashboard"><section class="home-overview" aria-label="Pulpit produkcji"><div class="home-overview-lead"><div class="home-overview-meta"><span class="home-overview-kicker">EMBURN MES · CENTRUM PRACY</span><span class="home-environment"><span class="dot" aria-hidden="true"></span>Środowisko firmowe · Aktywne</span></div><h1>Dzień dobry, ${escapeHtml(name || (role === 'admin' ? 'Administrator' : role === 'owner' ? 'Właściciel' : ''))}</h1><p>Produkcja, planowanie i dokumenty w jednym miejscu.</p><div class="home-overview-actions">${byId.has('hala') ? '<a class="home-overview-primary" href="#/modul/hala">Otwórz Halę <span aria-hidden="true">→</span></a>' : ''}${byId.has('harmonogram') ? '<a class="home-overview-secondary" href="#/modul/harmonogram">Plan produkcji</a>' : ''}</div></div>${
+    `<a class="home-stage" href="#/modul/${module.id}"><span class="home-stage-index">0${index}</span><span class="home-stage-copy"><strong>${escapeHtml(module.name)}</strong><small>${label}</small></span><span class="home-stage-value" data-stage-${metric}>—</span></a>`;
+  content.innerHTML = `<div class="home-dashboard"><header class="home-dashboard-heading"><div><div class="home-breadcrumb">PANEL GŁÓWNY <span aria-hidden="true">/</span> DASHBOARD</div><h1>Dzień dobry, ${escapeHtml(name || (role === 'admin' ? 'Administrator' : role === 'owner' ? 'Właściciel' : ''))}</h1><p>Najpierw produkcja i sprawy wymagające uwagi.</p></div><span class="home-environment"><span class="dot" aria-hidden="true"></span>Środowisko firmowe · Aktywne</span></header><section class="home-command-grid" aria-label="Podsumowanie produkcji">${
     processModules.length
-      ? `<section class="home-flow" aria-labelledby="home-flow-title"><div class="home-flow-heading"><div><span class="home-flow-kicker">PRODUKCJA NA ŻYWO</span><h2 id="home-flow-title">Przepływ zleceń</h2><p>Stan zleceń i półproduktów między etapami.</p></div></div><div class="home-stage-flow" data-home-live role="status" aria-live="polite">${processModules
+      ? `<section class="home-command-card home-flow-card"><div class="home-card-heading"><div><span class="home-card-kicker">PODSUMOWANIE PRODUKCJI</span><h2>Przepływ zleceń</h2><p>Liczba otwartych zleceń i półproduktów oczekujących na kolejny etap.</p></div>${byId.has('hala') ? '<a class="home-card-link" href="#/modul/hala">Hala <span aria-hidden="true">→</span></a>' : ''}</div><div class="home-flow-metrics" data-home-live role="status" aria-live="polite">${processModules
+          .map((module) => {
+            const specs = {
+              bobina: ['flow-open', 'otwartych zleceń'],
+              pakowanie: ['flow-packing', 'szt. WIP do pakowania'],
+              klejenie: ['flow-glue', 'szt. WIP do klejenia'],
+            }[module.id];
+            return `<div class="home-flow-metric"><strong data-${specs[0]}>—</strong><span>${escapeHtml(specs[1])}</span></div>`;
+          })
+          .join(
+            '',
+          )}</div><div class="home-wip-visual" role="img" aria-label="Udział WIP oczekującego na pakowanie i klejenie"><div class="home-wip-track"><span data-wip-packing-bar></span><span data-wip-glue-bar></span></div><div class="home-wip-legend"><span><i class="home-wip-dot packing"></i>Pakowanie <b data-wip-packing-percent>—</b></span><span><i class="home-wip-dot glue"></i>Klejenie <b data-wip-glue-percent>—</b></span></div></div></section>`
+      : ''
+  }${
+    processModules.length
+      ? `<section class="home-command-card home-stages-card"><div class="home-card-heading"><div><span class="home-card-kicker">ETAPY PRODUKCJI</span><h2>Od bobiny do gotowego produktu</h2><p>Przepływ między etapami procesu.</p></div></div><div class="home-stage-flow" data-stage-live>${processModules
           .map((module) => {
             const specs = {
               bobina: ['flow-open', 'zleceń otwartych'],
@@ -117,11 +167,21 @@ function renderHome() {
             const step = { bobina: 1, pakowanie: 2, klejenie: 3 }[module.id];
             return stage(module, step, specs[0], specs[1]);
           })
-          .join(
-            '',
-          )}</div><div class="home-flow-footer">Etap 1 <span aria-hidden="true">→</span> Etap 2 <span aria-hidden="true">→</span> Etap 3${byId.has('hala') ? '<a href="#/modul/hala">Szczegóły w Hali <span aria-hidden="true">→</span></a>' : ''}</div><p class="home-flow-error" data-home-error hidden></p></section>`
+          .join('')}</div><div class="home-flow-error" data-home-error hidden></div></section>`
       : ''
-  }</section><div data-dashboard-review></div>${quick.length ? `<section class="home-section home-section-planning"><div class="home-section-heading"><div><h2>Planowanie i magazyn</h2><p>Plany, zadania biurowe i dostępne stany.</p></div></div><div class="home-work-grid">${quick.map((m) => moduleCard(m, true)).join('')}</div></section>` : ''}${otherGroups
+  }<section class="home-command-card home-review-card"><div data-dashboard-review></div></section></section>${
+    byId.has('harmonogram') || byId.has('dostawy') || byId.has('magazyn')
+      ? `<section class="home-section"><div class="home-section-heading"><div><h2>Planowanie i magazyn</h2><p>Skróty do planu, zadań biurowych i stanów.</p></div></div><div class="home-work-grid">${[
+          'harmonogram',
+          'dostawy',
+          'magazyn',
+        ]
+          .map((id) => byId.get(id))
+          .filter(Boolean)
+          .map(moduleCard)
+          .join('')}</div></section>`
+      : ''
+  }${groups
     .map(
       (group) =>
         `<section class="home-section"><div class="home-section-heading"><div><h2>${escapeHtml(group)}</h2></div></div><div class="home-work-grid home-work-grid-secondary">${secondary
@@ -156,10 +216,25 @@ function renderHome() {
             0,
           ),
           number = (value) => Math.round(value).toLocaleString('pl-PL');
+        const totalWip = wip1 + wip2;
+        const packingPercent = totalWip ? Math.round((wip1 / totalWip) * 100) : 0;
+        const gluePercent = totalWip ? 100 - packingPercent : 0;
         live.classList.remove('is-error');
-        live.querySelector('[data-flow-open]')?.replaceChildren(`${number(open.length)}`);
-        live.querySelector('[data-flow-packing]')?.replaceChildren(`${number(wip1)}`);
-        live.querySelector('[data-flow-glue]')?.replaceChildren(`${number(wip2)}`);
+        content
+          .querySelectorAll('[data-flow-open],[data-stage-flow-open]')
+          .forEach((el) => el.replaceChildren(`${number(open.length)}`));
+        content
+          .querySelectorAll('[data-flow-packing],[data-stage-flow-packing]')
+          .forEach((el) => el.replaceChildren(`${number(wip1)}`));
+        content
+          .querySelectorAll('[data-flow-glue],[data-stage-flow-glue]')
+          .forEach((el) => el.replaceChildren(`${number(wip2)}`));
+        content
+          .querySelector('[data-wip-packing-bar]')
+          ?.style.setProperty('width', `${packingPercent}%`);
+        content.querySelector('[data-wip-glue-bar]')?.style.setProperty('width', `${gluePercent}%`);
+        content.querySelector('[data-wip-packing-percent]')?.replaceChildren(`${packingPercent}%`);
+        content.querySelector('[data-wip-glue-percent]')?.replaceChildren(`${gluePercent}%`);
       })
       .catch(() => {
         if (live?.isConnected) {

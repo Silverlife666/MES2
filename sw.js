@@ -1,11 +1,12 @@
-const IMPORT_VERSION = 'mes2-56';
-const CACHE = 'emburn-mes-shell-mes2-56';
+const IMPORT_VERSION = 'mes2-57';
+const CACHE = 'emburn-mes-shell-mes2-57';
 const BASE = new URL('./', self.location.href);
 const SHELL = [
   './',
   'index.html',
   'manifest.webmanifest',
   'styles.css',
+  'dashboard.css',
   'mobile-shell.css',
   'office.css',
   'office-status.css',

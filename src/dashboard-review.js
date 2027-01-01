@@ -1,5 +1,5 @@
-import { modules } from './modules.js?v=mes2-56';
-import { sharedSession } from './shared-session.js?v=mes2-56';
+import { modules } from './modules.js?v=mes2-57';
+import { sharedSession } from './shared-session.js?v=mes2-57';
 
 const escapeHtml = (value) =>
   String(value ?? '').replace(
@@ -209,29 +209,22 @@ function buildModuleStates(visible, results, today) {
 export async function mountDashboardReview(root, visibleModules, productionPromise = null) {
   const visible = modules.filter((module) => visibleModules.some((item) => item.id === module.id));
   root.innerHTML = `
-    <details class="dashboard-review" aria-labelledby="dashboard-review-title">
-      <summary class="dashboard-review-head">
-        <span class="dashboard-review-heading"><span class="eyebrow">PRZEGLĄD · ${Math.min(8, visible.length)} KLUCZOWYCH MODUŁÓW</span>
-        <span class="dashboard-review-title" id="dashboard-review-title">Do sprawdzenia dzisiaj</span></span>
-        <span class="dashboard-review-summary-meta">
-          <span class="dashboard-review-count" data-review-count>Sprawdzam…</span>
-          <span class="dashboard-review-refresh" data-review-updated role="status">Sprawdzam moduły…</span>
-        </span>
-      </summary>
-      <div class="dashboard-review-content">
-        <p class="dashboard-review-description">Najpilniejsze sprawy są na górze; poniżej osiem kluczowych obszarów.</p>
-        <div class="dashboard-review-urgent" data-review-urgent aria-live="polite"></div>
-        <details class="dashboard-review-all">
-          <summary>Stan najważniejszych modułów · ${Math.min(8, visible.length)} pozycji</summary>
-          <div class="dashboard-review-list" data-review-list></div>
-        </details>
-      </div>
-    </details>`;
+    <section class="dashboard-review" aria-labelledby="dashboard-review-title">
+      <header class="dashboard-review-head">
+        <div class="dashboard-review-heading"><span class="dashboard-review-kicker">DO SPRAWDZENIA</span>
+        <h2 class="dashboard-review-title" id="dashboard-review-title">Do sprawdzenia dziś</h2></div>
+        <span class="dashboard-review-refresh" data-review-updated role="status">Sprawdzam moduły…</span>
+      </header>
+      <div class="dashboard-review-urgent" data-review-urgent aria-live="polite"><div class="dashboard-review-loading" role="status">Wczytuję podsumowanie…</div></div>
+      <details class="dashboard-review-all">
+        <summary>Stan kluczowych modułów · ${Math.min(8, visible.length)} pozycji</summary>
+        <div class="dashboard-review-list" data-review-list></div>
+      </details>
+    </section>`;
 
   const urgent = root.querySelector('[data-review-urgent]');
   const list = root.querySelector('[data-review-list]');
   const updated = root.querySelector('[data-review-updated]');
-  const count = root.querySelector('[data-review-count]');
   const today = dateKey();
   const accessible = new Set(visible.map((module) => module.id));
   const requests = new Map();
@@ -251,7 +244,6 @@ export async function mountDashboardReview(root, visibleModules, productionPromi
   const results = new Map(entries.map(([name], index) => [name, settled[index]]));
   const states = buildModuleStates(visible, results, today);
   const actionable = visible.filter((module) => states.get(module.id)?.kind === 'action');
-  const review = root.querySelector('.dashboard-review');
   const keyOrder = [
     'bobina',
     'pakowanie',
@@ -275,20 +267,16 @@ export async function mountDashboardReview(root, visibleModules, productionPromi
       ${action}
     </a>`;
   };
-  review.open = actionable.length > 0;
   if (actionable.length) {
-    count.textContent = `${actionable.length} ${actionable.length === 1 ? 'pilna sprawa' : actionable.length < 5 ? 'pilne sprawy' : 'pilnych spraw'}`;
-    urgent.innerHTML = `<div class="dashboard-review-kicker">WYMAGA DZIAŁANIA · ${actionable.length}</div>${actionable
-      .slice(0, 3)
+    urgent.innerHTML = `${actionable
+      .slice(0, 2)
       .map(row)
       .join(
         '',
-      )}${actionable.length > 3 ? `<details class="dashboard-review-more"><summary>Pokaż jeszcze ${actionable.length - 3}</summary>${actionable.slice(3).map(row).join('')}</details>` : ''}`;
+      )}${actionable.length > 2 ? `<details class="dashboard-review-more"><summary>Pokaż jeszcze ${actionable.length - 2} ${actionable.length - 2 === 1 ? 'sprawę' : 'sprawy'}</summary>${actionable.slice(2).map(row).join('')}</details>` : ''}`;
   } else {
-    count.classList.add('clear');
-    count.textContent = 'Brak pilnych spraw';
     urgent.innerHTML =
-      '<div class="dashboard-review-empty"><strong>Nie znaleziono pilnych spraw</strong><span>To dotyczy tylko modułów, które udostępniają automatyczne podsumowanie.</span></div>';
+      '<div class="dashboard-review-empty"><span class="dashboard-review-clear-icon" aria-hidden="true">✓</span><span><strong>Nie znaleziono pilnych spraw</strong><small>Dotyczy modułów z dostępnym podsumowaniem.</small></span></div>';
   }
   const visibleById = new Map(visible.map((module) => [module.id, module]));
   const selected = [
