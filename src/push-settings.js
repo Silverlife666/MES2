@@ -1,4 +1,4 @@
-import { sharedSession } from './shared-session.js?v=mes2-57';
+import { sharedSession } from './shared-session.js?v=mes2-58';
 export function installPushSettings() {
   const host = document.querySelector('#push-settings');
   if (!host) return;

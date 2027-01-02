@@ -458,7 +458,7 @@ public sealed partial class MainWindow : Window
 
         var flow=DashboardSection("Od bobiny do gotowego produktu","Stan półproduktów między etapami.");
         var stages=new Grid { ColumnSpacing=8 };
-        int stageColumns=Root.ActualWidth>=1100?3:1;
+        int stageColumns=Root.ActualWidth>=1650?3:1;
         for(int i=0;i<stageColumns;i++)stages.ColumnDefinitions.Add(new ColumnDefinition { Width=new GridLength(1,GridUnitType.Star) });
         if(stageColumns==1)for(int i=0;i<3;i++)stages.RowDefinitions.Add(new RowDefinition { Height=GridLength.Auto });
         var stageData=new[]{("bobina","01","Bobina",productionAvailable?Fmt(openOrders)+" otwartych zleceń":"Dane niedostępne"),
@@ -503,16 +503,17 @@ public sealed partial class MainWindow : Window
         DashboardMetric(metricGrid,2,productionAvailable?Fmt(wipGlue):"—","WIP · klejenie");
         metrics.Children.Add(metricGrid);
         var summaryCard=Card(metrics,"FFFFFF",15);
-        var topGrid=new Grid { ColumnSpacing=12 };
-        int summaryColumns=Root.ActualWidth>=1100?3:1;
+        var topGrid=new Grid { ColumnSpacing=12, RowSpacing=12 };
+        int summaryColumns=Root.ActualWidth>=1100?2:1;
         for(int i=0;i<summaryColumns;i++)topGrid.ColumnDefinitions.Add(new ColumnDefinition { Width=new GridLength(1,GridUnitType.Star) });
-        if(summaryColumns==1)for(int i=0;i<3;i++)topGrid.RowDefinitions.Add(new RowDefinition { Height=GridLength.Auto });
+        for(int i=0;i<(summaryColumns==1?3:2);i++)topGrid.RowDefinitions.Add(new RowDefinition { Height=GridLength.Auto });
         var summaryCards=new FrameworkElement[]{summaryCard,Card(flow,"F1F6FC",15),attentionCard};
         for(int i=0;i<summaryCards.Length;i++) {
-            Grid.SetColumn(summaryCards[i],summaryColumns==1?0:i);
-            if(summaryColumns==1)Grid.SetRow(summaryCards[i],i);
+            Grid.SetColumn(summaryCards[i],i%summaryColumns);
+            Grid.SetRow(summaryCards[i],i/summaryColumns);
             topGrid.Children.Add(summaryCards[i]);
         }
+        Grid.SetColumnSpan(attentionCard,summaryColumns);
         Page.Children.Add(topGrid);
 
         DashboardGroup("Planowanie i magazyn",new[]{"harmonogram","dostawy","magazyn"}.Where(byId.ContainsKey).Select(id=>byId[id]).ToArray(),states);

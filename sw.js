@@ -1,5 +1,5 @@
-const IMPORT_VERSION = 'mes2-57';
-const CACHE = 'emburn-mes-shell-mes2-57';
+const IMPORT_VERSION = 'mes2-58';
+const CACHE = 'emburn-mes-shell-mes2-58';
 const BASE = new URL('./', self.location.href);
 const SHELL = [
   './',
@@ -12,6 +12,23 @@ const SHELL = [
   'office-status.css',
   'icons/mes-192.png',
   'icons/mes-512.png',
+  'icons/modern/bobina.png',
+  'icons/modern/pakowanie.png',
+  'icons/modern/klejenie.png',
+  'icons/modern/harmonogram.svg',
+  'icons/modern/dostawy.svg',
+  'icons/modern/magazyn.svg',
+  'icons/modern/karta.svg',
+  'icons/modern/atm.png',
+  'icons/modern/packing-list.svg',
+  'icons/modern/zamowienia.svg',
+  'icons/modern/tds.svg',
+  'icons/modern/ppwr.svg',
+  'icons/modern/e-order.svg',
+  'icons/modern/box-paleta.svg',
+  'icons/modern/calc-swm.png',
+  'icons/modern/zapotrzebowanie.svg',
+  'src/modern.js',
   'src/admin-online.js',
   'src/atm.js',
   'src/auth-production.js',

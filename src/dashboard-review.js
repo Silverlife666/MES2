@@ -1,5 +1,5 @@
-import { modules } from './modules.js?v=mes2-57';
-import { sharedSession } from './shared-session.js?v=mes2-57';
+import { modules } from './modules.js?v=mes2-58';
+import { sharedSession } from './shared-session.js?v=mes2-58';
 
 const escapeHtml = (value) =>
   String(value ?? '').replace(
@@ -208,7 +208,9 @@ function buildModuleStates(visible, results, today) {
 
 export async function mountDashboardReview(root, visibleModules, productionPromise = null) {
   const visible = modules.filter((module) => visibleModules.some((item) => item.id === module.id));
-  root.innerHTML = `
+  const modern = root.getRootNode() instanceof ShadowRoot;
+  root.innerHTML = modern
+    ? `
     <section class="dashboard-review" aria-labelledby="dashboard-review-title">
       <header class="dashboard-review-head">
         <div class="dashboard-review-heading"><span class="dashboard-review-kicker">DO SPRAWDZENIA</span>
@@ -220,7 +222,26 @@ export async function mountDashboardReview(root, visibleModules, productionPromi
         <summary>Stan kluczowych modułów · ${Math.min(8, visible.length)} pozycji</summary>
         <div class="dashboard-review-list" data-review-list></div>
       </details>
-    </section>`;
+    </section>`
+    : `
+    <details class="dashboard-review" aria-labelledby="dashboard-review-title">
+      <summary class="dashboard-review-head">
+        <span class="dashboard-review-heading"><span class="eyebrow">PRZEGLĄD · ${Math.min(8, visible.length)} KLUCZOWYCH MODUŁÓW</span>
+        <span class="dashboard-review-title" id="dashboard-review-title">Do sprawdzenia dzisiaj</span></span>
+        <span class="dashboard-review-summary-meta">
+          <span class="dashboard-review-count" data-review-count>Sprawdzam…</span>
+          <span class="dashboard-review-refresh" data-review-updated role="status">Sprawdzam moduły…</span>
+        </span>
+      </summary>
+      <div class="dashboard-review-content">
+        <p class="dashboard-review-description">Najpilniejsze sprawy są na górze; poniżej osiem kluczowych obszarów.</p>
+        <div class="dashboard-review-urgent" data-review-urgent aria-live="polite"></div>
+        <details class="dashboard-review-all">
+          <summary>Stan najważniejszych modułów · ${Math.min(8, visible.length)} pozycji</summary>
+          <div class="dashboard-review-list" data-review-list></div>
+        </details>
+      </div>
+    </details>`;
 
   const urgent = root.querySelector('[data-review-urgent]');
   const list = root.querySelector('[data-review-list]');
@@ -267,8 +288,23 @@ export async function mountDashboardReview(root, visibleModules, productionPromi
       ${action}
     </a>`;
   };
+  if (modern) {
+    for (const id of ['harmonogram', 'dostawy']) {
+      const badge = root.getRootNode().querySelector('a[href="#/modul/' + id + '"] .due');
+      if (badge && states.get(id)?.kind === 'action') {
+        badge.hidden = false;
+        badge.textContent = '◷ ' + states.get(id).detail;
+      }
+    }
+  } else {
+    const review = root.querySelector('.dashboard-review');
+    review.open = actionable.length > 0;
+    root.querySelector('[data-review-count]').textContent = actionable.length
+      ? 'Wymaga działania · ' + actionable.length
+      : 'Brak pilnych spraw';
+  }
   if (actionable.length) {
-    urgent.innerHTML = `${actionable
+    urgent.innerHTML = `${modern ? '' : '<div class="dashboard-review-kicker">WYMAGA DZIAŁANIA · ' + actionable.length + '</div>'}${actionable
       .slice(0, 2)
       .map(row)
       .join(

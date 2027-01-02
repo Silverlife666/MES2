@@ -10,12 +10,12 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icons/mes-192.png">
   <title>Emburn MES 2.0 · firmowe</title>
-  <link rel="stylesheet" href="./styles.css?v=mes2-ui-6">
+  <link rel="stylesheet" href="./styles.css?v=mes2-ui-58">
   <link rel="stylesheet" href="./office.css?v=firmowe-20261223-1">
   <link rel="stylesheet" href="./office-status.css?v=firmowe-20261223-1">
-  <script type="module" src="./src/main.js?v=mes2-57"></script>
+  <script type="module" src="./src/main.js?v=mes2-58"></script>
   <link rel="stylesheet" href="./mobile-shell.css?v=19">
-  <link rel="stylesheet" href="./dashboard.css?v=ui-dashboard-1">
+  <link rel="stylesheet" href="./dashboard.css?v=ui-dashboard-58">
 </head>
 <body>
   <div class="app">
@@ -35,7 +35,7 @@
 
         <div id="desktop-shell-tools" class="desktop-shell-tools">
           <details id="schedule-inbox" hidden><summary>Powiadomienia</summary><div class="inbox-panel"><div class="inbox-panel-heading">Powiadomienia</div><div class="inbox-list" data-inbox-list></div><div class="inbox-panel-actions"><button type="button" class="button" data-inbox-read>Oznacz przeczytane</button><button type="button" class="button danger" data-inbox-delete-read>Usuń przeczytane</button></div></div></details>
-          <details id="push-settings" hidden><summary>Push</summary><div class="inbox-panel"><button type="button" class="button">Włącz powiadomienia push</button><p role="status"></p></div></details>
+          <div class="skin-switch" role="group" aria-label="Skórka pulpitu"><button class="skin-choice" type="button" data-skin-choice="classic" aria-pressed="true">Classic</button><button class="skin-choice" type="button" data-skin-choice="modern" aria-pressed="false">Modern</button></div><details id="push-settings" hidden><summary>Push</summary><div class="inbox-panel"><button type="button" class="button">Włącz powiadomienia push</button><p role="status"></p></div></details>
         </div>
         <div id="session-account" hidden><span></span><button type="button" class="button" id="session-logout">Wyloguj</button></div>
       </header>

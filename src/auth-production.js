@@ -1,4 +1,4 @@
-import { warnOptional } from './error-feedback.js?v=mes2-57';
+import { warnOptional } from './error-feedback.js?v=mes2-58';
 // Adapter dla oddzielnego projektu testowego; używany tylko przez widok Bobiny — test online.
 // Klucz publiczny publishable/anon nie jest poświadczeniem użytkownika.
 export function createProductionAuth({
