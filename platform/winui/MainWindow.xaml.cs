@@ -330,12 +330,26 @@ public sealed partial class MainWindow : Window
     }
     private void DashboardMetric(Grid grid,int column,string value,string label)
     {
-        var body=new StackPanel { Spacing=4 };
-        body.Children.Add(Text(value,20,true,"173E6B"));
-        body.Children.Add(Text(label,10,false,Muted));
-        var card=Card(body,"F4F7FA",11);
-        Grid.SetColumn(card,column);grid.Children.Add(card);
+        var body=new StackPanel { Spacing=3 };
+        body.Children.Add(Text(value,26,true,"FFFFFF"));
+        body.Children.Add(Text(label,12,false,"C7DAF4"));
+        Grid.SetColumn(body,column);grid.Children.Add(body);
     }
+
+    private Button DashboardLink(UIElement content,string name)
+    {
+        var button=new Button {
+            Content=content,HorizontalAlignment=HorizontalAlignment.Stretch,
+            HorizontalContentAlignment=HorizontalAlignment.Stretch,Padding=new Thickness(12,7,12,7),
+            Background=Brush("F5F8FC"),Foreground=Brush(Ink),BorderThickness=new Thickness(0),
+            CornerRadius=new CornerRadius(8)
+        };
+        button.Resources["ButtonBackgroundPointerOver"]=Brush("E8F1FF");
+        button.Resources["ButtonBackgroundPressed"]=Brush("D9E8FF");
+        button.Click+=async (_,_)=>await Show(name);
+        return button;
+    }
+
     private Border DashboardIcon(string id)
     {
         return new Border { Width=42,Height=42,CornerRadius=new CornerRadius(12),Background=Brush("EAF1FB"),
@@ -456,58 +470,68 @@ public sealed partial class MainWindow : Window
             Child=Text("●  Środowisko firmowe · Aktywne",12,true,"16734B") };
         Grid.SetColumn(live,1);greeting.Children.Add(live);Page.Children.Add(greeting);
 
-        var flow=DashboardSection("Od bobiny do gotowego produktu","Stan półproduktów między etapami.");
-        var stages=new Grid { ColumnSpacing=8 };
-        int stageColumns=Root.ActualWidth>=1650?3:1;
-        for(int i=0;i<stageColumns;i++)stages.ColumnDefinitions.Add(new ColumnDefinition { Width=new GridLength(1,GridUnitType.Star) });
-        if(stageColumns==1)for(int i=0;i<3;i++)stages.RowDefinitions.Add(new RowDefinition { Height=GridLength.Auto });
-        var stageData=new[]{("bobina","01","Bobina",productionAvailable?Fmt(openOrders)+" otwartych zleceń":"Dane niedostępne"),
-            ("pakowanie","02","Pakowanie",productionAvailable?Fmt(wipPacking)+" szt. WIP":"Dane niedostępne"),
-            ("klejenie","03","Klejenie",productionAvailable?Fmt(wipGlue)+" szt. WIP":"Dane niedostępne")};
-        for(int i=0;i<stageData.Length;i++) {
-            var data=stageData[i];
-            var row=new StackPanel { Orientation=Orientation.Horizontal,Spacing=11,VerticalAlignment=VerticalAlignment.Center };
-            row.Children.Add(new Border { Width=36,Height=36,CornerRadius=new CornerRadius(11),Background=Brush("EAF1FB"),
-                Child=Text(data.Item2,13,true,Blue) });
-            var copy=new StackPanel { Spacing=3,VerticalAlignment=VerticalAlignment.Center };
-            copy.Children.Add(Text(data.Item3,14,true));copy.Children.Add(Text(data.Item4,12,false,Muted));row.Children.Add(copy);
-            Border card;
-            if(byId.TryGetValue(data.Item1,out var module)) {
-                var button=new Button { Content=row,Padding=new Thickness(12),Background=Brush("F8FAFC"),BorderBrush=Brush(Line),BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(11) };
-                button.Click+=async(_,_)=>await Show(module.Name);
-                card=new Border { Background=Brush("F8FAFC"),BorderBrush=Brush(Line),BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(11),Child=button };
-            } else card=Card(row,"F8FAFC",12);
-            Grid.SetColumn(card,stageColumns==1?0:i);if(stageColumns==1)Grid.SetRow(card,i);stages.Children.Add(card);
-        }
-        flow.Children.Add(stages);
+        var flow=new StackPanel { Spacing=6 };
+        var heading=new Grid();
+        heading.Children.Add(Text("Etapy produkcji",18,true));
         if(byId.TryGetValue("hala",out var hallModule)) {
-            var openHall=new Button { Content="Otwórz Halę  →",HorizontalAlignment=HorizontalAlignment.Right,
-                Padding=new Thickness(12,8,12,8),Background=Brush(Surface),BorderBrush=Brush(Line),BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(8) };
-            openHall.Click+=async(_,_)=>await Show(hallModule.Name);flow.Children.Add(openHall);
+            var hall=DashboardLink(Text("Otwórz Halę  →",12,true,Blue),hallModule.Name);
+            hall.HorizontalAlignment=HorizontalAlignment.Right;
+            hall.Padding=new Thickness(9,4,9,4);
+            heading.Children.Add(hall);
         }
-        var attention=new StackPanel { Spacing=9 };
-        attention.Children.Add(Text(actionable.Length>0?$"WYMAGA UWAGI · {actionable.Length}":"PRZEGLĄD ZADAŃ",10,true,actionable.Length>0?"A86900":Blue));
-        attention.Children.Add(Text(actionable.Length>0?"Sprawy do sprawdzenia":"Brak pilnych spraw",18,true));
-        attention.Children.Add(Text(actionable.Length>0?"Zaległe zadania wymagają decyzji lub aktualizacji terminu.":"Dane z dostępnych modułów są aktualne dla tego konta.",12,false,Muted));
-        if(actionable.Length>0)foreach(var module in actionable.Take(3))attention.Children.Add(DashboardReviewRow(module,states[module.Id]));
-        else attention.Children.Add(Text("Plan produkcji i Harmonogram - Biuro są sprawdzane na bieżąco.",12,false,Muted));
-        var attentionCard=new Border { Background=Brush("F8FAFD"),BorderBrush=Brush("D6E4F4"),BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(14),Padding=new Thickness(16),Child=attention };
+        flow.Children.Add(heading);
+        var stageData=new[]{("bobina","01","Bobina",productionAvailable?Fmt(openOrders)+" zlec.":"—"),
+            ("pakowanie","02","Pakowanie",productionAvailable?Fmt(wipPacking)+" szt.":"—"),
+            ("klejenie","03","Klejenie",productionAvailable?Fmt(wipGlue)+" szt.":"—")};
+        foreach(var data in stageData) {
+            var row=new Grid { ColumnSpacing=10 };
+            foreach(var width in new[]{GridLength.Auto,new GridLength(1,GridUnitType.Star),GridLength.Auto,GridLength.Auto})
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width=width });
+            var number=new Border { Background=Brush("E1ECFF"),CornerRadius=new CornerRadius(6),
+                Padding=new Thickness(7,4,7,4),Child=Text(data.Item2,11,true,Blue) };
+            row.Children.Add(number);
+            bool allowed=byId.TryGetValue(data.Item1,out var module);
+            var cells=new[]{Text(data.Item3,14,true),Text(data.Item4,13,true,Muted),Text(allowed?"→":"",14,true,Blue)};
+            for(int i=0;i<cells.Length;i++){
+                cells[i].VerticalAlignment=VerticalAlignment.Center;
+                Grid.SetColumn(cells[i],i+1);row.Children.Add(cells[i]);
+            }
+            if(allowed)flow.Children.Add(DashboardLink(row,module.Name));
+            else flow.Children.Add(new Border { Padding=new Thickness(12,7,12,7),Child=row });
+        }
+        var attention=new StackPanel { Spacing=7 };
+        attention.Children.Add(Text(actionable.Length>0?$"Sprawy do sprawdzenia  ·  {actionable.Length}":"Brak pilnych spraw",17,true));
+        foreach(var module in actionable)attention.Children.Add(DashboardReviewRow(module,states[module.Id]));
+        var attentionCard=Card(attention,"FFFFFF",16);
 
-        var metrics=new StackPanel { Spacing=10 };
-        metrics.Children.Add(Text("PODSUMOWANIE PRODUKCJI",10,true,Muted));
-        metrics.Children.Add(Text("Przepływ zleceń",17,true));
-        var metricGrid=new Grid { ColumnSpacing=8 };
+        var metrics=new StackPanel { Spacing=12,VerticalAlignment=VerticalAlignment.Center };
+        metrics.Children.Add(Text("Przepływ zleceń",19,true,"FFFFFF"));
+        var metricGrid=new Grid { ColumnSpacing=10 };
         for(int i=0;i<3;i++)metricGrid.ColumnDefinitions.Add(new ColumnDefinition { Width=new GridLength(1,GridUnitType.Star) });
-        DashboardMetric(metricGrid,0,productionAvailable?Fmt(openOrders):"—","otwartych zleceń");
-        DashboardMetric(metricGrid,1,productionAvailable?Fmt(wipPacking):"—","WIP · pakowanie");
-        DashboardMetric(metricGrid,2,productionAvailable?Fmt(wipGlue):"—","WIP · klejenie");
+        DashboardMetric(metricGrid,0,productionAvailable?Fmt(openOrders):"—","Otwarte zlecenia");
+        DashboardMetric(metricGrid,1,productionAvailable?Fmt(wipPacking):"—","Do pakowania");
+        DashboardMetric(metricGrid,2,productionAvailable?Fmt(wipGlue):"—","Do klejenia");
         metrics.Children.Add(metricGrid);
-        var summaryCard=Card(metrics,"FFFFFF",15);
+        double total=wipPacking+wipGlue;
+        if(productionAvailable && total>0) {
+            int percent=(int)Math.Round(100*wipPacking/total);
+            var bar=new Grid { Height=7,CornerRadius=new CornerRadius(3.5),Background=Brush("94BFFF") };
+            bar.ColumnDefinitions.Add(new ColumnDefinition { Width=new GridLength(wipPacking/total,GridUnitType.Star) });
+            bar.ColumnDefinitions.Add(new ColumnDefinition { Width=new GridLength(wipGlue/total,GridUnitType.Star) });
+            bar.Children.Add(new Border { Background=Brush("37D6C1") });
+            metrics.Children.Add(bar);
+            var legend=new Grid();
+            legend.Children.Add(Text($"●  Pakowanie  {percent}%",12,true,"68E9D1"));
+            var glue=Text($"●  Klejenie  {100-percent}%",12,true,"B1D0FF");
+            glue.HorizontalAlignment=HorizontalAlignment.Right;legend.Children.Add(glue);
+            metrics.Children.Add(legend);
+        } else metrics.Children.Add(Text(productionAvailable?"Brak półproduktów w kolejce":"Dane produkcyjne niedostępne",13,false,"C7DAF4"));
+        var summaryCard=Card(metrics,"153459",22);
         var topGrid=new Grid { ColumnSpacing=12, RowSpacing=12 };
         int summaryColumns=Root.ActualWidth>=1100?2:1;
         for(int i=0;i<summaryColumns;i++)topGrid.ColumnDefinitions.Add(new ColumnDefinition { Width=new GridLength(1,GridUnitType.Star) });
         for(int i=0;i<(summaryColumns==1?3:2);i++)topGrid.RowDefinitions.Add(new RowDefinition { Height=GridLength.Auto });
-        var summaryCards=new FrameworkElement[]{summaryCard,Card(flow,"F1F6FC",15),attentionCard};
+        var summaryCards=new FrameworkElement[]{summaryCard,Card(flow,"FFFFFF",16),attentionCard};
         for(int i=0;i<summaryCards.Length;i++) {
             Grid.SetColumn(summaryCards[i],i%summaryColumns);
             Grid.SetRow(summaryCards[i],i/summaryColumns);
@@ -524,27 +548,19 @@ public sealed partial class MainWindow : Window
     }
     private Button DashboardReviewRow((string Id,string Name,string Rpc) module,DashboardState state)
     {
-        var tone=state.Kind switch {
-            "action"=>(Background:"FFF2D6",Foreground:"805700",Border:"EBCB8A"),
-            "clear"=>(Background:"E7F5EF",Foreground:"16734B",Border:"B9E0CD"),
-            "info"=>(Background:"EAF1F8",Foreground:"244D75",Border:"D7E2EE"),
-            _=>(Background:"EEF1F4",Foreground:"526880",Border:"DEE5EC")
-        };
-        var row=new StackPanel { Spacing=6,Padding=new Thickness(10,9,10,9) };
-        var top=new Grid { ColumnSpacing=8 };
-        top.ColumnDefinitions.Add(new ColumnDefinition { Width=new GridLength(1,GridUnitType.Star) });
-        top.ColumnDefinitions.Add(new ColumnDefinition { Width=GridLength.Auto });
-        top.Children.Add(Text(module.Name,13,true));
-        var badge=new Border { Background=Brush(tone.Background),BorderBrush=Brush(tone.Border),BorderThickness=new Thickness(1),
-            CornerRadius=new CornerRadius(6),Padding=new Thickness(10,5,10,5),VerticalAlignment=VerticalAlignment.Center,
-            Child=Text(state.Label,11,true,tone.Foreground) };
-        Grid.SetColumn(badge,1);top.Children.Add(badge);row.Children.Add(top);
-        row.Children.Add(Text(state.Detail,12,false,Muted));
-        var button=new Button { Content=row,HorizontalAlignment=HorizontalAlignment.Stretch,HorizontalContentAlignment=HorizontalAlignment.Stretch,
-            Padding=new Thickness(0),Background=Brush(state.Kind=="action"?"FFF9ED":"F3F6F9"),BorderBrush=Brush(state.Kind=="action"?"EBCB8A":"E3EAF1"),
-            BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(8) };
-        button.Click+=async (_,_)=>await Show(module.Name);
-        return button;
+        var row=new Grid { ColumnSpacing=12 };
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width=new GridLength(1,GridUnitType.Star) });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width=GridLength.Auto });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width=GridLength.Auto });
+        var label=Text(module.Name,14,true);
+        label.VerticalAlignment=VerticalAlignment.Center;row.Children.Add(label);
+        var badge=new Border { Background=Brush("FFF0D5"),CornerRadius=new CornerRadius(6),
+            Padding=new Thickness(10,5,10,5),Child=Text(state.Detail,12,true,"884700") };
+        Grid.SetColumn(badge,1);row.Children.Add(badge);
+        var arrow=Text("→",16,true,Blue);
+        arrow.VerticalAlignment=VerticalAlignment.Center;
+        Grid.SetColumn(arrow,2);row.Children.Add(arrow);
+        return DashboardLink(row,module.Name);
     }
     private async Task Show(string name)
     {
