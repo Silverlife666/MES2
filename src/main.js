@@ -1,4 +1,5 @@
-import { mountModern } from './modern.js?v=mes2-58';
+import { taskSwitch } from './task-scope.js?v=mes2-59';
+import { mountModern } from './modern.js?v=mes2-59';
 let modern = false;
 try {
   modern = localStorage.getItem('mes2-skin') === 'modern';
@@ -22,34 +23,34 @@ selector.onclick = (event) => {
   syncSkin();
   render();
 };
-import { bindLoginAccounts } from './login-accounts.js?v=mes2-58';
-import { mountTool } from './tool-modules.js?v=mes2-58';
-import { installProductionResponsive } from './production-responsive.js?v=mes2-58';
-import { installInbox } from './parity-tools.js?v=mes2-58';
-import { installPushSettings } from './push-settings.js?v=mes2-58';
-import { installReleaseNotice } from './releases.js?v=mes2-58';
-import { installChannelVersion } from './channel-version.js?v=mes2-58';
-import { sharedSession } from './shared-session.js?v=mes2-58';
-import { modules } from './modules.js?v=mes2-58';
-import { mountWorkspace } from './workspace-modules.js?v=mes2-58';
-import { mountInventory } from './inventory.js?v=mes2-58';
-import { mountDashboardReview } from './dashboard-review.js?v=mes2-58';
+import { bindLoginAccounts } from './login-accounts.js?v=mes2-59';
+import { mountTool } from './tool-modules.js?v=mes2-59';
+import { installProductionResponsive } from './production-responsive.js?v=mes2-59';
+import { installInbox } from './parity-tools.js?v=mes2-59';
+import { installPushSettings } from './push-settings.js?v=mes2-59';
+import { installReleaseNotice } from './releases.js?v=mes2-59';
+import { installChannelVersion } from './channel-version.js?v=mes2-59';
+import { sharedSession } from './shared-session.js?v=mes2-59';
+import { modules } from './modules.js?v=mes2-59';
+import { mountWorkspace } from './workspace-modules.js?v=mes2-59';
+import { mountInventory } from './inventory.js?v=mes2-59';
+import { mountDashboardReview } from './dashboard-review.js?v=mes2-59';
 
-import { mountOnlineBobina } from './bobina-online.js?v=mes2-58';
-import { mountGlobalAdmin } from './admin-online.js?v=mes2-58';
-import { mountPakowanie } from './pakowanie.js?v=mes2-58';
-import { mountKlejenie } from './klejenie.js?v=mes2-58';
-import { mountKarta } from './karta.js?v=mes2-58';
-import { mountAtm } from './atm.js?v=mes2-58';
-import { mountPackingList } from './packing-list.js?v=mes2-58';
-import { mountHarmonogram } from './harmonogram.js?v=mes2-58';
-import { mountDostawy } from './dostawy.js?v=mes2-58';
-import { mountZamowienia } from './zamowienia.js?v=mes2-58';
-import { mountTds } from './tds.js?v=mes2-58';
-import { mountPpwr } from './ppwr.js?v=mes2-58';
-import { mountHala } from './hala.js?v=mes2-58';
-import { displayEmployeeName } from './member-label.js?v=mes2-58';
-import { mountClientPortalAdmin } from './client-portal-admin.js?v=mes2-58';
+import { mountOnlineBobina } from './bobina-online.js?v=mes2-59';
+import { mountGlobalAdmin } from './admin-online.js?v=mes2-59';
+import { mountPakowanie } from './pakowanie.js?v=mes2-59';
+import { mountKlejenie } from './klejenie.js?v=mes2-59';
+import { mountKarta } from './karta.js?v=mes2-59';
+import { mountAtm } from './atm.js?v=mes2-59';
+import { mountPackingList } from './packing-list.js?v=mes2-59';
+import { mountHarmonogram } from './harmonogram.js?v=mes2-59';
+import { mountDostawy } from './dostawy.js?v=mes2-59';
+import { mountZamowienia } from './zamowienia.js?v=mes2-59';
+import { mountTds } from './tds.js?v=mes2-59';
+import { mountPpwr } from './ppwr.js?v=mes2-59';
+import { mountHala } from './hala.js?v=mes2-59';
+import { displayEmployeeName } from './member-label.js?v=mes2-59';
+import { mountClientPortalAdmin } from './client-portal-admin.js?v=mes2-59';
 
 const content = document.querySelector('#content');
 installChannelVersion();
@@ -225,6 +226,8 @@ function renderHome() {
             .join('')}</div></section>`,
       )
       .join('')}<div class="home-module-count">Dostępne moduły: ${visible.length}</div></div>`;
+  if (byId.has('harmonogram') || byId.has('dostawy'))
+    taskSwitch(content, sharedSession.member, renderHome);
   const live = home.querySelector('[data-home-live]');
   const productionPromise = ['bobina', 'pakowanie', 'klejenie', 'hala'].some((id) => byId.has(id))
     ? sharedSession.client.request('rpc/mes2_hall_snapshot', { method: 'POST', body: {} })

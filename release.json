@@ -1,10 +1,10 @@
 {
-  "version": "2.0.58",
+  "version": "2.0.59",
   "notes": [
-    "Web 2.0.58 — domyślny pulpit Classic 2+1 i opcjonalny Modern. Wybór wyglądu obok powiadomień."
+    "Web 2.0.59 — Moje zadania i Wszystkie zadania na pulpicie, w Biurze i Planie produkcji. Operator widzi tylko swoje zadania."
   ],
   "androidVersionCode": 30,
-  "windowsVersion": "2.0.54",
+  "windowsVersion": "2.0.55",
   "androidDownload": "",
   "windowsDownload": "",
   "pushPublicKey": "BBZ1NOJ91e3jhprnEr0gDW_mgOqt8s2fwSsZqjO0nh3hvIduoD2cj3mdPCNVGGKB1Fq3kVjI7KOHBKohCjcHvaw",
@@ -16,9 +16,9 @@
     "versionCode": 30
   },
   "windowsPackage": {
-    "version": "2.0.54",
-    "path": "windows/2.0.54/Emburn-MES2-Desktop-Setup.exe",
-    "sha256": "d9af10db9cb0f84bef7c7413752b619501d7f4b40798179af4c0a26abfff9b28",
-    "size": 3443712
+    "version": "2.0.55",
+    "path": "windows/2.0.55/Emburn-MES2-Desktop-Setup.exe",
+    "sha256": "5de55b9877c84ca28ae3aaf0bf4b67b4567d433872f390b9f54f2e830e76d849",
+    "size": 3445248
   }
 }

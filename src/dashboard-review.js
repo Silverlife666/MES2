@@ -1,5 +1,6 @@
-import { modules } from './modules.js?v=mes2-58';
-import { sharedSession } from './shared-session.js?v=mes2-58';
+import { scopedTasks } from './task-scope.js?v=mes2-59';
+import { modules } from './modules.js?v=mes2-59';
+import { sharedSession } from './shared-session.js?v=mes2-59';
 
 const escapeHtml = (value) =>
   String(value ?? '').replace(
@@ -28,7 +29,7 @@ function itemState({ checked = false, count = 0, message = '' } = {}) {
 
 function assignmentSummary(snapshot, today) {
   const assignments = Array.isArray(snapshot?.payload?.assignments)
-    ? snapshot.payload.assignments
+    ? scopedTasks(snapshot.payload.assignments, sharedSession.member, snapshot.task_alias)
     : null;
   if (!assignments) return itemState({ message: 'Nie udało się odczytać zadań.' });
   const due = assignments.filter((task) => !task.completed && task.date <= today);

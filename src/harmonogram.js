@@ -1,9 +1,10 @@
-import { warnOptional } from './error-feedback.js?v=mes2-58';
-import { sharedSession } from './shared-session.js?v=mes2-58';
-import { displayEmployeeName } from './member-label.js?v=mes2-58';
+import { scopedTasks, taskSwitch, canSeeAll } from './task-scope.js?v=mes2-59';
+import { warnOptional } from './error-feedback.js?v=mes2-59';
+import { sharedSession } from './shared-session.js?v=mes2-59';
+import { displayEmployeeName } from './member-label.js?v=mes2-59';
 // Plan produkcji współdzielony w projekcie testowym Supabase.
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-58';
-import { loadVendorAsset } from './vendor-assets.js?v=mes2-58';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-59';
+import { loadVendorAsset } from './vendor-assets.js?v=mes2-59';
 
 const esc = (v) =>
   String(v ?? '').replace(
@@ -78,8 +79,8 @@ export async function mountHarmonogram(root) {
     warnOptional('harmonogram: opcjonalna operacja nie powiodła się.');
   }
   const can = (key) => permissions.has(key);
-  const edit = () => can('harmonogram.plan.edit'),
-    people = () => can('harmonogram.people.manage'),
+  const edit = () => canSeeAll(sharedSession.member) && can('harmonogram.plan.edit'),
+    people = () => canSeeAll(sharedSession.member) && can('harmonogram.people.manage'),
     pdf = () => can('harmonogram.export.pdf');
   function applySnapshot(result) {
     if (
@@ -88,6 +89,7 @@ export async function mountHarmonogram(root) {
       !Array.isArray(result.payload.assignments)
     )
       throw Error('Nieprawidłowa odpowiedź planu.');
+    taskAlias = result.task_alias;
     state = {
       ...defaultState(),
       ...result.payload,
@@ -180,15 +182,21 @@ export async function mountHarmonogram(root) {
       </tbody></table></div></section>
       <dialog class="schedule-modal schedule-overdue-dialog" data-overdue-dialog aria-labelledby="overdue-dialog-title"><form class="schedule-overdue-form" data-overdue-form><header><h2 id="overdue-dialog-title" data-overdue-title></h2><button type="button" data-overdue-close aria-label="Zamknij">×</button></header><div class="schedule-overdue-dialog-body"><label data-overdue-date-wrap hidden>Nowy termin<input type="date" data-overdue-date></label><label data-overdue-reason-wrap hidden>Powód wstrzymania<textarea rows="3" maxlength="300" data-overdue-reason placeholder="Np. brak materiału lub oczekiwanie na decyzję"></textarea></label><p class="schedule-overdue-error" data-overdue-error role="alert" hidden></p><div class="schedule-overdue-actions"><button class="button" type="submit" data-overdue-submit>Zapisz</button><button type="button" data-overdue-close>Anuluj</button></div></div></form></dialog>`;
   };
+  let taskAlias;
+  function tasks() {
+    return scopedTasks(state.assignments, sharedSession.member, taskAlias);
+  }
   function render() {
     if (!days().includes(selectedDay)) selectedDay = week;
-    const overdue = state.assignments.filter(
+    const overdue = tasks().filter(
       (assignment) =>
         !assignment.completed && (!validDate(assignment.date) || assignment.date < today()),
     );
-    const taskCount = state.assignments.filter((a) => days().includes(a.date)).length;
+    const taskCount = tasks().filter((a) => days().includes(a.date)).length;
     const staffCount = new Set(
-      state.assignments.filter((a) => days().includes(a.date)).map((a) => a.employee),
+      tasks()
+        .filter((a) => days().includes(a.date))
+        .map((a) => a.employee),
     ).size;
     root.innerHTML = `${moduleHeading('Plan produkcji', null, 'Harmonogram tygodniowy · dane ze wspólnej bazy firmowej', 'PLANOWANIE PRODUKCJI')}${overduePanel(overdue)}
    <div class="schedule-layout"><aside class="panel schedule-side"><h2>Dane planu</h2><label>Tydzień planowania<input id="schedule-week" type="date" value="${week}"></label><label class="schedule-check"><input id="schedule-sat" type="checkbox" ${edit() ? '' : 'disabled'} ${state.workSaturday ? 'checked' : ''}> Pracująca sobota</label><h3>Pracownicy</h3><small>Podaj e-mail konta MES, aby wysyłać powiadomienia o zmianach przypisań.</small>${people() ? `<div class="schedule-add-person"><input id="schedule-new-person" placeholder="Imię i nazwisko"><button class="button" data-action="employee-add">Dodaj</button></div>` : ''}<div class="schedule-chips">${
@@ -225,7 +233,7 @@ export async function mountHarmonogram(root) {
        (d) =>
          `<div class="schedule-day"><div class="schedule-date"><b>${dayNames[(new Date(`${d}T12:00:00`).getDay() + 6) % 7]}</b><small>${dateLabel(d)}</small></div>${shifts
            .map((s) => {
-             const list = state.assignments.filter(
+             const list = tasks().filter(
                (a) =>
                  a.date === d &&
                  String(a.shift) === s.id &&
@@ -238,6 +246,11 @@ export async function mountHarmonogram(root) {
      )
      .join('')}</div></section></div>`;
     bindModuleLogout(root);
+    taskSwitch(root, member, () => {
+      editId = '';
+      orderFilter = '';
+      render();
+    });
     bind();
   }
   function bind() {
@@ -519,7 +532,7 @@ export async function mountHarmonogram(root) {
     if (scope === 'day')
       selectedDay = root.querySelector('#schedule-pdf-day')?.value || selectedDay;
     const printedDays = days().filter((d) => scope !== 'day' || d === selectedDay),
-      list = state.assignments.filter(
+      list = tasks().filter(
         (a) =>
           printedDays.includes(a.date) &&
           (!orderFilter ||

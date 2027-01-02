@@ -1,4 +1,4 @@
-import { sharedSession } from './shared-session.js?v=mes2-58';
+import { sharedSession } from './shared-session.js?v=mes2-59';
 const esc = (v) =>
   String(v ?? '').replace(
     /[&<>"']/g,

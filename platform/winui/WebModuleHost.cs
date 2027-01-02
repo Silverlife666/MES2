@@ -32,6 +32,7 @@ public sealed partial class MainWindow
             string bootstrap="""
                 if(location.origin === 'https://mes.emburn.local') {
                   const key='mes2-auth-hjadatjvyrjexgmicggi.supabase.co';
+                  window.mesTaskAll=TASK_SCOPE;
                   const seed=SESSION_VALUE;
                   if(!sessionStorage.getItem(key)) sessionStorage.setItem(key,JSON.stringify(seed));
                   const original=Storage.prototype.setItem;
@@ -42,13 +43,15 @@ public sealed partial class MainWindow
                     }
                   };
                 }
-                """.Replace("SESSION_VALUE",session);
+                """.Replace("TASK_SCOPE",TeamTasks?"true":"false").Replace("SESSION_VALUE",session);
             await core.AddScriptToExecuteOnDocumentCreatedAsync(bootstrap);
             core.WebMessageReceived+=(_,e)=>{
                 if(moduleWeb!=web || !Uri.TryCreate(e.Source,UriKind.Absolute,out var source) ||
                     source.Scheme!="https" || source.Host!=host) return;
                 try {
                     var message=JsonNode.Parse(e.WebMessageAsJson);
+                    if(message?["type"]?.ToString()=="taskScope" && CanViewTeam)
+                        TeamTasks=(bool?)message["all"]==true;
                     if(message?["type"]?.ToString()=="session" && message["value"] is JsonObject value)
                         client.UpdateBrowserSession(value);
                 } catch { }

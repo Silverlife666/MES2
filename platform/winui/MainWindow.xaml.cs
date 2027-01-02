@@ -379,6 +379,14 @@ public sealed partial class MainWindow : Window
         }
         section.Children.Add(grid);Page.Children.Add(section);
     }
+    private bool CanViewTeam => client.Role is "admin" or "owner";
+    private string ScopeFile => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "Emburn","MES3","scope-"+Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+            System.Text.Encoding.UTF8.GetBytes(client.Email.Trim().ToLowerInvariant())))+".txt");
+    private bool TeamTasks {
+        get { if(!CanViewTeam)return false; try{return File.ReadAllText(ScopeFile)=="all";}catch(IOException){return false;}catch(UnauthorizedAccessException){return false;} }
+        set { if(!CanViewTeam)return;Directory.CreateDirectory(Path.GetDirectoryName(ScopeFile)!);File.WriteAllText(ScopeFile,value?"all":"mine"); }
+    }
     private async Task Dashboard()
     {
         var visible=modules.Where(m=>m.Id=="magazyn" || client.Permissions.Contains("module."+m.Id+".access")).ToList();
@@ -418,12 +426,19 @@ public sealed partial class MainWindow : Window
             if(states.ContainsKey("hala"))states["hala"]=Info($"{orders.Length} {openText} · {Fmt(wipPacking+wipGlue)} szt. WIP.");
         }
         var today=DateOnly.FromDateTime(DateTime.Today);
+        bool team=TeamTasks;
         DashboardState AssignmentState(string key,string failure) {
             if(!snapshots.TryGetValue(key,out var loadedSnapshot)||!loadedSnapshot.Ok)return new("unknown","Brak podsumowania",failure);
             var assignments=loadedSnapshot.Value?["payload"]?["assignments"] as JsonArray;
             if(assignments==null)return new("unknown","Brak podsumowania","Nie udało się odczytać zadań.");
             int overdue=0,dueToday=0;
+            string alias=loadedSnapshot.Value?["task_alias"]?.ToString()?.Trim()??"";
             foreach(var task in assignments.OfType<JsonObject>()) {
+                string who=task["employee"]?.ToString()?.Trim()??"";
+                if(!team && (who.Length==0 || !(who.Equals(client.Email.Trim(),StringComparison.OrdinalIgnoreCase)
+                    || who.Equals(alias,StringComparison.OrdinalIgnoreCase)
+                    || (client.Email.Equals("kasia@emburn.pl",StringComparison.OrdinalIgnoreCase)
+                        && who.Equals("Katarzyna",StringComparison.OrdinalIgnoreCase)))))continue;
                 if((bool?)task["completed"]==true||!DateOnly.TryParse(task["date"]?.ToString(),out var due)||due>today)continue;
                 if(due<today)overdue++;else dueToday++;
             }
@@ -500,6 +515,21 @@ public sealed partial class MainWindow : Window
             else flow.Children.Add(new Border { Padding=new Thickness(12,7,12,7),Child=row });
         }
         var attention=new StackPanel { Spacing=7 };
+        if(CanViewTeam && (byId.ContainsKey("harmonogram")||byId.ContainsKey("dostawy"))){
+            var scopes=new StackPanel { Orientation=Orientation.Horizontal,Spacing=4 };
+            foreach(bool all in new[]{false,true}){
+                var option=new Button { Content=all?"Wszystkie zadania":"Moje zadania",CornerRadius=new CornerRadius(7),
+                    Padding=new Thickness(12,7,12,7),Background=Brush(team==all?Blue:"EDF3FC"),
+                    Foreground=Brush(team==all?"FFFFFF":Ink),BorderThickness=new Thickness(0) };
+                option.Click+=async (_,_)=>{
+                    if(all==team)return;
+                    try{TeamTasks=all;}catch(Exception){attention.Children.Add(Text("Nie można zapisać ustawienia widoku.",12,false,"AD3030"));return;}
+                    await Show("Panel główny");
+                };
+                scopes.Children.Add(option);
+            }
+            attention.Children.Add(scopes);
+        }
         attention.Children.Add(Text(actionable.Length>0?$"Sprawy do sprawdzenia  ·  {actionable.Length}":"Brak pilnych spraw",17,true));
         foreach(var module in actionable)attention.Children.Add(DashboardReviewRow(module,states[module.Id]));
         var attentionCard=Card(attention,"FFFFFF",16);

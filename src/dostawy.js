@@ -1,9 +1,10 @@
-import { warnOptional } from './error-feedback.js?v=mes2-58';
-import { refreshFailed, refreshRecovered } from './error-feedback.js?v=mes2-58';
-import { sharedSession } from './shared-session.js?v=mes2-58';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-58';
-import { displayEmployeeName } from './member-label.js?v=mes2-58';
-import { loadVendorAsset } from './vendor-assets.js?v=mes2-58';
+import { scopedTasks, taskSwitch, canSeeAll, allTasks } from './task-scope.js?v=mes2-59';
+import { warnOptional } from './error-feedback.js?v=mes2-59';
+import { refreshFailed, refreshRecovered } from './error-feedback.js?v=mes2-59';
+import { sharedSession } from './shared-session.js?v=mes2-59';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-59';
+import { displayEmployeeName } from './member-label.js?v=mes2-59';
+import { loadVendorAsset } from './vendor-assets.js?v=mes2-59';
 const KEY = 'emburn-mes-2-demo-harmonogram-biuro-v1';
 const esc = (v) =>
   String(v ?? '').replace(
@@ -55,8 +56,8 @@ export async function mountDostawy(root) {
     overdueActionId = '';
   const client = sharedSession.client,
     permissions = sharedSession.permissions;
-  const edit = () => permissions.has('dostawy.plan.edit'),
-    manage = () => permissions.has('dostawy.people.manage'),
+  const edit = () => canSeeAll(sharedSession.member) && permissions.has('dostawy.plan.edit'),
+    manage = () => canSeeAll(sharedSession.member) && permissions.has('dostawy.people.manage'),
     pdfAllowed = () => permissions.has('dostawy.export.pdf');
   let legacy = null;
   try {
@@ -73,6 +74,7 @@ export async function mountDostawy(root) {
   function apply(result) {
     if (!Array.isArray(result?.payload?.employees) || !Array.isArray(result?.payload?.assignments))
       throw Error('Nieprawidłowa odpowiedź harmonogramu.');
+    taskAlias = result.task_alias;
     state = {
       ...defaults(),
       ...result.payload,
@@ -156,7 +158,7 @@ export async function mountDostawy(root) {
     const ds = displayDays(),
       q = filter.trim().toLocaleLowerCase('pl'),
       who = personFilter;
-    return state.assignments.filter(
+    return tasks().filter(
       (a) =>
         ds.includes(a.date) &&
         (!who || a.employee === who) &&
@@ -185,13 +187,12 @@ export async function mountDostawy(root) {
    </tbody></table></div></section>
    <dialog class="schedule-modal schedule-overdue-dialog" data-office-action-dialog aria-labelledby="office-action-title"><form class="schedule-overdue-form" data-office-action-form><header><h2 id="office-action-title" data-office-action-title></h2><button type="button" data-office-action-close aria-label="Zamknij">×</button></header><div class="schedule-overdue-dialog-body"><label data-office-date-wrap hidden>Nowy termin<input type="date" data-office-date></label><label data-office-reason-wrap hidden>Powód wstrzymania<textarea rows="3" maxlength="300" data-office-reason placeholder="Np. brak dostawy lub oczekiwanie na decyzję"></textarea></label><p class="schedule-overdue-error" data-office-action-error role="alert" hidden></p><div class="schedule-overdue-actions"><button class="button" type="submit" data-office-action-submit>Zapisz</button><button type="button" data-office-action-close>Anuluj</button></div></div></form></dialog>`;
   };
+  let taskAlias;
+  function tasks() {
+    return scopedTasks(state.assignments, sharedSession.member, taskAlias);
+  }
   function render() {
-    const overdue = state.assignments.filter(
-      (a) =>
-        !a.completed &&
-        a.date < iso(new Date()) &&
-        (edit() || a.employee === sharedSession.member?.email),
-    );
+    const overdue = tasks().filter((a) => !a.completed && a.date < iso(new Date()));
     if (scope === 'month') {
       if (!Number.isInteger(Number(sub)) || Number(sub) < 0 || Number(sub) > 11)
         sub = String(new Date(`${week}T12:00:00`).getMonth());
@@ -253,6 +254,16 @@ export async function mountDostawy(root) {
         }</div></article>`;
       })
       .join('')}</div></section></div>`;
+    taskSwitch(root, sharedSession.member, () => {
+      editing = '';
+      personFilter = '';
+      filter = '';
+      render();
+    });
+    if (!allTasks(sharedSession.member)) {
+      root.querySelectorAll('[data-action="clear"]').forEach((button) => (button.hidden = true));
+      root.querySelector('#office-filter-person').closest('label').hidden = true;
+    }
     bindModuleLogout(root);
     root.querySelectorAll('[data-complete-task]').forEach(
       (b) =>
@@ -500,7 +511,9 @@ export async function mountDostawy(root) {
               render();
             }
           } else if (b.dataset.action === 'export-json') {
-            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const blob = new Blob([JSON.stringify({ ...state, assignments: tasks() }, null, 2)], {
+              type: 'application/json',
+            });
             download(`harmonogram-biuro-${iso(new Date())}.json`, blob);
           } else if (b.dataset.action === 'legacy-import') {
             if (
