@@ -1,10 +1,11 @@
-import { scopedTasks, taskSwitch, canSeeAll, allTasks } from './task-scope.js?v=mes2-59';
-import { warnOptional } from './error-feedback.js?v=mes2-59';
-import { refreshFailed, refreshRecovered } from './error-feedback.js?v=mes2-59';
-import { sharedSession } from './shared-session.js?v=mes2-59';
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-59';
-import { displayEmployeeName } from './member-label.js?v=mes2-59';
-import { loadVendorAsset } from './vendor-assets.js?v=mes2-59';
+import { needsTaskReview, validTaskDate as validDate } from './task-dates.js?v=mes2-60';
+import { scopedTasks, taskSwitch, canSeeAll, allTasks } from './task-scope.js?v=mes2-60';
+import { warnOptional } from './error-feedback.js?v=mes2-60';
+import { refreshFailed, refreshRecovered } from './error-feedback.js?v=mes2-60';
+import { sharedSession } from './shared-session.js?v=mes2-60';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-60';
+import { displayEmployeeName } from './member-label.js?v=mes2-60';
+import { loadVendorAsset } from './vendor-assets.js?v=mes2-60';
 const KEY = 'emburn-mes-2-demo-harmonogram-biuro-v1';
 const esc = (v) =>
   String(v ?? '').replace(
@@ -171,17 +172,20 @@ export async function mountDostawy(root) {
       age = (d) => Math.round((new Date(now + 'T12:00:00') - new Date(d + 'T12:00:00')) / 86400000);
     const rows = [...items].sort(
       (a, b) =>
-        a.date.localeCompare(b.date) ||
+        (validDate(a.date) ? a.date : '9999-12-31').localeCompare(
+          validDate(b.date) ? b.date : '9999-12-31',
+        ) ||
         (a.time || '').localeCompare(b.time || '') ||
         String(a.task).localeCompare(String(b.task), 'pl'),
     );
+    const undated = rows.filter((a) => !validDate(a.date)).length;
     return `<section class="panel office-overdue" aria-labelledby="office-overdue-title">
-   <header class="office-overdue-head"><div><div class="eyebrow">TERMINY · HARMONOGRAM BIURO</div><h2 id="office-overdue-title">Zaległe zadania</h2><p>Otwarte po terminie, od najstarszych.</p></div><span class="office-overdue-count">${rows.length} ${rows.length === 1 ? 'zadanie' : 'zadań'}</span></header>
+   <header class="office-overdue-head"><div><div class="eyebrow">TERMINY · HARMONOGRAM BIURO</div><h2 id="office-overdue-title">Zaległe zadania</h2><p>Otwarte po terminie lub bez terminu.</p></div><span class="office-overdue-count">${rows.length} ${rows.length === 1 ? 'zadanie' : 'zadań'}${undated ? ` · ${undated} bez terminu` : ''}</span></header>
    <div class="office-overdue-table-wrap"><table class="office-overdue-table"><thead><tr><th>Termin</th><th>Zadanie / dostawa</th><th>Osoba / firma</th><th>Opóźnienie / status</th><th>Akcje</th></tr></thead><tbody>
    ${rows
      .map((a) => {
-       const n = age(a.date);
-       return `<tr class="${a.blocked ? 'is-blocked' : ''}"><td class="office-overdue-date" data-label="Termin">${esc(label(a.date))}<small>${a.isFlex ? 'Bez godziny' : esc(a.time || 'Bez godziny')}</small></td><td data-label="Zadanie / dostawa"><strong>${esc(a.task)}</strong>${a.order ? `<small>Zlecenie: ${esc(a.order)}</small>` : ''}${a.blockedReason ? `<small class="production-block-reason">Wstrzymane: ${esc(a.blockedReason)}</small>` : ''}</td><td data-label="Osoba / firma">${esc(displayEmployeeName(a.employee || '—'))}</td><td data-label="Opóźnienie / status"><span class="office-delay ${n >= 3 ? 'critical' : ''}">${n} ${n === 1 ? 'dzień' : n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14) ? 'dni' : 'dni'}</span>${a.blocked ? '<small class="production-blocked-label">Wstrzymane</small>' : ''}</td><td data-label="Akcje"><div class="office-overdue-actions">${edit() ? `<button type="button" data-edit="${esc(a.id)}">Edytuj</button><button type="button" data-office-reschedule="${esc(a.id)}">Przełóż</button><button type="button" data-office-block="${esc(a.id)}">${a.blocked ? 'Odblokuj' : 'Wstrzymaj'}</button><button type="button" data-complete-task="${esc(a.id)}">Wykonane</button>` : '—'}</div></td></tr>`;
+       const n = validDate(a.date) ? age(a.date) : null;
+       return `<tr class="${a.blocked ? 'is-blocked' : ''}"><td class="office-overdue-date" data-label="Termin">${n === null ? 'Brak terminu' : esc(label(a.date))}<small>${a.isFlex ? 'Bez godziny' : esc(a.time || 'Bez godziny')}</small></td><td data-label="Zadanie / dostawa"><strong>${esc(a.task)}</strong>${a.order ? `<small>Zlecenie: ${esc(a.order)}</small>` : ''}${a.blockedReason ? `<small class="production-block-reason">Wstrzymane: ${esc(a.blockedReason)}</small>` : ''}</td><td data-label="Osoba / firma">${esc(displayEmployeeName(a.employee || '—'))}</td><td data-label="Opóźnienie / status"><span class="office-delay ${n >= 3 ? 'critical' : ''}">${n === null ? 'Bez terminu' : `${n} ${n === 1 ? 'dzień' : n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14) ? 'dni' : 'dni'}`}</span>${a.blocked ? '<small class="production-blocked-label">Wstrzymane</small>' : ''}</td><td data-label="Akcje"><div class="office-overdue-actions">${edit() ? `<button type="button" data-edit="${esc(a.id)}">Edytuj</button><button type="button" data-office-reschedule="${esc(a.id)}">Przełóż</button><button type="button" data-office-block="${esc(a.id)}">${a.blocked ? 'Odblokuj' : 'Wstrzymaj'}</button><button type="button" data-complete-task="${esc(a.id)}">Wykonane</button>` : '—'}</div></td></tr>`;
      })
      .join('')}
    </tbody></table></div></section>
@@ -192,7 +196,8 @@ export async function mountDostawy(root) {
     return scopedTasks(state.assignments, sharedSession.member, taskAlias);
   }
   function render() {
-    const overdue = tasks().filter((a) => !a.completed && a.date < iso(new Date()));
+    const day = iso(new Date());
+    const overdue = tasks().filter((a) => needsTaskReview(a, day));
     if (scope === 'month') {
       if (!Number.isInteger(Number(sub)) || Number(sub) < 0 || Number(sub) > 11)
         sub = String(new Date(`${week}T12:00:00`).getMonth());

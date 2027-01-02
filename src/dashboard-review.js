@@ -1,6 +1,7 @@
-import { scopedTasks } from './task-scope.js?v=mes2-59';
-import { modules } from './modules.js?v=mes2-59';
-import { sharedSession } from './shared-session.js?v=mes2-59';
+import { taskTiming } from './task-dates.js?v=mes2-60';
+import { scopedTasks } from './task-scope.js?v=mes2-60';
+import { modules } from './modules.js?v=mes2-60';
+import { sharedSession } from './shared-session.js?v=mes2-60';
 
 const escapeHtml = (value) =>
   String(value ?? '').replace(
@@ -32,21 +33,25 @@ function assignmentSummary(snapshot, today) {
     ? scopedTasks(snapshot.payload.assignments, sharedSession.member, snapshot.task_alias)
     : null;
   if (!assignments) return itemState({ message: 'Nie udało się odczytać zadań.' });
-  const due = assignments.filter((task) => !task.completed && task.date <= today);
-  const overdue = due.filter((task) => task.date < today).length;
-  const todayCount = due.length - overdue;
+  const counts = { overdue: 0, undated: 0, today: 0 };
+  for (const task of assignments) {
+    const timing = taskTiming(task, today);
+    if (timing) counts[timing]++;
+  }
+  const { overdue, undated, today: todayCount } = counts;
   const parts = [];
   if (overdue)
     parts.push(
       `${overdue} ${overdue === 1 ? 'zadanie po terminie' : overdue < 5 ? 'zadania po terminie' : 'zadań po terminie'}`,
     );
+  if (undated) parts.push(`${undated} bez terminu`);
   if (todayCount)
     parts.push(
       `${todayCount} ${todayCount === 1 ? 'zadanie na dziś' : todayCount < 5 ? 'zadania na dziś' : 'zadań na dziś'}`,
     );
   return itemState({
     checked: true,
-    count: due.length,
+    count: overdue + undated + todayCount,
     message: parts.join(' · ') || 'Brak zaległych zadań i zadań na dziś.',
   });
 }

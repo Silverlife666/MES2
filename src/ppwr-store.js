@@ -1,4 +1,4 @@
-import { sharedSession } from './shared-session.js?v=mes2-59';
+import { sharedSession } from './shared-session.js?v=mes2-60';
 
 export function createPpwrStore(root, isCurrent) {
   const client = sharedSession.client,

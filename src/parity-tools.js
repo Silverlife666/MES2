@@ -1,4 +1,4 @@
-import { sharedSession } from './shared-session.js?v=mes2-59';
+import { sharedSession } from './shared-session.js?v=mes2-60';
 const rpc = (name, body = {}) =>
   sharedSession.client.request('rpc/' + name, { method: 'POST', body });
 const esc = (s) =>

@@ -431,7 +431,7 @@ public sealed partial class MainWindow : Window
             if(!snapshots.TryGetValue(key,out var loadedSnapshot)||!loadedSnapshot.Ok)return new("unknown","Brak podsumowania",failure);
             var assignments=loadedSnapshot.Value?["payload"]?["assignments"] as JsonArray;
             if(assignments==null)return new("unknown","Brak podsumowania","Nie udało się odczytać zadań.");
-            int overdue=0,dueToday=0;
+            int overdue=0,undated=0,dueToday=0;
             string alias=loadedSnapshot.Value?["task_alias"]?.ToString()?.Trim()??"";
             foreach(var task in assignments.OfType<JsonObject>()) {
                 string who=task["employee"]?.ToString()?.Trim()??"";
@@ -439,12 +439,18 @@ public sealed partial class MainWindow : Window
                     || who.Equals(alias,StringComparison.OrdinalIgnoreCase)
                     || (client.Email.Equals("kasia@emburn.pl",StringComparison.OrdinalIgnoreCase)
                         && who.Equals("Katarzyna",StringComparison.OrdinalIgnoreCase)))))continue;
-                if((bool?)task["completed"]==true||!DateOnly.TryParse(task["date"]?.ToString(),out var due)||due>today)continue;
+                if((bool?)task["completed"]==true)continue;
+                if(!DateOnly.TryParseExact(task["date"]?.ToString(),"yyyy-MM-dd",
+                    System.Globalization.CultureInfo.InvariantCulture,System.Globalization.DateTimeStyles.None,out var due)) {
+                    undated++;
+                    continue;
+                }
+                if(due>today)continue;
                 if(due<today)overdue++;else dueToday++;
             }
-            int count=overdue+dueToday;
+            int count=overdue+undated+dueToday;
             string detail=count==0?"Brak zaległych zadań i zadań na dziś.":
-                string.Join(" · ",new[]{overdue>0?$"{overdue} po terminie":null,dueToday>0?$"{dueToday} na dziś":null}.Where(part=>part!=null));
+                string.Join(" · ",new[]{overdue>0?$"{overdue} po terminie":null,undated>0?$"{undated} bez terminu":null,dueToday>0?$"{dueToday} na dziś":null}.Where(part=>part!=null));
             return Checked(count>0,detail);
         }
         if(states.ContainsKey("harmonogram"))states["harmonogram"]=AssignmentState("plan","Nie udało się odczytać planu produkcji.");

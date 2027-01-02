@@ -1,10 +1,11 @@
-import { scopedTasks, taskSwitch, canSeeAll } from './task-scope.js?v=mes2-59';
-import { warnOptional } from './error-feedback.js?v=mes2-59';
-import { sharedSession } from './shared-session.js?v=mes2-59';
-import { displayEmployeeName } from './member-label.js?v=mes2-59';
+import { needsTaskReview, validTaskDate as validDate } from './task-dates.js?v=mes2-60';
+import { scopedTasks, taskSwitch, canSeeAll } from './task-scope.js?v=mes2-60';
+import { warnOptional } from './error-feedback.js?v=mes2-60';
+import { sharedSession } from './shared-session.js?v=mes2-60';
+import { displayEmployeeName } from './member-label.js?v=mes2-60';
 // Plan produkcji współdzielony w projekcie testowym Supabase.
-import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-59';
-import { loadVendorAsset } from './vendor-assets.js?v=mes2-59';
+import { moduleHeading, bindModuleLogout } from './module-heading.js?v=mes2-60';
+import { loadVendorAsset } from './vendor-assets.js?v=mes2-60';
 
 const esc = (v) =>
   String(v ?? '').replace(
@@ -16,10 +17,6 @@ const uid = () =>
 const iso = (d) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const today = () => iso(new Date());
-const validDate = (value) =>
-  typeof value === 'string' &&
-  /^\d{4}-\d{2}-\d{2}$/.test(value) &&
-  iso(new Date(`${value}T12:00:00`)) === value;
 const dateLabel = (s) => {
   if (!validDate(s)) return '—';
   const [y, m, d] = s.split('-');
@@ -188,10 +185,8 @@ export async function mountHarmonogram(root) {
   }
   function render() {
     if (!days().includes(selectedDay)) selectedDay = week;
-    const overdue = tasks().filter(
-      (assignment) =>
-        !assignment.completed && (!validDate(assignment.date) || assignment.date < today()),
-    );
+    const day = today();
+    const overdue = tasks().filter((assignment) => needsTaskReview(assignment, day));
     const taskCount = tasks().filter((a) => days().includes(a.date)).length;
     const staffCount = new Set(
       tasks()

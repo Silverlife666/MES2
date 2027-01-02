@@ -1,5 +1,5 @@
-const IMPORT_VERSION = 'mes2-59';
-const CACHE = 'emburn-mes-shell-mes2-59';
+const IMPORT_VERSION = 'mes2-60';
+const CACHE = 'emburn-mes-shell-mes2-60';
 const BASE = new URL('./', self.location.href);
 const SHELL = [
   './',
@@ -29,6 +29,7 @@ const SHELL = [
   'icons/modern/calc-swm.png',
   'icons/modern/zapotrzebowanie.svg',
   'src/task-scope.js',
+  'src/task-dates.js',
   'src/modern.js',
   'src/admin-online.js',
   'src/atm.js',

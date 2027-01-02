@@ -1,10 +1,10 @@
-import { warnOptional } from './error-feedback.js?v=mes2-59';
-import { mountBackupPanel } from './parity-tools.js?v=mes2-59';
-import { sharedSession } from './shared-session.js?v=mes2-59';
-import { createProductionAuth } from './auth-production.js?v=mes2-59';
-import { productionProject } from './production-project.js?v=mes2-59';
-import { modules } from './modules.js?v=mes2-59';
-import { mountChannelStatus } from './channel-status.js?v=mes2-59';
+import { warnOptional } from './error-feedback.js?v=mes2-60';
+import { mountBackupPanel } from './parity-tools.js?v=mes2-60';
+import { sharedSession } from './shared-session.js?v=mes2-60';
+import { createProductionAuth } from './auth-production.js?v=mes2-60';
+import { productionProject } from './production-project.js?v=mes2-60';
+import { modules } from './modules.js?v=mes2-60';
+import { mountChannelStatus } from './channel-status.js?v=mes2-60';
 
 const esc = (value) =>
   String(value ?? '').replace(

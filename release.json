@@ -1,10 +1,10 @@
 {
-  "version": "2.0.59",
+  "version": "2.0.60",
   "notes": [
-    "Web 2.0.59 — Moje zadania i Wszystkie zadania na pulpicie, w Biurze i Planie produkcji. Operator widzi tylko swoje zadania."
+    "Web 2.0.60 — osobne liczniki zadań po terminie i bez terminu w Biurze i Planie produkcji."
   ],
   "androidVersionCode": 30,
-  "windowsVersion": "2.0.55",
+  "windowsVersion": "2.0.56",
   "androidDownload": "",
   "windowsDownload": "",
   "pushPublicKey": "BBZ1NOJ91e3jhprnEr0gDW_mgOqt8s2fwSsZqjO0nh3hvIduoD2cj3mdPCNVGGKB1Fq3kVjI7KOHBKohCjcHvaw",
@@ -16,9 +16,9 @@
     "versionCode": 30
   },
   "windowsPackage": {
-    "version": "2.0.55",
-    "path": "windows/2.0.55/Emburn-MES2-Desktop-Setup.exe",
-    "sha256": "5de55b9877c84ca28ae3aaf0bf4b67b4567d433872f390b9f54f2e830e76d849",
-    "size": 3445248
+    "version": "2.0.56",
+    "path": "windows/2.0.56/Emburn-MES2-Desktop-Setup.exe",
+    "sha256": "be6d2efb15e371fb4d03e0be694aca15b07b14d0859d32cfc38e58f564c198b3",
+    "size": 3445760
   }
 }
