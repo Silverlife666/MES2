@@ -1,0 +1,33 @@
+name: Keep two Desktop 3 releases
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'desktop3/**'
+      - 'desktop3-release.json'
+      - 'scripts/prune-desktop3.mjs'
+      - '.github/workflows/prune-desktop3.yml'
+permissions:
+  contents: write
+concurrency: prune-desktop3-main
+jobs:
+  prune:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /desktop3-release.json
+            /scripts/prune-desktop3.mjs
+      - run: node scripts/prune-desktop3.mjs
+      - name: Save cleanup
+        run: |
+          if git diff --cached --quiet --no-renames; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Remove superseded Desktop 3 packages'
+          git push origin HEAD:main
