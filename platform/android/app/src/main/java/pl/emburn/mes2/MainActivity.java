@@ -61,7 +61,7 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(push,"MesPush");
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
-        settings.setUserAgentString(settings.getUserAgentString() + " EmburnMES2-Android/28");
+        settings.setUserAgentString(settings.getUserAgentString() + " EmburnMES2-Android/" + BuildConfig.VERSION_CODE + " EmburnAPK/" + BuildConfig.VERSION_NAME);
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(true);
@@ -142,6 +142,8 @@ public class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if (request == MesUpdater.PERMISSION_REQUEST && updater != null) updater.permissionResult();
+        if (request == MesUpdater.INSTALL_REQUEST && updater != null) updater.installResult(result);
         if (request == 101 && chooser != null) {
             chooser.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data)); chooser = null;
         }

@@ -1,14 +1,15 @@
 plugins { id 'com.android.application' }
 
 android {
+    buildFeatures { buildConfig true }
     namespace 'pl.emburn.mes2'
     compileSdk 36
     defaultConfig {
         applicationId 'pl.emburn.mes2'
         minSdk 26
         targetSdk 35
-        versionCode 29
-        versionName '2.0.33'
+        versionCode 30
+        versionName '2.0.34'
     }
     signingConfigs {
         release {

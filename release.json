@@ -3,17 +3,17 @@
   "notes": [
     "Web 2.0.58 — domyślny pulpit Classic 2+1 i opcjonalny Modern. Wybór wyglądu obok powiadomień."
   ],
-  "androidVersionCode": 29,
+  "androidVersionCode": 30,
   "windowsVersion": "2.0.54",
   "androidDownload": "",
   "windowsDownload": "",
   "pushPublicKey": "BBZ1NOJ91e3jhprnEr0gDW_mgOqt8s2fwSsZqjO0nh3hvIduoD2cj3mdPCNVGGKB1Fq3kVjI7KOHBKohCjcHvaw",
   "androidPackage": {
-    "version": "2.0.33",
-    "path": "android/29/Emburn-MES2-Android.apk",
-    "sha256": "0342cdad37cee9b30b32eff557be3aa56ce842fa2fbac914e05f0214b9a96750",
-    "size": 2166536,
-    "versionCode": 29
+    "version": "2.0.34",
+    "path": "android/30/Emburn-MES2-Android.apk",
+    "sha256": "705b19b1c48d23de26b8c89a63d17561bba68e10079dea99280d924112db6c64",
+    "size": 2167784,
+    "versionCode": 30
   },
   "windowsPackage": {
     "version": "2.0.54",

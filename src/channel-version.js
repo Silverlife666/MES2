@@ -22,9 +22,17 @@ export function installChannelVersion() {
         badge.textContent = `PC 2.0 · ${shellVersion}`;
         badge.title = 'Wersja aplikacji MES 2.0 dla Windows';
       } else if (android) {
-        const apkVersion = String(release.androidPackage?.version || '—').trim();
-        badge.textContent = `Android · APK ${apkVersion} / web ${version}`;
-        badge.title = 'APK jest instalowane osobno. Interfejs web aktualizuje się przez internet.';
+        const apkVersion = /\bEmburnAPK\/(\d+\.\d+\.\d+)\b/.exec(navigator.userAgent)?.[1];
+        const available = release.androidPackage?.version;
+        badge.textContent = apkVersion
+          ? `Android · APK ${apkVersion} / web ${version}`
+          : `Android · web ${version}`;
+        badge.title = [
+          apkVersion
+            ? 'Zainstalowane APK: ' + apkVersion
+            : 'Wersję APK sprawdzisz w ustawieniach Androida.',
+          available ? 'Wydanie na serwerze: ' + available : '',
+        ].join(' ');
       } else if (pwa) {
         badge.textContent = `PWA · ${version}`;
         badge.title = 'Wersja interfejsu MES dla iPhone';

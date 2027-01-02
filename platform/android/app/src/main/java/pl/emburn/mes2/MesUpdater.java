@@ -27,7 +27,9 @@ public final class MesUpdater {
     private final AtomicBoolean busy=new AtomicBoolean(false);
     private File ready;
     private String readyVersion="", prompted="";
-    private boolean resumed, installAfterSettings;
+    static final int INSTALL_REQUEST=103;
+    private boolean resumed, installing, failureShown;
+    private String pendingError;
 
     MesUpdater(Activity activity){this.activity=activity;}
 
@@ -49,7 +51,7 @@ public final class MesUpdater {
                 if(!path.equals(expected)||!hash.matches("[a-f0-9]{64}")||size<=0||size>50L*1024*1024||!version.matches("[0-9.]{1,24}"))return;
                 File dir=new File(activity.getCacheDir(),"mes-updates");
                 if(!dir.exists()&&!dir.mkdirs())throw new IOException("Nie można utworzyć katalogu.");
-                File apk=new File(dir,"mes2-update.apk"),part=new File(dir,"mes2-update.part");
+                File apk=new File(dir,"mes2-update.apk"),part=new File(dir,"mes2-update.part.apk");
                 if(!apk.isFile()||apk.length()!=size||!hash.equals(hash(apk))){
                     try{
                         download(STORAGE+path,token,publicKey,part,size);
@@ -60,8 +62,15 @@ public final class MesUpdater {
                     }finally{if(part.exists())part.delete();}
                 }
                 verifyPackage(apk,code);
-                activity.runOnUiThread(()->{ready=apk;readyVersion=version;showReady();});
-            }catch(Exception ignored){/* Ponowna próba przy kolejnym sprawdzeniu. */}
+                activity.runOnUiThread(()->{if(installing)return;ready=apk;readyVersion=version;failureShown=false;showReady();});
+            }catch(Exception error){
+                activity.runOnUiThread(()->{
+                    if(!failureShown && resumed && !activity.isFinishing() && !activity.isDestroyed()){
+                        failureShown=true;
+                        android.widget.Toast.makeText(activity,"Nie udało się sprawdzić lub pobrać aktualizacji MES. Próba zostanie ponowiona automatycznie.",android.widget.Toast.LENGTH_LONG).show();
+                    }
+                });
+            }
             finally{busy.set(false);}
         });
     }
@@ -102,31 +111,77 @@ public final class MesUpdater {
     }
     void resume(){
         resumed=true;
-        if(installAfterSettings){installAfterSettings=false;if(Build.VERSION.SDK_INT<26||activity.getPackageManager().canRequestPackageInstalls()){install();return;}}
-        showReady();
+        if(pendingError!=null){
+            String message=pendingError;
+            pendingError=null;
+            retry(message);
+        }else showReady();
     }
     void pause(){resumed=false;}
     private void showReady(){
-        if(!resumed||ready==null||!ready.isFile()||readyVersion.equals(prompted)||activity.isFinishing())return;
+        if(!resumed||installing||ready==null||!ready.isFile()||readyVersion.equals(prompted)||activity.isFinishing()||activity.isDestroyed())return;
         prompted=readyVersion;
         new AlertDialog.Builder(activity).setTitle("Aktualizacja Emburn MES")
-            .setMessage("Pobrano wersję "+readyVersion+". Zainstalować aktualizację? Dane aplikacji zostaną zachowane.")
-            .setNegativeButton("Później",null).setPositiveButton("Zainstaluj",(d,w)->{
-                if(Build.VERSION.SDK_INT>=26&&!activity.getPackageManager().canRequestPackageInstalls()){
-                    installAfterSettings=true;
-                    try{activity.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+activity.getPackageName())));}
-                    catch(Exception e){installAfterSettings=false;}
-                }else install();
+            .setMessage("Zainstalowana wersja: "+BuildConfig.VERSION_NAME+"\nPobrana wersja: "+readyVersion+"\n\nZainstalować aktualizację?")
+            .setNegativeButton("Później",null)
+            .setPositiveButton("Zainstaluj",(d,w)->requestInstall()).show();
+    }
+    private void retry(String message){
+        if(!resumed){pendingError=message;return;}
+        if(activity.isFinishing()||activity.isDestroyed())return;
+        new AlertDialog.Builder(activity).setTitle("Aktualizacja MES")
+            .setMessage(message)
+            .setNegativeButton("Później",null)
+            .setPositiveButton("Spróbuj ponownie",(d,w)->requestInstall()).show();
+    }
+    private void requestInstall(){
+        if(installing)return;
+        if(activity.getPackageManager().canRequestPackageInstalls()){install();return;}
+        new AlertDialog.Builder(activity).setTitle("Zezwolenie na instalację")
+            .setMessage("Android wymaga zgody na instalację aktualizacji z Emburn MES. W ustawieniach włącz zgodę dla tej aplikacji i wróć do MES.")
+            .setNegativeButton("Później",null)
+            .setPositiveButton("Ustawienia",(d,w)->{
+                try{
+                    installing=true;
+                    activity.startActivityForResult(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:"+activity.getPackageName())),PERMISSION_REQUEST);
+                }catch(Exception e){
+                    installing=false;
+                    retry("Nie udało się otworzyć ustawień. Sprawdź uprawnienie do instalowania aplikacji dla Emburn MES.");
+                }
             }).show();
     }
+    static final int PERMISSION_REQUEST=104;
+    void permissionResult(){
+        installing=false;
+        if(ready==null)return;
+        if(activity.getPackageManager().canRequestPackageInstalls())install();
+        else retry("Android nie przyznał zgody na instalację. Aktualizacja nie została zainstalowana.");
+    }
     private void install(){
-        if(ready==null||!ready.isFile())return;
+        if(ready==null||!ready.isFile()){
+            prompted="";
+            android.widget.Toast.makeText(activity,"Brak pliku APK. MES pobierze go podczas kolejnego sprawdzania.",android.widget.Toast.LENGTH_LONG).show();
+            return;
+        }
         try{
+            installing=true;
             Intent intent=new Intent(Intent.ACTION_VIEW);
             intent.setDataAndType(Uri.parse("content://pl.emburn.mes2.updates/apk"),"application/vnd.android.package-archive");
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            activity.startActivity(intent);
-        }catch(Exception e){new AlertDialog.Builder(activity).setMessage("Nie udało się otworzyć instalatora Androida.").setPositiveButton("OK",null).show();}
+            intent.putExtra(Intent.EXTRA_RETURN_RESULT,true);
+            activity.startActivityForResult(intent,INSTALL_REQUEST);
+        }catch(Exception e){
+            installing=false;
+            retry("Nie udało się otworzyć instalatora Androida.");
+        }
+    }
+    void installResult(int result){
+        installing=false;
+        if(result==Activity.RESULT_OK||ready==null)return;
+        retry(result==Activity.RESULT_CANCELED
+            ?"Instalacja została anulowana lub Android nie potwierdził jej zakończenia."
+            :"Android zgłosił błąd instalacji. Sprawdź wolne miejsce i uprawnienia do instalacji.");
     }
     void destroy(){worker.shutdownNow();}
 }
